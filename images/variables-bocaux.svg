@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-label="Deux bocaux étiquetés : produit contient Pain, prix contient 120">
+  <style>
+    .fond { fill: #edf4ed; }
+    .verre { fill: #fdfefa; stroke: #0f5c4a; }
+    .bouchon { fill: #e0a030; }
+    .valeur { fill: #102f28; font: 600 30px ui-monospace, Consolas, monospace; }
+    .nom { fill: #fdfefa; font: 600 22px system-ui, sans-serif; }
+    .etiquette { fill: #0f5c4a; }
+    @media (prefers-color-scheme: dark) {
+      .fond { fill: #152f29; }
+      .verre { fill: #0b1c19; stroke: #5cc4a4; }
+      .valeur { fill: #ecf5f0; }
+    }
+  </style>
+  <rect class="fond" width="640" height="250" rx="12"/>
+  <g text-anchor="middle">
+    <path class="verre" stroke-width="4" d="M120 60h120l16 26v116l-14 16H118l-14-16V86Z"/>
+    <path class="bouchon" d="M118 34h124v26H118Z"/>
+    <text class="valeur" x="180" y="124">"Pain"</text>
+    <path class="etiquette" d="M104 146h152v42H104Z"/>
+    <text class="nom" x="180" y="175">produit</text>
+    <path class="verre" stroke-width="4" d="M400 60h120l16 26v116l-14 16H398l-14-16V86Z"/>
+    <path class="bouchon" d="M398 34h124v26H398Z"/>
+    <text class="valeur" x="460" y="124">120</text>
+    <path class="etiquette" d="M384 146h152v42H384Z"/>
+    <text class="nom" x="460" y="175">prix</text>
+  </g>
+</svg>
