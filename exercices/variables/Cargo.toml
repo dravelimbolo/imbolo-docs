@@ -1,0 +1,13 @@
+[package]
+name = "variables"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Teste la solution à la place de votre réponse.
+solution = []
+
+[lints]
+workspace = true

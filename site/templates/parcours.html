@@ -1,0 +1,15 @@
+{% extends "page.html" %}
+{% import "programme.html" as liste %}
+
+{% block titre %}{{ course.title }}{% endblock %}
+{% block description %}{{ course.summary }}{% endblock %}
+
+{% block contenu %}
+<div class="limite parcours">
+  <h1>{{ course.title }}</h1>
+  <p class="chapeau">{{ course.summary }}</p>
+  {% if let Some(lesson) = course.start() %}<a class="bouton" href="{{ lesson.path }}">Commencer</a>{% endif %}
+  <h2>Programme</h2>
+  <div class="programme etapes">{% call liste::programme(course, "") %}{% endcall %}</div>
+</div>
+{% endblock %}

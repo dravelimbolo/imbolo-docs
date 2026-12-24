@@ -1,0 +1,82 @@
+# Une leçon écrite se déclare par `page`, une leçon annoncée par `titre`.
+
+[[parcours]]
+dossier = "rust"
+titre = "Rust"
+resume = "Le langage depuis zéro : installer, écrire, comprendre les erreurs, puis penser comme Rust."
+
+[[parcours.etapes]]
+titre = "Débutant"
+lecons = [
+    { page = "premier-programme" },
+    { page = "variables" },
+    { titre = "Les nombres, le texte et le vrai ou faux" },
+    { titre = "Les fonctions" },
+    { titre = "Choisir et répéter" },
+]
+
+[[parcours.etapes]]
+titre = "Intermédiaire"
+lecons = [
+    { titre = "La propriété : à qui appartient cette valeur ?" },
+    { titre = "Prêter sans donner : les références" },
+    { titre = "Structures et énumérations" },
+    { titre = "Gérer les erreurs" },
+    { titre = "Vecteurs, textes et tables" },
+]
+
+[[parcours.etapes]]
+titre = "Avancé"
+lecons = [
+    { titre = "Traits et types génériques" },
+    { titre = "Durées de vie" },
+    { titre = "Itérateurs et fermetures" },
+    { titre = "Tester son code" },
+]
+
+[[parcours.etapes]]
+titre = "Expert"
+lecons = [
+    { titre = "Plusieurs tâches à la fois" },
+    { titre = "Programmation asynchrone" },
+    { titre = "Mesurer et accélérer" },
+]
+
+[[parcours]]
+dossier = "imbolo"
+titre = "Imbolo"
+resume = "Créer une application web complète, puis la faire évoluer sans la réécrire."
+
+[[parcours.etapes]]
+titre = "Débutant"
+lecons = [
+    { page = "premier-projet" },
+    { titre = "Écrire ses propres pages" },
+    { titre = "Créer une ressource et sa base de données" },
+    { titre = "Ajouter les comptes et les rôles" },
+]
+
+[[parcours.etapes]]
+titre = "Intermédiaire"
+lecons = [
+    { titre = "Une API et un client React, Vue ou Angular" },
+    { titre = "Recevoir des fichiers" },
+    { titre = "Envoyer des messages" },
+    { titre = "Proposer plusieurs langues" },
+]
+
+[[parcours.etapes]]
+titre = "Avancé"
+lecons = [
+    { titre = "Modules et contrats" },
+    { titre = "Tâches planifiées et événements" },
+    { titre = "Notifications en direct" },
+]
+
+[[parcours.etapes]]
+titre = "Expert"
+lecons = [
+    { titre = "Sortir un module en service avec fw evolve" },
+    { titre = "Mettre en production" },
+    { titre = "Observer et protéger son application" },
+]
