@@ -34,6 +34,7 @@ pub struct Lesson {
     pub summary: String,
     pub minutes: u32,
     pub html: String,
+    pub text: String,
     pub headings: Vec<Heading>,
 }
 
@@ -144,6 +145,7 @@ fn lesson(expander: &Expander, course: &str, page: &str) -> Result<Lesson> {
         summary: markdown::typography(&header.resume),
         minutes: header.minutes,
         html: rendered.html,
+        text: rendered.text,
         headings: rendered.headings,
     })
 }

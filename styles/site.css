@@ -101,6 +101,7 @@ summary { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; col
 summary::before { content: "+"; font-family: var(--fixe); }
 details[open] > summary::before { content: "\2212"; }
 .lecon > :is(p, ol, ul, blockquote, .bloc, .sortie, .tableau, .schema, .exercice), .exercice > * { margin-block: 1.125rem; }
+.lecon details > :not(summary) { margin-block: 1rem; }
 .lecon h2 { margin-block: 3rem 1rem; }
 .lecon h3 { margin-block: 2rem 0.75rem; }
 .lecon :is(ol, ul):not([role]) { padding-left: 1.5rem; }
