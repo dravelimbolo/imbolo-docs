@@ -1,0 +1,15 @@
+{% macro programme(course, current) %}
+{% for stage in course.stages %}
+<h3>{{ stage.title }}</h3>
+<ol role="list">
+  {% for step in stage.steps %}
+  {% match step %}
+  {% when Step::Ready with (lesson) %}
+  <li><a href="{{ lesson.path }}"{% if lesson.path == current %} aria-current="page"{% endif %}>{{ lesson.title }}</a></li>
+  {% when Step::Coming with (title) %}
+  <li class="avenir">{{ title }} <small>à venir</small></li>
+  {% endmatch %}
+  {% endfor %}
+</ol>
+{% endfor %}
+{% endmacro %}

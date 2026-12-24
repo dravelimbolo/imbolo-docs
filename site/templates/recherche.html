@@ -1,0 +1,21 @@
+{% extends "page.html" %}
+
+{% block titre %}Rechercher{% endblock %}
+{% block description %}Rechercher une leçon de Rust ou d'Imbolo.{% endblock %}
+
+{% block contenu %}
+<div class="limite recherche">
+  <h1>Rechercher</h1>
+  <form action="/recherche/" role="search">
+    <label for="mot">Un mot, une commande, une notion</label>
+    <input id="mot" type="search" name="q" autocomplete="off">
+  </form>
+  <p id="bilan" role="status"></p>
+  <ul id="resultats" role="list">
+    {% for course in frame.courses %}{% for lesson in course.lessons() %}
+    <li><a href="{{ lesson.path }}"><small>{{ course.title }}</small>{{ lesson.title }}<span>{{ lesson.summary }}</span></a></li>
+    {% endfor %}{% endfor %}
+  </ul>
+</div>
+<script type="module" src="/scripts/recherche.js"></script>
+{% endblock %}

@@ -1,0 +1,4 @@
+# Adresse publique, seul réglage à changer avec le domaine.
+adresse = "https://dravelimbolo.github.io/imbolo-docs"
+depot = "https://github.com/dravelimbolo/imbolo-docs"
+imbolo = "https://github.com/dravelimbolo/imbolo"
