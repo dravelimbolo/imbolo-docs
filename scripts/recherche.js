@@ -13,7 +13,7 @@ const lessons = await fetch(`${base}index.json`)
   .catch(() => []);
 const texts = items.map((item, index) => {
   const lesson = lessons[index];
-  const parts = lesson ? [lesson.parcours, lesson.titre, lesson.resume, ...lesson.sections] : [item.textContent];
+  const parts = lesson ? [lesson.parcours, lesson.titre, lesson.resume, lesson.texte] : [item.textContent];
   return simplify(parts.join(" "));
 });
 

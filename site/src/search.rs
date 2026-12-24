@@ -11,7 +11,7 @@ struct Entry<'a> {
     parcours: &'a str,
     titre: &'a str,
     resume: &'a str,
-    sections: Vec<&'a str>,
+    texte: &'a str,
 }
 
 pub fn index(courses: &[Course]) -> Result<File> {
@@ -23,7 +23,7 @@ pub fn index(courses: &[Course]) -> Result<File> {
             parcours: &course.title,
             titre: &lesson.title,
             resume: &lesson.summary,
-            sections: lesson.headings.iter().map(|h| h.title.as_str()).collect(),
+            texte: &lesson.text,
         })
         .collect();
     Ok(File {
