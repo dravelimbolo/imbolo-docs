@@ -23,7 +23,16 @@ Le compilateur relit tout avant de traduire. S'il trouve une erreur, il s'arrêt
 
 ## Installer Rust
 
-Sur Linux et macOS, ouvrez un terminal et lancez la commande donnée sur la [page officielle d'installation](https://www.rust-lang.org/fr/tools/install). Sur Windows, téléchargez l'installateur proposé sur cette même page.
+Rust a besoin d'un **éditeur de liens** : l'outil qui assemble les morceaux traduits en un seul programme. Selon votre système, il faut parfois l'installer d'abord.
+
+| Système | Avant d'installer Rust |
+|---|---|
+| Ubuntu, Debian | `sudo apt install build-essential curl git` |
+| Fedora | `sudo dnf install gcc curl git` |
+| macOS | `xcode-select --install` |
+| Windows | Rien : l'installateur de Rust propose les outils Visual Studio C++, acceptez-les |
+
+Ensuite, sur Linux et macOS, ouvrez un terminal et lancez la commande donnée sur la [page officielle d'installation](https://www.rust-lang.org/fr/tools/install). Sur Windows, téléchargez l'installateur proposé sur cette même page.
 
 Fermez puis rouvrez le terminal. Vérifiez :
 
@@ -31,7 +40,7 @@ Fermez puis rouvrez le terminal. Vérifiez :
 cargo --version
 ```
 
-Un numéro de version s'affiche : tout est prêt. Si le terminal répond que la commande est introuvable, il n'a pas été rouvert ou l'installation n'est pas terminée.
+Un numéro de version s'affiche : tout est prêt. Si le terminal répond que la commande est introuvable, il n'a pas été rouvert ou l'installation n'est pas terminée. Plus tard, un message « linker `cc` not found » voudra dire que l'éditeur de liens manque : revenez au tableau.
 
 | Outil | Son rôle | Dans une cuisine |
 |---|---|---|
