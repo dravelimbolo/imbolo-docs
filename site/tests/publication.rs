@@ -29,6 +29,17 @@ fn suit_l_adresse_du_site() {
 }
 
 #[test]
+fn cherche_aussi_dans_les_commandes_et_le_code() {
+    let site = build(&root()).unwrap();
+    let index: serde_json::Value =
+        serde_json::from_str(&site.files["/index.json"].content).unwrap();
+    for words in ["cargo run", "println!", "fw serve", "E0384", "bocal"] {
+        let found = |lesson: &serde_json::Value| lesson["texte"].as_str().unwrap().contains(words);
+        assert!(index.as_array().unwrap().iter().any(found), "{words}");
+    }
+}
+
+#[test]
 fn n_utilise_ni_ressource_externe_ni_code_dans_la_page() {
     let site = build(&root()).unwrap();
     for (path, file) in &site.files {

@@ -12,6 +12,8 @@ pub struct Heading {
 
 pub struct Rendered {
     pub html: String,
+    /// Texte et code, pour la recherche.
+    pub text: String,
     /// Titres de deuxième niveau, pour le sommaire.
     pub headings: Vec<Heading>,
 }
@@ -19,16 +21,19 @@ pub struct Rendered {
 pub fn render(text: &str) -> Result<Rendered> {
     let mut events = Vec::new();
     let mut headings: Vec<Heading> = Vec::new();
+    let mut words = Vec::new();
     let mut parser = Parser::new_ext(text, Options::ENABLE_TABLES);
     while let Some(event) = parser.next() {
         match event {
             Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
                 let code = text_until(&mut parser, TagEnd::CodeBlock);
+                words.push(code.clone());
                 events.push(Event::Html(block(&info, &code)?.into()));
             }
             Event::Start(Tag::Heading { level, .. }) => {
                 let title = typography(&text_until(&mut parser, TagEnd::Heading(level)));
                 let id = slug(&title);
+                words.push(title.clone());
                 if headings.iter().any(|heading| heading.id == id) {
                     bail!("titre répété : {title}");
                 }
@@ -49,7 +54,14 @@ pub fn render(text: &str) -> Result<Rendered> {
                 events.push(event);
                 events.push(Event::Html("</div>\n".into()));
             }
-            Event::Text(text) => events.push(Event::Text(typography(&text).into())),
+            Event::Text(text) => {
+                words.push(text.to_string());
+                events.push(Event::Text(typography(&text).into()));
+            }
+            Event::Code(code) => {
+                words.push(code.to_string());
+                events.push(Event::Code(code));
+            }
             event => events.push(event),
         }
     }
@@ -57,6 +69,7 @@ pub fn render(text: &str) -> Result<Rendered> {
     html::push_html(&mut output, events.into_iter());
     Ok(Rendered {
         html: output,
+        text: words.join(" "),
         headings,
     })
 }
