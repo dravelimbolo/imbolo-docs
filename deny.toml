@@ -1,0 +1,17 @@
+[advisories]
+yanked = "deny"
+
+[licenses]
+allow = ["MIT", "Apache-2.0", "BSD-3-Clause", "ISC", "Unicode-3.0", "Zlib"]
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# Imbolo n'est pas encore sur crates.io. Sa révision exacte est fixée dans site/Cargo.toml.
+allow-git = ["https://github.com/dravelimbolo/imbolo"]
