@@ -74,6 +74,8 @@ On peut écrire `let` une seconde fois avec le même nom. L'ancienne étiquette 
 
 @code variables/examples/masquage
 
+La deuxième ligne prend le texte, passe ses caractères en revue et les compte.
+
 Ce n'est pas la même chose que `mut` : ici, on crée une nouvelle variable. Cela évite d'inventer `saisie2` ou `saisie_nombre`.
 
 ## À vous de jouer

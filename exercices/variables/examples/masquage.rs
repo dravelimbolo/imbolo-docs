@@ -1,5 +1,5 @@
 fn main() {
-    let saisie = "3";
-    let saisie = saisie.len();
+    let saisie = "été";
+    let saisie = saisie.chars().count();
     println!("Nombre de caractères : {saisie}");
 }

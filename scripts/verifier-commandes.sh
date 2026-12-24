@@ -36,7 +36,9 @@ if [[ ${INSTALLER:-oui} == oui ]]; then
 fi
 lecon="$depot/contenu/imbolo/premier-projet.md"
 blocs "$lecon" "bash execute" > projet.sh
-bash -euo pipefail projet.sh
+controle=$(grep '^fw check' projet.sh)
+grep -v '^fw check' projet.sh > creation.sh
+bash -euo pipefail creation.sh
 
 cd ma-boutique
 page=interface/templates/accueil.html
@@ -45,6 +47,7 @@ grep -q '<h1>' "$page"
 SOLUTION=$solution perl -pi -e 's/^(\s*)<h1>.*/$1$ENV{SOLUTION}/' "$page"
 
 echo "Page modifiée par l'exercice"
+$controle
 # Un groupe à part : arrêter fw arrête aussi l'application qu'il a lancée.
 setsid bash -c "$(blocs "$lecon" "bash serveur")" > ../serveur.txt 2>&1 &
 serveur=$!
