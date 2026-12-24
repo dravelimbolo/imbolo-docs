@@ -1,0 +1,32 @@
+{% extends "page.html" %}
+{% import "programme.html" as liste %}
+
+{% block titre %}{{ lesson.title }}{% endblock %}
+{% block description %}{{ lesson.summary }}{% endblock %}
+
+{% block contenu %}
+<div class="limite cours">
+  <details class="programme">
+    <summary>Programme&nbsp;: {{ course.title }}</summary>
+    <nav aria-label="Programme">{% call liste::programme(course, lesson.path) %}{% endcall %}</nav>
+  </details>
+  <article class="lecon">
+    <h1>{{ lesson.title }}</h1>
+    <p class="chapeau">{{ lesson.summary }}</p>
+    <p class="duree">Environ {{ lesson.minutes }} minutes</p>
+    <nav class="sommaire" aria-label="Dans cette leçon">
+      <ul role="list">
+        {% for heading in lesson.headings %}
+        <li><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {{ lesson.html|safe }}
+    <nav class="suite" aria-label="Leçons voisines">
+      {% if let Some(lesson) = previous %}<a href="{{ lesson.path }}"><small>Leçon précédente</small>{{ lesson.title }}</a>{% endif %}
+      {% if let Some(lesson) = next %}<a class="suivante" href="{{ lesson.path }}"><small>Leçon suivante</small>{{ lesson.title }}</a>{% else %}<a class="suivante" href="{{ course.path() }}"><small>Leçon suivante en préparation</small>Voir le programme</a>{% endif %}
+    </nav>
+  </article>
+</div>
+<script type="module" src="/scripts/copier.js"></script>
+{% endblock %}

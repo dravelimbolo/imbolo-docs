@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr" data-base="/">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>{% block titre %}{% endblock %} · Apprendre Imbolo</title>
+  {% block entete %}{% endblock %}
+  <link rel="icon" href="/images/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles/site.css">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="bandeau">
+    <div class="limite">
+      <a class="enseigne" href="/">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/images/logo-nuit.svg">
+          <img src="/images/logo.svg" alt="Imbolo, accueil" width="138" height="37">
+        </picture>
+      </a>
+      <nav aria-label="Principale">
+        {% block menu %}<a href="/">Accueil</a>{% endblock %}
+        <a href="/recherche/">Rechercher</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="pied">
+    <div class="limite">{% block pied %}{% endblock %}</div>
+  </footer>
+</body>
+</html>
