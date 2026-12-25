@@ -335,6 +335,13 @@ curl -fsSL "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/image
 {% endblock %}
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `class="devanture"` | Le nom que le fichier de style emploie pour poser le décor |
+| `ui::lien_bouton(…)` | Un lien dessiné comme un bouton. Le premier est plein, le second est `secondaire` |
+| `<figure>` et `<figcaption>` | Un dessin et sa légende, liés l'un à l'autre |
+| `width` et `height` | Gardent la place du dessin avant qu'il arrive : la page ne saute pas |
+
 `alt=""` dit aux lecteurs d'écran de passer le dessin : le mot écrit dessous suffit.
 
 La mise en forme va dans son propre fichier. `var(--couleur-texte)` veut dire « la couleur de texte du site » :

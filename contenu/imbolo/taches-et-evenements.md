@@ -534,6 +534,13 @@ impl Worker<Avis> for Facteur {
  pub mod bilan;
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Avis` | La fiche. Cette fois, elle porte une donnée : le texte à remettre |
+| `struct Facteur` | Celui qui la traite |
+| `Arc<dyn Remise>` | La même promesse que pour le bilan. Le code d'envoi n'est donc écrit qu'une fois |
+| `avis.texte` | Le texte relu depuis la base |
+
 `tasks::add` écrit la tâche dans la même transaction que la commande. Pas de commande, pas d'avis :
 
 ```rust modifier modules/commandes/src/adapters/persistence/commande.rs
