@@ -45,8 +45,8 @@ La tâche du matin cherche les retards. Le calcul est caché au milieu d'autre c
 ```
 
 ```rust modifier modules/prets/src/application/courrier.rs
--            .filter(|pret| pret.content.retour < aujourd_hui)
-+            .filter(|pret| pret.content.en_retard(aujourd_hui))
+-                .filter(|pret| pret.content.retour < aujourd_hui)
++                .filter(|pret| pret.content.en_retard(aujourd_hui))
 ```
 
 Le test va à la fin du même fichier :

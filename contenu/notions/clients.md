@@ -46,7 +46,7 @@ En développement, deux programmes tournent ensemble. `fw serve` dans un termina
 npm run dev --prefix client
 ```
 
-Ouvrez alors `http://localhost:5173/app/`.
+Ouvrez alors `http://localhost:5173/app/`. Si `fw serve` emploie un autre port, donnez-le au client : `FW_API_URL=http://127.0.0.1:3001` devant `npm run dev`.
 
 ## Ce que contient `client`
 

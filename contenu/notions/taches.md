@@ -114,13 +114,19 @@ impl Worker<Retards> for Facteur {
             rendu: Some(false),
             ..PretSearch::default()
         };
-        let prets = self.prets.list(&en_cours, 0, MAXIMUM_PAGE_SIZE).await?;
         let aujourd_hui = Date::from_days(Instant::now().seconds() / 86_400)?;
-        let retards: Vec<_> = prets
-            .iter()
-            .filter(|pret| pret.content.retour < aujourd_hui)
-            .map(|pret| format!("{} : livre {}", pret.content.lecteur, pret.content.livre))
-            .collect();
+        let mut retards = Vec::new();
+        for page in 0.. {
+            let prets = self.prets.list(&en_cours, page, MAXIMUM_PAGE_SIZE).await?;
+            if prets.is_empty() {
+                break;
+            }
+            let lignes = prets
+                .iter()
+                .filter(|pret| pret.content.retour < aujourd_hui)
+                .map(|pret| format!("{} : livre {}", pret.content.lecteur, pret.content.livre));
+            retards.extend(lignes);
+        }
         if retards.is_empty() {
             return Ok(());
         }
@@ -132,6 +138,8 @@ impl Worker<Retards> for Facteur {
 ```
 
 Regardez `Confirmer` : il ne contient qu'un numéro. L'adresse est relue au moment d'écrire. Ainsi, la fiche ne contient rien de privé, et une adresse corrigée entre-temps est la bonne.
+
+`Retards` lit les prêts par pages de cent, jusqu'à une page vide. Sans cette boucle, le cent-unième prêt serait oublié, et personne ne le remarquerait.
 
 L'envoi réel est un détail technique. Il va dans `adapters` :
 
@@ -309,33 +317,50 @@ La veille du retour, le lecteur doit recevoir un rappel. Écrivez la tâche `Rap
 <details>
 <summary>Voir la solution</summary>
 
+Dans `courrier.rs`, la fiche garde le numéro du prêt et la date prévue :
+
 ```rust
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Rappeler {
     pub pret: i64,
+    pub retour: Date,
 }
 
 impl Job for Rappeler {
     const NAME: &'static str = "prets.rappeler";
 }
-```
 
-Dans `insert`, avant `commit` :
-
-```rust
-let veille = Instant::from_seconds((saved_retour.days() - 1) * 86_400)?;
-imbolo_data::tasks::add_at(&transaction, &Rappeler { pret: saved.id }, veille).await?;
-```
-
-Et dans le `Worker`, la première ligne après avoir relu le prêt :
-
-```rust
-if pret.rendu {
-    return Ok(());
+#[async_trait]
+impl Worker<Rappeler> for Facteur {
+    async fn run(&self, tache: Rappeler, _: Attempt) -> Result<()> {
+        let pret = match self.prets.find(tache.pret).await {
+            Ok(pret) => pret.content,
+            Err(error) if error.kind == ErrorKind::NotFound => return Ok(()),
+            Err(error) => return Err(error),
+        };
+        // Rendu, ou prolongé : ce rappel n'a plus de sens.
+        if pret.rendu || pret.retour != tache.retour {
+            return Ok(());
+        }
+        let texte = format!("Bonjour {}, votre livre est à rendre demain.", pret.lecteur);
+        self.courrier.ecrire(&pret.courriel, "À demain", texte).await
+    }
 }
 ```
 
-Relire au dernier moment règle tout : prêt rendu, prolongé ou supprimé. On n'a jamais besoin d'annuler une fiche.
+Dans `insert`, notez la date avant de donner `content`, puis confiez la tâche avant `commit` :
+
+```rust
+let retour = content.retour;
+// … le prêt est enregistré ici …
+let veille = Instant::from_seconds((retour.days() - 1) * 86_400)?;
+let rappel = Rappeler { pret: saved.id, retour };
+imbolo_data::tasks::add_at(&transaction, &rappel, veille).await?;
+```
+
+Et dans `build`, dites qui travaille : `.on::<Rappeler>(facteur.clone())`.
+
+On n'annule jamais une fiche : on relit le prêt au dernier moment. S'il est rendu, supprimé ou prolongé, l'ancien rappel se tait. Pour prévenir à la nouvelle date, `update` doit confier une nouvelle tâche, seulement si la date a changé.
 
 </details>
 
