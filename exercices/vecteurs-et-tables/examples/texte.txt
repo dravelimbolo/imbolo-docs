@@ -1,0 +1,5 @@
+un : 2 lettres
+été : 3 lettres
+très : 4 lettres
+chaud : 5 lettres
+UN ÉTÉ TRÈS CHAUD
