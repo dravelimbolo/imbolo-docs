@@ -65,6 +65,21 @@ impl Worker<Bilan> for Comptable {
 }
 ```
 
+### Lire ce fichier
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Bilan;` | La fiche de travail. Elle est vide : « faire le bilan » suffit |
+| `Serialize, Deserialize` | Permet de l'écrire dans la base, puis de la relire |
+| `const NAME` | Son nom dans la base. Il doit être unique et ne plus changer |
+| `trait Remise` | Une promesse : « je sais remettre un texte à la boutique » |
+| `struct Comptable` | La personne qui travaille, avec ce qu'il lui faut : les commandes, et une façon de remettre le texte |
+| `impl Worker<Bilan> for Comptable` | « Je sais faire un bilan » |
+| `CommandeSearch::default()` | Une recherche sans aucun critère, donc toutes les commandes |
+| `_: Bilan, _: Attempt` | La fiche et le numéro de l'essai. Le `_` dit que l'on n'en a pas besoin |
+
+Trois rôles, trois types : la **fiche**, la **personne** qui la traite et l'**horaire**, qui vient plus bas. On les retrouve dans toutes les tâches.
+
 Le comptable ne sait pas que le bilan part par message. C'est voulu : `application` ne doit connaître aucun outil technique, et `fw check` refuserait `imbolo_mail` ici. L'envoi se place avec les autres branchements, dans `adapters` :
 
 ```rust fichier modules/commandes/src/adapters/courrier.rs
@@ -318,6 +333,18 @@ Il faut l'écrire **en même temps** que la commande. Sinon, une coupure entre l
      }
 ```
 
+### Lire cette écriture
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `let failed = …` | Un raccourci pour transformer une erreur de la base en erreur d'Imbolo |
+| `self.database.begin()` | Ouvre la transaction |
+| `row(content).insert(&transaction)` | Écrit la commande, en brouillon |
+| `CommandePassee { … }` | Prépare l'annonce, avec le numéro que la base vient de donner |
+| `self.events.record(&transaction, &event)` | Écrit l'annonce dans le même brouillon |
+| `transaction.commit()` | Le brouillon devient définitif, en une seule fois |
+| `saved.into()` | Transforme la ligne de la base en `Commande` |
+
 Si une ligne échoue avant `commit`, rien n'est gardé : ni la commande, ni l'annonce.
 
 ```rust modifier modules/commandes/src/lib.rs
@@ -388,6 +415,17 @@ impl Handler<CommandePassee> for NouveauColis {
     }
 }
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `impl Handler<CommandePassee>` | « Appelle-moi quand une commande est passée » |
+| `event` | L'annonce, avec le numéro et le nom du produit |
+| `transaction` | Le brouillon ouvert par Imbolo. Il y note aussi que l'annonce est traitée |
+| `Set(event.commande)` | La valeur à écrire dans cette colonne |
+| `..Default::default()` | Les autres colonnes, ici l'identifiant, sont laissées à la base |
+| `saved.map(drop)` | Le colis enregistré ne sert plus : on garde seulement « réussi » ou « échoué » |
+
+Le colis et la note « traitée » deviennent définitifs ensemble. C'est pour cela qu'une annonce reçue deux fois ne crée pas deux colis.
 
 ```rust modifier modules/preparation/src/adapters/mod.rs
 +pub mod evenements;

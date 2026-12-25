@@ -89,6 +89,12 @@ Ajoutons une page réservée à l'équipe :
 +}
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `.page("/equipe", …, equipe)` | Relie l'adresse à la fonction |
+| `struct EquipePage` | Cette page n'a besoin que du cadre commun |
+| `async fn equipe` | Ne vérifie rien. Quand elle est appelée, le droit est déjà contrôlé |
+
 Une seule partie de la route a décidé : `Access::Role("admin")`.
 
 | Règle | Qui passe |

@@ -116,6 +116,20 @@ impl FileStore for ImagesSeulement {
 }
 ```
 
+### Lire ce contrôle
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct ImagesSeulement(pub Arc<…>)` | Garde la vraie réserve à l'intérieur |
+| `impl FileStore for ImagesSeulement` | Sait faire les quatre gestes d'une réserve |
+| `self.0.image()` | La vraie réserve, celle qui écrit dans la base |
+| `describe`, `read`, `remove` | Transmettent la demande sans rien changer |
+| `write` | Regarde d'abord. `return Err(…)` arrête tout avant d'écrire |
+| `Option<File>` | Un fichier, ou `None` si la fiche n'en a pas |
+| `Result<bool>` | `true` si la fiche existait |
+
+Cette façon de faire a un nom : un **décorateur**. On ajoute un contrôle autour d'un objet, sans toucher à cet objet.
+
 `is_image` regarde le type trouvé dans le contenu, pas celui annoncé. Le service passe maintenant par ce contrôle :
 
 ```rust modifier modules/vitrine/src/application/mod.rs
