@@ -20,11 +20,11 @@ lecons = [
 [[parcours.etapes]]
 titre = "Intermédiaire"
 lecons = [
-    { titre = "La propriété : à qui appartient cette valeur ?" },
-    { titre = "Prêter sans donner : les références" },
-    { titre = "Structures et énumérations" },
-    { titre = "Gérer les erreurs" },
-    { titre = "Vecteurs, textes et tables" },
+    { page = "propriete" },
+    { page = "references" },
+    { page = "structures-et-enumerations" },
+    { page = "gerer-les-erreurs" },
+    { page = "vecteurs-et-tables" },
 ]
 
 [[parcours.etapes]]
