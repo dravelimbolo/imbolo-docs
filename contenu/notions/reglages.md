@@ -99,7 +99,7 @@ En développement, le client séparé lit aussi `FW_API_URL` : l'adresse de l'AP
 
 | Variable | Rôle |
 |---|---|
-| `FW_ADMIN_EMAIL`, `FW_ADMIN_PASSWORD` | Première personne `admin`. À retirer ensuite |
+| `FW_ADMIN_EMAIL`, `FW_ADMIN_PASSWORD` | Première personne `admin`, quand `fw superuser` n'est pas possible. À retirer ensuite |
 | `FW_LOGIN_LIMIT` | Échecs par minute depuis une adresse, 20 au départ |
 | `FW_AUTH_PROVIDERS` | Fournisseurs acceptés, comme `google,github` |
 | `FW_AUTH_<NOM>_CLIENT_ID`, `FW_AUTH_<NOM>_CLIENT_SECRET` | Ce que donne le fournisseur |
@@ -120,6 +120,10 @@ En développement, le client séparé lit aussi `FW_API_URL` : l'adresse de l'AP
 | `FW_FILE_LIMIT` | 5 Mio | Taille d'un fichier, en octets |
 | `FW_TIMEOUT` | 30 | Durée d'une demande, en secondes |
 | `FW_RATE_LIMIT` | 50 | Demandes par seconde et par personne |
+| `FW_REQUEST_LIMIT` | 1 000 | Demandes traitées en même temps |
+| `FW_REQUEST_LIMIT_PER_CLIENT` | 100 | Demandes traitées en même temps pour une personne |
+| `FW_CONNECTION_LIMIT_PER_CLIENT` | 500 | Connexions ouvertes par une personne |
+| `FW_HEADER_TIMEOUT` | 75 | Secondes laissées pour envoyer les en-têtes |
 | `FW_SOCKET_LIMIT` | 1 000 | Lignes ouvertes en tout |
 | `FW_SOCKET_LIMIT_PER_CLIENT` | 20 | Lignes ouvertes par personne |
 | `FW_SOCKET_INTERVAL` | 30 | Secondes entre deux vérifications d'une ligne |

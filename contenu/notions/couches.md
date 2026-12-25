@@ -1,100 +1,82 @@
 +++
-titre = "Route, contrôleur, service, repository"
-resume = "Savoir qui fait quoi quand une demande arrive, et écrire une nouvelle action en passant par chaque pièce."
-minutes = 40
+titre = "Toutes les pièces ensemble"
+resume = "Suivre une demande de la route à la base, puis écrire une action complète en plaçant chaque ligne dans la bonne pièce."
+minutes = 35
 +++
 
-## Quatre personnes, quatre métiers
+## Du puzzle à l'image
+
+Vous connaissez maintenant chaque pièce. Regardons-les travailler ensemble.
 
 > **Dans la vie.** Au restaurant, le portier vous laisse entrer. Le serveur note la commande et rapporte l'assiette. Le chef décide comment préparer le plat. Le magasinier va chercher les ingrédients. Le chef ne court pas à la cave, et le magasinier ne parle pas aux clients.
 
-Une application est organisée de la même façon :
+```schema
+L'aller : de l'adresse à la base
+La route : le portier vérifie l'adresse et le droit
+Le contrôleur : le serveur lit la demande
+Le service : le chef applique les règles
+Le repository : le magasinier va chercher
+La base : la réserve
+```
 
 ```schema
-Le chemin d'une demande
-La route : le portier, elle vérifie l'adresse et le droit
-Le contrôleur : le serveur, il lit la demande et rend la réponse
-Le service : le chef, il applique les règles dans l'ordre
-Le repository : le magasinier, il parle à la base
+Le retour : de la base à l'écran
+La base : une ligne, ou rien
+Le repository : un auteur, ou `None`
+Le service : l'auteur, ou une erreur « introuvable »
+Le contrôleur : du JSON, ou une page
+Le navigateur : 200 et la fiche, ou 404
 ```
 
-La réponse refait le chemin dans l'autre sens.
+| Pièce | Question | Fichier | Leçon |
+|---|---|---|---|
+| Le modèle | Qu'est-ce qu'un auteur ? | `domain/auteur.rs` | [Le modèle](/notions/modele/) |
+| Le repository | Où est-il rangé ? | `application` et `adapters/persistence` | [Le repository](/notions/repository/) |
+| Le service | A-t-on le droit, et dans quel ordre ? | `application/auteur.rs` | [Le service](/notions/service/) |
+| Le contrôleur | Qu'a-t-on demandé, que répondre ? | `adapters/http/auteur.rs` | [Le contrôleur](/notions/controleur/) |
+| La route | À quelle adresse, et pour qui ? | `routes()`, même fichier | [Les routes](/notions/routes/) |
 
-Voici où chaque pièce se trouve dans un module :
+## Une seule demande, cinq morceaux de code
 
-| Rôle | Dans Imbolo |
-|---|---|
-| L'adresse | `Routes`, dans `routes()` |
-| Lire et répondre | Une fonction `async` de `adapters/http` : c'est le contrôleur |
-| Les règles et les étapes | Un service de `application` |
-| Parler à la base | Un repository de `adapters/persistence` |
-| La chose elle-même | Une structure de `domain` |
-
-Dans Imbolo, un contrôleur est une simple fonction. Il n'y a pas de classe à écrire, ni de nom obligatoire.
-
-## Les voir dans un vrai module
-
-Suivons `GET /api/v1/catalogue/auteurs/1`. Voici le code que `fw` a écrit, pièce par pièce.
-
-**1. La route**, dans `adapters/http/auteur.rs` :
+Suivons `GET /api/v1/catalogue/auteurs/1`. Voici les lignes traversées, dans l'ordre :
 
 ```rust
+// 1. La route : une adresse, une règle, une fonction.
 .get("/{id}", READ, find)
-```
 
-Une méthode, une adresse, une règle d'accès, une fonction. Rien d'autre.
-
-**2. Le contrôleur**, juste en dessous :
-
-```rust
+// 2. Le contrôleur : prendre le numéro, demander, répondre en JSON.
 async fn find(State(service): Service, Path(id): Path<i64>) -> Result<Json<AuteurResponse>> {
     Ok(Json(service.find(id).await?.into()))
 }
-```
 
-Il fait trois petites choses : prendre `id` dans l'adresse, demander au service, transformer le résultat en JSON. Il ne contient **aucune règle**.
-
-**3. Le service**, dans `application/auteur.rs` :
-
-```rust
+// 3. Le service : une absence est une erreur.
 pub async fn find(&self, id: i64) -> Result<Auteur> {
     self.repository.find(id).await?.ok_or_else(|| missing(id))
 }
-```
 
-C'est lui qui décide : « pas trouvé » devient une erreur 404.
-
-**4. Le repository** est en deux morceaux. D'abord la demande, un trait dans `application/auteur.rs` :
-
-```rust
-async fn find(&self, id: i64) -> imbolo_runtime::Result<Option<Auteur>>;
-```
-
-Puis la réponse, dans `adapters/persistence/auteur.rs` :
-
-```rust
+// 4. Le repository : poser la question à la base.
 let found = Entity::find_by_id(id).one(&self.database).await;
+
+// 5. Le modèle : ce qui remonte.
+pub struct Auteur { pub id: i64, pub content: AuteurContent }
 ```
 
-> **Dans la vie.** Le trait est le bon de commande : « il me faut des tomates ». La réponse peut venir du marché ou du supermarché. Le chef ne change pas sa recette.
+Lisez-les de haut en bas pour l'aller, de bas en haut pour le retour. À chaque étage, le type change : un texte dans l'adresse, un `i64`, une ligne, un `Auteur`, du JSON.
 
-Pourquoi ce détour ? Dans les tests, un faux magasinier répond de mémoire, sans base de données. Les tests du service durent quelques millièmes de seconde.
+## Dans quel ordre écrire ?
 
-## Qui présente le service au contrôleur ?
-
-Vous n'avez jamais écrit `AuteurService::new(…)`. Le fichier `resources.rs`, tenu par `fw`, s'en charge au démarrage :
+La demande voyage de l'extérieur vers l'intérieur. On écrit dans l'autre sens :
 
 ```schema
-L'assemblage, au démarrage
-La base : une connexion est ouverte
-Le repository : reçoit la base
-Le service : reçoit le repository
-Les routes : reçoivent le service, avec with_state
+Écrire de l'intérieur vers l'extérieur
+Le modèle : de quoi parle-t-on ?
+Le repository : que faut-il lire ou ranger ?
+Le service : que faut-il décider ?
+Le contrôleur : que faut-il lire et répondre ?
+La route : à quelle adresse, et pour qui ?
 ```
 
-Donner à une pièce ce dont elle a besoin, au lieu de la laisser le chercher, s'appelle l'**injection de dépendances**. Ici, c'est du Rust ordinaire : si une pièce manque, la compilation échoue.
-
-Dans le contrôleur, `State(service): Service` récupère ce qui a été donné.
+Chaque pièce ne s'appuie que sur celles déjà écrites. Vous pouvez donc compiler et tester à chaque pas.
 
 ## Écrire une nouvelle action
 
@@ -105,10 +87,10 @@ Posons à chaque phrase la question « à qui de le faire ? » :
 | Phrase | Pièce |
 |---|---|
 | Les initiales de « Aya Mba » sont « AM » | Le domaine : cela ne dépend de rien |
-| Pas de date, pas de carte | Le service : c'est une décision |
-| À l'adresse `/auteurs/1/carte`, pour les personnes connectées | La route |
-| Rendre du JSON | Le contrôleur |
 | Trouver l'auteur | Le repository sait déjà le faire |
+| Pas de date, pas de carte | Le service : il faut lire la fiche, puis décider |
+| Rendre du JSON | Le contrôleur |
+| À l'adresse `/auteurs/1/carte`, pour celles qui ont le droit de lire | La route |
 
 Le domaine :
 
@@ -122,7 +104,7 @@ Le domaine :
 +        lettres.flat_map(char::to_uppercase).collect()
 +    }
 +
-     /// Rend chaque champ incorrect avec son explication. Ajouter ici les règles du projet.
+     /// Siècle de naissance : 1970 appartient au vingtième.
 ```
 
 Le service :
@@ -145,19 +127,7 @@ Le service :
 
 `self.find` réemploie le geste existant : un auteur absent donne déjà 404.
 
-La route, puis le contrôleur :
-
-```rust modifier modules/catalogue/src/adapters/http/auteur.rs
-         .put("/{id}", WRITE, update)
-         .summary("Auteur : remplacer")
-         .description("Un champ absent ou inconnu est refusé.")
-         .accepts::<AuteurRequest>()
-         .returns::<AuteurResponse>(StatusCode::OK)
-+        .get("/{id}/carte", READ, carte)
-+        .summary("Auteur : carte à imprimer")
-+        .returns::<CarteResponse>(StatusCode::OK)
-         .delete("/{id}", WRITE, delete)
-```
+Le contrôleur, puis la route :
 
 ```rust modifier modules/catalogue/src/adapters/http/auteur.rs
 +#[derive(Serialize, ToSchema)]
@@ -171,6 +141,18 @@ La route, puis le contrôleur :
 +}
 +
  async fn delete(State(service): Service, Path(id): Path<i64>) -> Result<StatusCode> {
+```
+
+```rust modifier modules/catalogue/src/adapters/http/auteur.rs
+         .put("/{id}", UPDATE, update)
+         .summary("Auteur : remplacer")
+         .description("Un champ absent ou inconnu est refusé.")
+         .accepts::<AuteurRequest>()
+         .returns::<AuteurResponse>(StatusCode::OK)
++        .get("/{id}/carte", READ, carte)
++        .summary("Auteur : carte à imprimer")
++        .returns::<CarteResponse>(StatusCode::OK)
+         .delete("/{id}", DELETE, delete)
 ```
 
 ```bash serveur
@@ -193,9 +175,9 @@ auteur 999 introuvable
 
 Vous n'avez écrit ni la lecture du numéro, ni le 404, ni le 401.
 
-## Tester sans base
+## Tester la décision
 
-Le service a déjà un faux repository dans ses tests. Servons-nous-en :
+Le service a déjà un faux repository dans ses tests. Il suffit donc de quelques lignes :
 
 ```rust modifier modules/catalogue/src/application/auteur.rs
      #[tokio::test]
@@ -242,7 +224,7 @@ Certaines vérifications ne concernent pas un auteur, mais tout le monde : la ta
 
 > **Dans la vie.** À l'aéroport, le contrôle des bagages est le même pour tous les vols. Aucun pilote ne s'en occupe.
 
-Imbolo les pose lui-même, sans réglage. La leçon sur [la sécurité](/notions/securite/) les décrit toutes. Ce qui dépend d'une route s'écrit dans sa règle d'accès, ou dans la fonction.
+Imbolo pose lui-même les plus importantes. La leçon sur [la sécurité](/notions/securite/) les décrit toutes. Ce qui dépend d'une route s'écrit dans sa règle d'accès, ou dans la fonction.
 
 ## Où écrire ? Le test des trois questions
 
@@ -274,7 +256,7 @@ Donnez une pièce à chaque phrase.
 2. Lire `?page=2` dans l'adresse.
 3. On vérifie la carte, puis le livre, puis on enregistre le prêt.
 4. Les dix derniers prêts, du plus récent au plus ancien.
-5. Seul un administrateur supprime un auteur.
+5. Seules les personnes autorisées suppriment un auteur.
 
 <details>
 <summary>Voir la solution</summary>
@@ -283,7 +265,7 @@ Donnez une pièce à chaque phrase.
 2. Le contrôleur, avec `Query` ou `Criteria`.
 3. Le service : une suite d'étapes.
 4. Le repository : la base sait trier.
-5. La route, avec `Access::Role("admin")`.
+5. La route, avec la règle `DELETE`.
 
 </details>
 
@@ -297,5 +279,5 @@ git commit --quiet --message "Imprimer la carte des auteurs"
 
 1. La route laisse entrer, le contrôleur traduit, le service décide, le repository range.
 2. Un contrôleur sans règle est un bon contrôleur.
-3. `fw` assemble les pièces. S'il en manque une, rien ne compile.
+3. On écrit de l'intérieur vers l'extérieur : modèle, repository, service, contrôleur, route.
 4. Une règle écrite dans le service vaut pour l'API, les pages et les tâches.

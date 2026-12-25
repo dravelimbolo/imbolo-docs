@@ -113,28 +113,25 @@ Un nom sert au code, à la table et aux adresses : il s'écrit donc **sans accen
 
 | Adresse | Effet | Droit |
 |---|---|---|
-| `GET /api/v1/catalogue/livres` | Lister | Connecté |
-| `POST /api/v1/catalogue/livres` | Ajouter | `admin` |
-| `GET /api/v1/catalogue/livres/1` | Lire | Connecté |
-| `PUT /api/v1/catalogue/livres/1` | Remplacer | `admin` |
-| `DELETE /api/v1/catalogue/livres/1` | Supprimer | `admin` |
+| `GET /api/v1/catalogue/livres` | Lister | `voir` |
+| `POST /api/v1/catalogue/livres` | Ajouter | `ajouter` |
+| `GET /api/v1/catalogue/livres/1` | Lire | `voir` |
+| `PUT /api/v1/catalogue/livres/1` | Remplacer | `modifier` |
+| `DELETE /api/v1/catalogue/livres/1` | Supprimer | `supprimer` |
 | `/catalogue/pages/livres` | Les mêmes actions, en pages | Les mêmes droits |
 
-Lister, lire, ajouter, modifier, supprimer : on résume cela par **CRUD**. Changer les droits se fait en haut de `adapters/http/livre.rs`, avec `READ` et `WRITE`.
+Lister, lire, ajouter, modifier, supprimer : on résume cela par **CRUD**. L'administrateur a ces quatre droits, et les [donne à d'autres](/notions/comptes/). Une règle se change en haut de `adapters/http/livre.rs`, avec `READ`, `CREATE`, `UPDATE` et `DELETE`.
 
 ```bash requete
-curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/auteurs -H 'Content-Type: application/json' \
-  -d '{"nom":"Aya Mba","naissance":"1970-03-08"}'
 curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/livres -H 'Content-Type: application/json' \
   -d '{"titre":"Le fleuve","pages":320,"disponible":true,"auteur_id":1}'
 ```
 
 ```text attendu
-"nom":"Aya Mba"
 "auteur":"Aya Mba"
 ```
 
-Le lien `auteur` s'écrit `auteur_id` quand on envoie, et la réponse ajoute le nom. Vous évitez ainsi une deuxième question.
+Le numéro 1 est celui d'Aya Mba, ajoutée dans la leçon sur [le repository](/notions/repository/). Le lien `auteur` s'écrit `auteur_id` quand on envoie, et la réponse ajoute le nom. Vous évitez ainsi une deuxième question.
 
 ## Un tableau de bord
 
