@@ -121,6 +121,7 @@ lecons = [
     { page = "migrations" },
     { page = "types" },
     { page = "recherche" },
+    { page = "tableau-de-bord" },
 ]
 
 [[parcours.etapes]]
