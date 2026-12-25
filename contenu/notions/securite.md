@@ -1,7 +1,7 @@
 +++
 titre = "La sécurité, protection par protection"
 resume = "Chaque attaque courante expliquée simplement, ce qu'Imbolo fait déjà, et ce qui reste de votre côté."
-minutes = 40
+minutes = 50
 +++
 
 ## Fermer avant d'ouvrir
@@ -13,8 +13,8 @@ Imbolo active ses protections sans réglage. Cette page dit ce qu'elles arrêten
 ```schema
 Les contrôles, dans l'ordre
 Le débit : pas trop de demandes à la fois
-La taille : pas un colis démesuré
 L'origine : pas un autre site à votre place
+La taille : pas un colis démesuré
 Le droit : la règle de la route
 Les champs : les bonnes valeurs
 Votre code : il commence seulement ici
@@ -43,7 +43,7 @@ curl -s -b ../moi.txt -X DELETE -H 'Sec-Fetch-Site: cross-site' \
 requête envoyée par un autre site
 ```
 
-Vous n'avez donc aucun jeton caché à placer dans vos formulaires. Si un autre site à vous doit écrire, nommez-le dans `FW_TRUSTED_ORIGINS`.
+Vous n'avez donc aucun jeton caché à placer dans vos formulaires. La leçon [Le formulaire et le jeton CSRF](/notions/csrf/) montre la règle complète.
 
 ## Un texte devient du code
 
@@ -72,6 +72,58 @@ Le filtre `|safe` retire la première barrière. Ne l'employez jamais sur un tex
 ## Un texte devient une requête
 
 `'; DROP TABLE livres` dans un champ de recherche : c'est l'**injection SQL**. L'ORM envoie les valeurs à part de la requête. Elles restent du texte. Le danger revient si vous collez vous-même un texte dans du SQL avec `format!`.
+
+## Une page cachée dans une autre
+
+Un site piégé affiche votre application dans un cadre invisible, sous un bouton « Gagner un cadeau ». La personne croit cliquer sur le cadeau, et clique sur « Supprimer ». C'est le **détournement de clic**, ou *clickjacking*.
+
+Imbolo interdit à tout autre site d'afficher vos pages dans un cadre. Cette interdiction voyage dans un **en-tête**, une consigne donnée au navigateur avec chaque réponse :
+
+| En-tête | Consigne |
+|---|---|
+| `Content-Security-Policy` | N'exécute que les fichiers de ce site, et n'envoie les formulaires qu'à lui |
+| `X-Frame-Options` | N'affiche jamais cette page dans un cadre |
+| `X-Content-Type-Options` | Ne devine pas le type d'un fichier : une image reste une image |
+| `Referrer-Policy` | Ne dis pas aux autres sites quelle page la personne lisait |
+| `Cross-Origin-Opener-Policy` | Un autre onglet ne peut pas piloter celui-ci |
+| `Permissions-Policy` | Pas de caméra, de micro ni de position |
+| `Strict-Transport-Security`, en ligne | Reviens toujours en HTTPS, pendant un an |
+
+Si votre application a besoin de la caméra, la route concernée peut répondre avec sa propre valeur : Imbolo ne remplace pas un en-tête déjà présent.
+
+## Un mot de passe deviné
+
+Un programme essaie mille mots de passe à la minute. Un autre essaie ceux volés sur un autre site.
+
+```schema
+Ce qui l'arrête
+Douze caractères au moins : trop de combinaisons à essayer
+Cinq échecs par minute : pour un même compte
+Vingt échecs par minute : pour une même adresse réseau
+Le second facteur : le mot de passe seul ne suffit plus
+```
+
+```bash requete
+for i in $(seq 7); do
+  curl -s -o /dev/null -w '%{http_code} ' http://127.0.0.1:3000/api/v1/auth/connexion \
+    -H 'Content-Type: application/json' -d '{"email":"cible@example.org","password":"un essai au hasard"}'
+done
+```
+
+```text attendu
+401 401 401 401 401 429 429
+```
+
+Le compte « cible » n'existe même pas, et rien ne le révèle : ni le message, ni la durée du calcul. Sinon, un curieux saurait qui est inscrit chez vous.
+
+> **Dans la vie.** Un bon gardien ne dit pas « monsieur Mba est absent ». Il dit « je ne peux pas vous renseigner ».
+
+| Si la base est volée | Le voleur trouve |
+|---|---|
+| Les mots de passe | Des empreintes Argon2id, lentes à attaquer une par une |
+| Les sessions | Des empreintes aussi. Elles n'ouvrent rien |
+
+Changer son mot de passe ferme toutes les sessions ouvertes, y compris celle du voleur.
 
 ## Trop, trop gros, trop long
 
@@ -141,6 +193,27 @@ Sur votre machine, `fw serve` ne lit pas `.env` tout seul. Chargez-le dans le te
 
 Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'historique le garde. Il faut le **changer**, pas l'effacer.
 
+## Danger par danger
+
+| Danger | Protection | Active sans rien faire ? |
+|---|---|---|
+| Un autre site agit à votre place | Contrôle de l'origine, cookie `SameSite=Lax` | Oui |
+| Du code dans un texte | Gabarits, politique de contenu | Oui |
+| Du SQL dans un texte | Valeurs à part, avec l'ORM | Oui |
+| Un champ glissé dans l'envoi, comme `admin=true` | Refusé par l'API, ignoré par les formulaires | Oui, dans le code créé par `fw` |
+| Une page dans un cadre | En-têtes | Oui |
+| Un cookie lu par un script, ou envoyé sans chiffrement | `HttpOnly`, `Secure`, préfixe `__Host-` | Oui. Les deux derniers en ligne |
+| Un mot de passe deviné | Longueur, limites, second facteur | Oui, sauf le second facteur, choisi par la personne |
+| Une base volée | Empreintes | Oui |
+| Une route oubliée | La règle d'accès est obligatoire | Oui |
+| Un envoi énorme, lent ou répété | Taille, durée, débit | Oui |
+| Une redirection vers un site piégé | Seule une adresse du site est acceptée après la connexion | Oui |
+| Un détail technique dans une erreur | Il va au journal, pas à l'écran | Oui |
+| Un secret dans le journal | Ni paramètres ni en-têtes n'y sont écrits | Oui, pour les demandes |
+| Une faille dans un paquet | `fw check --only audit` | À lancer |
+| Un faux nom de site dans la demande (`Host`) | Le proxy ne répond qu'à votre domaine | Oui avec le déploiement fourni. **Non** avec un autre proxy : réglez-le ainsi |
+| La fiche d'une autre personne | Une règle dans le service | **Non** |
+
 ## Ce qui reste de votre côté
 
 | Sujet | Pourquoi Imbolo ne peut pas le faire |
@@ -151,6 +224,18 @@ Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'hist
 | Sauvegarder la base, et essayer la restauration | Cela dépend de votre hébergement |
 | Chercher des virus dans les fichiers reçus | Il faut un antivirus |
 | Mettre à jour | Une correction ne protège que ceux qui l'installent |
+
+## Dix minutes avant d'ouvrir au public
+
+1. Ouvrez chaque adresse importante dans une fenêtre privée. Que voit un inconnu ?
+2. Connectez-vous avec un compte sans rôle, puis tapez l'adresse d'une page d'administration.
+3. Avec ce même compte, changez le numéro dans l'adresse d'une fiche qui n'est pas la sienne.
+4. Lancez `fw check`, audit compris.
+5. Vérifiez que `/docs` répond 404, sauf si vous l'avez voulu.
+6. Activez le second facteur sur les comptes administrateurs.
+7. Restaurez une sauvegarde, pour de vrai, sur une autre machine.
+
+L'étape 3 trouve plus de failles que toutes les autres.
 
 ## L'erreur classique : `FW_DEVELOPMENT=1` en ligne
 
