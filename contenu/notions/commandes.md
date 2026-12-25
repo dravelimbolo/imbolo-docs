@@ -61,6 +61,25 @@ fw check : tout vérifier avant de partager
 
 Deux options reviennent ailleurs. `--project ../autre` travaille dans un autre dossier sans s'y déplacer. `fw serve --port 3001` change de port, si 3000 est déjà pris.
 
+### Lire une commande en entier
+
+Voici une commande longue. Elle se lit de gauche à droite, comme une phrase :
+
+```bash
+fw new marche --interface react --database postgres --theme galet --no-input
+```
+
+| Morceau | Se dit |
+|---|---|
+| `fw` | Assistant, |
+| `new marche` | crée un projet nommé `marche`, dans un dossier du même nom, |
+| `--interface react` | avec un client React à côté de l'API, |
+| `--database postgres` | une base PostgreSQL pour chaque module, |
+| `--theme galet` | l'apparence `galet`, |
+| `--no-input` | et ne me pose pas de question : prends le choix conseillé pour le reste. |
+
+Un mot sans tiret est une action ou un nom. Un mot avec deux tirets est une option, suivie de sa valeur s'il en faut une. L'ordre des options ne change rien.
+
 ## Ajouter une fonction
 
 | Commande | Résultat | Leçon |
@@ -106,6 +125,19 @@ Tests         réussi
 | `tests` | Tout marche-t-il encore ? |
 
 `--only format,lint` choisit les contrôles, `--skip audit` en saute un. L'audit demande un outil de plus, `cargo-deny` : c'est pour cela qu'il est sauté ici. Ne le sautez pas pour une vraie application.
+
+### Que faire quand un contrôle échoue ?
+
+| Contrôle en échec | Premier geste |
+|---|---|
+| `format` | `cargo fmt --all`, qui corrige seul |
+| `architecture` | Lire le fichier et la règle nommés, puis déplacer le code au bon étage |
+| `traductions` | Ajouter la phrase nommée dans `traductions/en.toml` |
+| `audit` | Mettre à jour la bibliothèque nommée avec `cargo update -p <nom>` |
+| `lint` | Lire la ligne `help`, qui propose souvent la correction |
+| `tests` | Relancer le seul test en échec, avec `cargo test <son nom>` |
+
+Corrigez dans cet ordre. Un problème de format ou d'architecture se répare en une minute, et un test échoue parfois à cause du même oubli.
 
 ## Demander un diagnostic
 

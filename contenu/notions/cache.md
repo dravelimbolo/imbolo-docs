@@ -69,6 +69,19 @@ Le cache vit dans le service :
 
 `read` reçoit une **clé** et la façon de trouver la réponse. Ici la clé est le nombre demandé : « les 3 plus longs » et « les 10 plus longs » sont deux réponses différentes.
 
+### Lire ce code
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `Cache<u64, Vec<Livre>>` | Un comptoir où l'on retrouve une liste de livres à partir d'un nombre |
+| `Cache::new(10, …)` | Dix réponses au plus. La onzième fait partir une ancienne |
+| `Duration::from_mins(5)` | Après cinq minutes, la copie est jetée, même si rien n'a changé |
+| `nombre.clamp(1, …)` | Ramène un nombre fou dans des limites raisonnables, **avant** de s'en servir de clé |
+| `let lire = …` | Prépare la question à la base, sans la poser encore |
+| `.read(nombre, lire).await` | Copie présente : elle est rendue, et `lire` ne sert pas. Absente : `lire` est exécuté, puis gardé |
+
+Le quatrième morceau mérite l'attention. En Rust, une fonction `async` ne travaille pas tant que personne ne l'attend avec `.await`. C'est pour cela que l'on peut donner la question au cache et le laisser décider.
+
 ## Penser à oublier
 
 C'est la moitié du travail. Un livre ajouté, modifié ou supprimé peut changer la réponse :

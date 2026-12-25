@@ -87,6 +87,23 @@ pub trait Catalogue: Send + Sync {
 }
 ```
 
+### Lire ce contrat
+
+| Morceau | Ce qu'il dit |
+|---|---|
+| `pub trait Catalogue` | Une liste de questions, sans les réponses. Un **trait** est une promesse |
+| `: Send + Sync` | La réponse peut être préparée par plusieurs fils de travail à la fois |
+| `#[async_trait]` | Permet d'écrire des questions qui prennent du temps |
+| `async fn titre` | Une question. Il faudra attendre la réponse avec `.await` |
+| `&self` | Celui qui répond. On ne sait pas qui c'est, et c'est voulu |
+| `livre: i64` | Ce que l'on donne : un numéro de livre |
+| `Result<…>` | La question peut échouer, par exemple si la base est arrêtée |
+| `Option<String>` | Et le livre peut ne pas exister : `None` |
+
+Les deux derniers se ressemblent, mais ils ne disent pas la même chose. `Ok(None)` veut dire « j'ai cherché, il n'y en a pas ». `Err(…)` veut dire « je n'ai pas pu chercher ».
+
+Le contrat ne montre ni table, ni requête, ni structure interne. C'est ce qui permet de tout changer derrière lui.
+
 | Sans contrat | Avec un contrat |
 |---|---|
 | Changer une table casse d'autres modules | La table change, la réponse reste |

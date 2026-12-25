@@ -50,6 +50,12 @@ Le vôtre s'écrit avec `tracing` :
 tracing::warn!(pret = pret.id, "retour refusé : déjà rendu");
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `warn!` | Le niveau : « étrange, sans être une panne » |
+| `pret = pret.id` | Une donnée rangée à part, que l'on peut chercher ensuite |
+| Le texte | Une phrase fixe. Fixe, elle se compte : combien de fois cette semaine ? |
+
 Notez **le numéro**, jamais la personne. Ni adresse, ni mot de passe, ni contenu d'un message. Un journal est lu, copié et gardé longtemps.
 
 Imbolo applique la même règle : ce qui suit le `?` d'une adresse n'y figure pas, car un jeton pourrait s'y trouver.
@@ -85,6 +91,19 @@ Un outil comme [Prometheus](https://prometheus.io) relève ces nombres et dessin
 | Demandes par seconde | `sum(rate(http_request_duration_seconds_count[5m]))` |
 | Part des pannes | La même avec `{status=~"5.."}`, divisée par le total |
 | Durée des plus lentes | `histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))` |
+
+### Lire une demande à Prometheus
+
+`sum(rate(http_request_duration_seconds_count[5m]))` se lit du milieu vers l'extérieur :
+
+| Morceau | Sens |
+|---|---|
+| `http_request_duration_seconds_count` | Le compteur des demandes. Il ne fait que monter |
+| `[5m]` | Regarde ses valeurs sur les cinq dernières minutes |
+| `rate(…)` | De combien monte-t-il chaque seconde ? |
+| `sum(…)` | Additionne toutes les adresses |
+
+> **Dans la vie.** Un compteur de voiture donne les kilomètres depuis l'achat. Pour connaître la vitesse, on regarde de combien il avance en un moment. `rate` fait ce calcul.
 
 « 95 % » veut dire : dix-neuf personnes sur vingt attendent moins que cela. La moyenne, elle, cache la vingtième.
 

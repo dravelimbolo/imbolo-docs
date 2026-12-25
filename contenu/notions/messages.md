@@ -97,6 +97,20 @@ mailer.send_later(Message {
 });
 ```
 
+### Lire ce code
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `mailer` | L'outil d'envoi, reçu dans `build` |
+| `send_later(…)` | Prend le message et rend la main tout de suite. Il n'y a donc pas de `.await` |
+| `Message { … }` | La lettre : trois champs, tous obligatoires |
+| `to` | L'adresse, relue dans la base et jamais devinée |
+| `subject` | Le titre vu dans la boîte de réception. `.to_owned()` transforme un texte fixe en texte que le message possède |
+| `text` | Le contenu. `format!` y place des valeurs, là où se trouvent les accolades |
+| `mailer.link("/reservations/12")` | L'adresse complète, comme `https://exemple.fr/reservations/12` |
+
+L'expéditeur n'apparaît pas : il vient de `FW_MAIL_FROM`, le même pour tous vos messages.
+
 | Méthode | La personne attend ? | Si le serveur d'envoi est en panne |
 |---|---|---|
 | `send_later(message)` | Non | Deux nouveaux essais, puis une ligne dans le journal |

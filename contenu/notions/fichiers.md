@@ -60,6 +60,18 @@ curl -s -b ../moi.txt $A/1
 "affiche":{"name":"affiche.png","media_type":"image/png"
 ```
 
+### Lire cet envoi
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `printf '\x89PNG…'` | Écrit les huit octets par lesquels commence toute image PNG |
+| `-X PUT` | Pose le fichier à cette adresse, ou remplace celui qui s'y trouve |
+| `--data-binary @…` | Envoie le fichier tel quel, sans toucher à un seul octet |
+| `application/octet-stream` | « Voici des octets. » Imbolo cherche lui-même de quel format il s'agit |
+| `?name=affiche.png` | Le nom à montrer. Il ne sert pas à choisir le type |
+
+La réponse à la dernière demande contient `media_type`. Personne ne l'a envoyé : il a été trouvé dans le contenu.
+
 Maintenant, une page web déguisée en image :
 
 ```bash requete
@@ -76,6 +88,14 @@ sandbox
 ```
 
 Le nom disait « photo ». Le contenu dit autre chose : le fichier se télécharge et ne s'exécute jamais dans votre site.
+
+| En-tête de la réponse | Ce qu'il demande au navigateur |
+|---|---|
+| `Content-Type: application/octet-stream` | N'essaie pas de comprendre ce fichier |
+| `Content-Disposition: attachment` | Propose de l'enregistrer, ne l'ouvre pas dans la page |
+| `Content-Security-Policy: … sandbox` | Si tu l'ouvres quand même, n'exécute rien |
+
+Trois protections pour un seul danger. Si l'une est oubliée par un vieux navigateur, les deux autres restent.
 
 ## Où sont-ils rangés ?
 
