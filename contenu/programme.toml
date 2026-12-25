@@ -119,6 +119,7 @@ lecons = [
     { page = "orm" },
     { page = "relations" },
     { page = "migrations" },
+    { page = "types" },
     { page = "recherche" },
 ]
 
