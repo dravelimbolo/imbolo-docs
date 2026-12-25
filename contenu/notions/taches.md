@@ -173,7 +173,7 @@ On emploie `send` et non `send_later`. Si l'envoi échoue, la tâche doit le sav
 
 ## Confier la tâche
 
-Le prêt et sa fiche s'écrivent **ensemble**, dans une transaction :
+Le prêt et sa fiche s'écrivent **ensemble**, dans une **transaction** : tout est gardé, ou rien.
 
 ```rust modifier modules/prets/src/adapters/persistence/pret.rs
 -    self, ActiveValue::Set, DatabaseConnection, PaginatorTrait, QuerySelect, QueryTrait,
@@ -300,7 +300,7 @@ Après un arrêt, une tâche planifiée part **une** fois, même si trois matins
 
 Le message part, puis l'ordinateur s'éteint avant de jeter la fiche. Au redémarrage, la tâche recommence : Paul reçoit deux messages. C'est rare, et ici sans gravité. Pour un paiement, ce serait grave.
 
-Écrivez une tâche que l'on peut refaire sans dommage. Mieux vaut « mettre la carte à 10 livres » que « ajouter 1 livre à la carte ». `attempt.id` reste le même à chaque essai : un service de paiement sait s'en servir pour ne débiter qu'une fois.
+Écrivez une tâche que l'on peut refaire sans dommage. On dit qu'elle est **idempotente**. Mieux vaut « mettre la carte à 10 livres » que « ajouter 1 livre à la carte ». `attempt.id` reste le même à chaque essai : un service de paiement sait s'en servir pour ne débiter qu'une fois.
 
 ## Exercice : le rappel
 

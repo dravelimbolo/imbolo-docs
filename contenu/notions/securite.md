@@ -17,7 +17,7 @@ La taille : pas un colis démesuré
 L'origine : pas un autre site à votre place
 Le droit : la règle de la route
 Les champs : les bonnes valeurs
-Votre code
+Votre code : il commence seulement ici
 ```
 
 Une demande refusée s'arrête là : elle n'atteint jamais votre fonction.

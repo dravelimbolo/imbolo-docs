@@ -20,11 +20,11 @@ minutes = 40
 
 ```schema
 De la connexion à la déconnexion
-La personne envoie son adresse et son mot de passe
-Imbolo compare avec l'empreinte rangée dans la base
-Il tire un jeton au hasard et le met dans un cookie
-Le navigateur renvoie ce cookie à chaque demande
-La déconnexion efface la session dans la base : le cookie ne vaut plus rien
+Demande : la personne envoie son adresse et son mot de passe
+Contrôle : Imbolo compare avec l'empreinte rangée dans la base
+Ticket : il tire un jeton au hasard et le met dans un cookie
+Visites : le navigateur renvoie ce cookie à chaque demande
+Départ : la session est effacée dans la base, le cookie ne vaut plus rien
 ```
 
 Un **cookie** est une petite note que le navigateur garde et rapporte tout seul. Celui de la session ne contient ni nom, ni rôle, ni mot de passe : seulement un numéro impossible à deviner.
@@ -85,7 +85,7 @@ Pour les personnes, les pages commencent par `/auth/pages` :
 | `/connexion`, `/inscription` | Entrer |
 | `/compte` | Voir son compte et sa sécurité |
 | `/mot-de-passe` | Changer de mot de passe |
-| `/mot-de-passe/oubli` | Le retrouver, avec l'[envoi de messages](/imbolo/messages/) |
+| `/mot-de-passe/oubli` | Le retrouver, avec l'[envoi de messages](/notions/messages/) |
 | `/double-authentification` | Ajouter le téléphone |
 | `/preferences` | Choisir sa langue et son fuseau |
 
@@ -99,6 +99,9 @@ Pour les programmes, l'API commence par `/api/v1/auth` :
 | `GET /moi` | Savoir qui l'on est | Connecté |
 | `PUT /mot-de-passe` | Le changer, avec `current` et `new` | Connecté |
 | `GET /preferences`, `PUT /preferences` | Langue et fuseau | Connecté |
+| `POST /mot-de-passe/oubli`, `POST /mot-de-passe/choix` | Le retrouver, avec l'envoi de messages | Tous |
+| `POST /double-authentification`, puis `/activation` ou `/retrait` | Le [code du téléphone](/notions/connexion-sure/) | Connecté |
+| `GET /externe`, `POST /externe/google/liaison` | Les [autres sites](/notions/connexion-sure/) | Tous, puis connecté |
 | `GET /comptes` | Lister les comptes | `admin` |
 | `PUT /comptes/2/roles` | Donner des rôles | `admin` |
 

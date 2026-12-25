@@ -20,10 +20,10 @@ Une **migration** est une page de ce carnet. Elle a trois parties :
 
 ```schema
 Ce que fait fw migrate
-Il lit la liste des migrations de chaque module
-Il regarde dans la base celles déjà faites
-Il joue les autres, dans l'ordre de la liste
-Il note chacune d'elles : elle ne sera plus jamais rejouée
+Lire : la liste des migrations de chaque module
+Comparer : la base dit celles déjà faites
+Jouer : les autres, dans l'ordre de la liste
+Noter : chacune est écrite dans la base, et ne sera plus rejouée
 ```
 
 Chaque module a son propre carnet, une table nommée `fw_migrations_catalogue` par exemple. Un module peut donc partir avec le sien.

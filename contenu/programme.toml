@@ -143,16 +143,16 @@ lecons = [
     { page = "cache" },
     { page = "taches" },
     { page = "evenements" },
-    { titre = "Les notifications" },
-    { titre = "Les tests" },
+    { page = "notifications" },
+    { page = "tests" },
 ]
 
 [[parcours.etapes]]
 titre = "Tenir dans la durée"
 lecons = [
-    { titre = "Tous les réglages" },
-    { titre = "Santé, journaux et mesures" },
-    { titre = "Évoluer et partager un module" },
-    { titre = "Déployer" },
-    { titre = "Glossaire de A à Z" },
+    { page = "reglages" },
+    { page = "observer" },
+    { page = "evoluer" },
+    { page = "deployer" },
+    { page = "glossaire" },
 ]

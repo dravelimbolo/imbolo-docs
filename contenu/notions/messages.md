@@ -30,10 +30,10 @@ Avant, il suffisait d'inventer une adresse. Désormais, il faut la posséder :
 
 ```schema
 Prouver que l'adresse est à soi
-La personne donne son adresse, sans mot de passe
-Un lien part vers cette adresse
-Elle ouvre le lien et choisit son mot de passe
-Le compte est créé à ce moment, pas avant
+Demander : la personne donne son adresse, sans mot de passe
+Écrire : un lien part vers cette adresse
+Choisir : elle ouvre le lien et choisit son mot de passe
+Créer : le compte naît à ce moment, pas avant
 ```
 
 ```bash serveur

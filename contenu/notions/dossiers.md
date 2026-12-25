@@ -14,7 +14,7 @@ bibliotheque/
   modules/      votre métier, un dossier par sujet
   contracts/    ce qu'un module montre aux autres
   interface/    le cadre des pages, les composants, les styles
-  generated/    le branchement, écrit par fw
+  generated/    le branchement (câblage), écrit par fw
   .fw/          la mémoire de fw
   fw.toml       la carte d'identité du projet
 ```
@@ -56,6 +56,12 @@ adapters/persistence : la table et ses requêtes
 ```
 
 > **Dans la vie.** Une recette (`domain`) reste la même dans une cuisine à gaz ou électrique. Le cuisinier (`application`) la suit. Le four et le frigo (`adapters`) peuvent changer.
+
+| Dossier | Son nom français | Contient |
+|---|---|---|
+| `domain` | Le **domaine** | Les règles |
+| `application` | Les **cas d'usage** | Les actions |
+| `adapters` | Les **adaptateurs** | Ce qui touche au dehors |
 
 Vous cherchez où écrire ? Posez-vous une question :
 
