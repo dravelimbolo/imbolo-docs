@@ -59,7 +59,7 @@ FW_TRUSTED_ORIGINS=https://admin.exemple.fr fw serve
 
 ```bash requete
 for site in https://admin.exemple.fr https://ailleurs.example; do
-  echo "$site : $(curl -s -D - -o /dev/null -H "Origin: $site" http://127.0.0.1:3000/health | grep -ic 'access-control-allow-origin')"
+  echo "$site : $(curl -s -D - -o /dev/null -H "Origin: $site" http://127.0.0.1:3000/api/v1/auth/inscription | grep -ic 'access-control-allow-origin')"
 done
 ```
 

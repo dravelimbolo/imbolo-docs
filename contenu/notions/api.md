@@ -185,7 +185,7 @@ Le fleuve 320
 Court 40
 ```
 
-Le mot de passe est écrit dans ce fichier pour l'essai. Un vrai programme le lit dans son environnement, et emploie un compte à lui, avec le plus petit rôle possible.
+Le mot de passe est écrit dans ce fichier pour l'essai. Un vrai programme le lit dans son environnement, et emploie un compte à lui, avec seulement les droits dont il a besoin.
 
 ## L'erreur classique : répondre 200 à une erreur
 

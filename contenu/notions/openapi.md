@@ -71,7 +71,7 @@ Le bouton « Authorize » ne sert pas ici. Il attend la valeur du cookie, et une
 | Vous voyez | Cela veut dire |
 |---|---|
 | 401 | Refaites l'étape 2 |
-| 403 | Votre compte n'a pas le rôle écrit dans « Accès » |
+| 403 | Votre compte n'a pas le droit ou le rôle écrit dans « Accès » |
 | 422 | Une valeur est refusée. `fields` dit laquelle |
 
 Attention : « Execute » agit pour de vrai. `DELETE` efface vraiment la fiche.
@@ -111,7 +111,7 @@ print(notice["paths"]["/catalogue/auteurs/{id}/carte"]["get"]["description"])
 ```text attendu
 Une lettre par mot du nom. ['AM'] 1
 **409** si la date de naissance manque.
-Accès : personnes connectées
+Accès : droit catalogue.auteurs.voir
 ```
 
 Vous n'avez pas écrit la dernière ligne. Imbolo la tire de la règle d'accès : elle ne peut pas mentir.
