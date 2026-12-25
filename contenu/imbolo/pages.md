@@ -99,6 +99,20 @@ async fn horaires(frame: Frame) -> Page<HorairesPage> {
 }
 ```
 
+### Lire ce fichier
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `use …` | Les outils employés plus bas. Rust veut savoir d'où vient chaque nom |
+| `struct Horaire` | Une ligne du tableau : un jour et des heures |
+| `&'static str` | Un texte écrit dans le programme, qui ne change jamais |
+| `#[derive(Template)]` | « Cette structure sait se transformer en page » |
+| `#[template(path = "horaires.html")]` | Le gabarit à employer |
+| `[Horaire; 2]` | Exactement deux horaires. Pour un nombre inconnu, on écrit `Vec<Horaire>` |
+| `routes.page("/horaires", …)` | Quand quelqu'un ouvre cette adresse, appelle la fonction `horaires` |
+| `async fn horaires(frame: Frame)` | La fonction. Imbolo prépare `frame` et le lui donne |
+| `Page(…)` | Remplit le gabarit et envoie le HTML |
+
 `HorairesPage` est la liste des valeurs dont le gabarit a besoin. `frame` contient ce qui sert au cadre, comme la personne connectée.
 
 `Access::Public` ouvre la page à tout le monde. Cette règle est obligatoire : on ne peut pas publier une page en oubliant de dire qui la voit.
@@ -246,6 +260,21 @@ Côté Rust, une structure décrit ce que l'on attend. `Deserialize` sait la rem
 | `state` | Ce que la personne avait tapé, pour ne pas le perdre |
 | `again` | Réaffiche la page avec les erreurs au bon endroit |
 
+### Suivre une saisie, étape par étape
+
+La personne tape `30` et clique sur « Calculer ». Voici ce que fait `calculer` :
+
+| Morceau | Ce qui se passe |
+|---|---|
+| `Form { state, content }` | Imbolo lit la saisie et la range en deux : le texte tapé, et la `Commande` comprise |
+| `match content` | Deux chemins : la saisie est bonne, ou elle ne l'est pas |
+| `Ok(commande)` | `montant` est bien un nombre. On calcule les frais, et on montre la page avec `Some(5)` |
+| `Err(error)` | `montant` est vide ou n'est pas un nombre. `again` montre la même page, avec l'erreur |
+| `\|form\| LivraisonPage { … }` | Une petite fonction sans nom : « voici comment refaire la page avec ce formulaire » |
+| `.into_response()` | Les deux chemins doivent rendre le même type. Celui-ci convient à tous |
+
+`Option<u32>` évite de mentir. Avant le calcul, il n'y a pas de frais : c'est `None`, et non zéro. Zéro veut dire « livraison offerte ».
+
 > **Dans la vie.** À la mairie, il manque une date sur votre formulaire. Une bonne personne au guichet vous le rend avec la case entourée. Une mauvaise le jette et vous en donne un vierge. `again` est la première.
 
 Relancez `fw serve`, ouvrez `/livraison`, essayez `30`, puis laissez le champ vide avec un outil qui ne vérifie rien, comme `curl` :
@@ -277,9 +306,11 @@ Les objets : trois dessins, pour donner envie
 Le décor est déjà dans votre projet, avec la page de bienvenue. Téléchargez les trois dessins :
 
 ```bash execute
-curl -fsSL "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
+curl -fsSL --retry 5 --fail-early "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
   --create-dirs -o "interface/styles/objets/#1.svg"
 ```
+
+`--retry 5` essaie de nouveau si le réseau a un hoquet. `--fail-early` s'arrête au premier dessin manquant, au lieu de continuer en silence.
 
 Écrivez votre page à la place de l'ancienne, dans le même fichier :
 
@@ -305,6 +336,13 @@ curl -fsSL "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/image
 </div>
 {% endblock %}
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `class="devanture"` | Le nom que le fichier de style emploie pour poser le décor |
+| `ui::lien_bouton(…)` | Un lien dessiné comme un bouton. Le premier est plein, le second est `secondaire` |
+| `<figure>` et `<figcaption>` | Un dessin et sa légende, liés l'un à l'autre |
+| `width` et `height` | Gardent la place du dessin avant qu'il arrive : la page ne saute pas |
 
 `alt=""` dit aux lecteurs d'écran de passer le dessin : le mot écrit dessous suffit.
 

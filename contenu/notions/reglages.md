@@ -39,6 +39,27 @@ curl -s -o /dev/null -w '%{http_code}\n' -b ../moi.txt \
 413
 ```
 
+### Lire cet essai
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `FW_BODY_LIMIT=100` | Donne une valeur à la variable, pour **cette** commande seulement |
+| `fw serve` | Démarre l'application, qui lit la variable une fois, au départ |
+| `printf 'a%.0s' $(seq 200)` | Fabrique un nom de 200 lettres |
+| `-o /dev/null` | Jette le contenu de la réponse |
+| `-w '%{http_code}\n'` | Affiche seulement son numéro |
+| `413` | « Trop gros » |
+
+Changer une variable pendant que l'application tourne ne fait rien. Arrêtez-la, puis relancez-la.
+
+Pour garder un réglage tout le temps, trois endroits existent :
+
+| Où | Exemple |
+|---|---|
+| Devant la commande | Un essai, comme ici |
+| Dans le terminal, avec `export FW_LOG=debug` | Une séance de travail |
+| Dans `deploiement/.env.application` | L'application en ligne |
+
 ## En ligne, rien n'est deviné
 
 `fw serve` active le mode de développement, qui est indulgent. Lancée sans lui, l'application exige ce qui manque :
@@ -164,6 +185,36 @@ Vous verrez parfois `FW_DESCRIPTION_ONLY`. `fw` s'en sert pour lire l'API sans o
 | `modules.<nom>.ecoute` | Les modules dont il reçoit les événements | [Événements](/notions/evenements/) |
 | `modules.<nom>.execution` | `local` ou `service` | [Évoluer](/notions/evoluer/) |
 | `modules.<nom>.transactions` | Les transactions réparties acceptées | [Évoluer](/notions/evoluer/) |
+
+### Un `fw.toml` lu à voix haute
+
+```toml
+schema = 1
+langues = ["fr", "en"]
+
+[architecture]
+code = "hexagonal"
+deploiement = "evenementiel"
+
+[modules.catalogue]
+database = "sqlite"
+
+[modules.prets]
+database = "sqlite"
+depend_de = ["catalogue"]
+ecoute = ["catalogue"]
+```
+
+| Ligne | Se lit |
+|---|---|
+| `langues = ["fr", "en"]` | Le site parle français, et aussi anglais. Le premier sert quand on ne sait pas |
+| `[architecture]` | Les lignes suivantes parlent de l'architecture |
+| `deploiement = "evenementiel"` | Les modules ont le droit de s'écouter. Avec `monolithe-modulaire`, `ecoute` serait refusé |
+| `[modules.prets]` | Les lignes suivantes parlent du module `prets` |
+| `depend_de` | `prets` a le droit d'appeler le contrat de `catalogue`, et d'aucun autre |
+| `ecoute` | `prets` est prévenu quand `catalogue` annonce quelque chose |
+
+Un nom entre crochets ouvre une rubrique. Des guillemets entourent un texte. Des crochets après un `=` contiennent une liste.
 
 `[limits]` fixe trois plafonds que `fw check` surveille :
 

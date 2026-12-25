@@ -107,6 +107,19 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 +        .page("/bilan", WRITE, bilan)
 ```
 
+### Lire ce code
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `#[derive(Template)]` | Transforme la structure en page |
+| `struct BilanPage` | Les quatre valeurs que le gabarit pourra afficher |
+| `State(service)` | Reçoit le service des livres |
+| `frame: Frame` | Reçoit le décor : la langue, le menu, la personne |
+| `disponible: Some(false)` | Le critère : seulement les livres sortis |
+| `..LivreSearch::default()` | Laisse vides tous les autres critères |
+| `service.count(…).await?` | Demande un nombre à la base. `?` montre la page d'erreur si elle ne répond pas |
+| `.page("/bilan", WRITE, bilan)` | Une adresse, un droit, une fonction |
+
 `WRITE` vaut `Access::Role("admin")` : le bilan est réservé au personnel.
 
 ```html fichier modules/catalogue/templates/livre/bilan.html
@@ -136,6 +149,15 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 {% endcall %}
 {% endblock %}
 ```
+
+| Morceau du gabarit | Ce qu'il fait |
+|---|---|
+| `{% extends "gabarits/page.html" %}` | Reprend l'en-tête, le menu et le pied de page |
+| `{% import "composants.html" as ui %}` | Apporte les composants sous le petit nom `ui` |
+| `{% call ui::carte(…) %}` | Ouvre une carte. Ce qui suit va dedans, jusqu'à `{% endcall %}` |
+| `{{ total - sortis }}` | Un petit calcul, permis dans un gabarit |
+| `{% for livre in longs %}` | Une ligne du tableau par livre |
+| `frame.t("…")` | Traduit la phrase dans la langue de la personne |
 
 Un lien depuis le tableau de bord, montré seulement au personnel :
 

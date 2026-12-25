@@ -27,6 +27,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Argon2 | La façon de ranger un mot de passe sans pouvoir le relire | [Comptes](/notions/comptes/) |
 | Askama | L'outil qui remplit les gabarits | [Gabarits](/notions/gabarits/) |
 | `Attempt` | Le numéro d'un essai de tâche | [Tâches](/notions/taches/) |
+| Attribut | Une précision après le type d'un champ : `unique`, `min`, `default` | [Entité](/notions/types/) |
 | Audit | La recherche de failles connues dans les bibliothèques | [Sécurité](/notions/securite/) |
 | Authentification | Prouver qui l'on est | [Comptes](/notions/comptes/) |
 | Autorisation | Vérifier ce que l'on a le droit de faire | [Comptes](/notions/comptes/) |
@@ -56,6 +57,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 |---|---|---|
 | `Date` | Un jour, sans heure ni fuseau | [Langues](/notions/langues/) |
 | Débit | Combien de demandes par seconde | [Sécurité](/notions/securite/) |
+| `Decimal` | Un nombre à virgule exact, pour l'argent | [Entité](/notions/types/) |
 | `depend_de` | Les modules dont on appelle le contrat | [Notifications](/notions/notifications/) |
 | Déploiement | La mise en ligne | [Déployer](/notions/deployer/) |
 | Domaine | Les règles du métier, sans technique | [Dossiers](/notions/dossiers/) |
@@ -63,6 +65,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Double authentification | Un mot de passe et un code du téléphone | [Connexion sûre](/notions/connexion-sure/) |
 | `ecoute` | Les modules dont on reçoit les événements | [Événements](/notions/evenements/) |
 | En-tête | Une consigne ou une précision jointe à une demande ou à une réponse | [Sécurité](/notions/securite/) |
+| Entité | Une chose que l'application garde, comme un membre | [Entité](/notions/types/) |
 | `Error`, `ErrorKind` | Un refus expliqué, et sa sorte | [Erreurs](/notions/erreurs/) |
 | `Event` | Un fait annoncé aux autres modules | [Événements](/notions/evenements/) |
 

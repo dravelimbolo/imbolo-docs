@@ -1,7 +1,7 @@
 +++
 titre = "Les tâches de fond"
 resume = "Répondre tout de suite et travailler après, chaque nuit s'il le faut, sans jamais perdre un travail."
-minutes = 45
+minutes = 55
 +++
 
 ## « Je m'en occupe »
@@ -31,7 +31,7 @@ Trois mots suffisent :
 La bibliothèque prête enfin ses livres :
 
 ```bash execute
-fw generate resource Pret livre:int lecteur:text courriel:text retour:date rendu:bool --module prets \
+fw generate resource Pret livre:int lecteur:text courriel:email retour:date rendu:bool --module prets \
   --label Pret=Prêt --label prets=Prêts
 ```
 
@@ -137,6 +137,23 @@ impl Worker<Retards> for Facteur {
 }
 ```
 
+### Lire ce fichier
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Confirmer` | La fiche. Ses champs sont ce qui est écrit dessus |
+| `derive(… Serialize, Deserialize)` | Sait se transformer en texte pour la base, puis revenir |
+| `const NAME` | Le nom écrit dans la base. Ne le changez plus : les fiches en attente portent l'ancien |
+| `trait Courrier` | La promesse « je sais écrire à quelqu'un », sans dire comment |
+| `struct Facteur` | L'ouvrier, avec ses deux outils |
+| `impl Worker<Confirmer> for Facteur` | « Je sais traiter cette fiche-là » |
+| `async fn run` | Le travail. `tache` est la fiche, relue depuis la base |
+| `_: Attempt` | Le numéro de l'essai. `_` dit que l'on ne s'en sert pas ici |
+| `return Ok(())` | « C'est fini, jetez la fiche » |
+| `return Err(error)` | « Ça n'a pas marché, remettez-la dans la boîte » |
+
+Le `match` du début distingue trois cas : le prêt est là, il a été supprimé, ou la base ne répond pas. Le deuxième n'est pas un échec. Recommencer dix fois ne ferait pas revenir un prêt supprimé.
+
 Regardez `Confirmer` : il ne contient qu'un numéro. L'adresse est relue au moment d'écrire. Ainsi, la fiche ne contient rien de privé, et une adresse corrigée entre-temps est la bonne.
 
 `Retards` lit les prêts par pages de cent, jusqu'à une page vide. Sans cette boucle, le cent-unième prêt serait oublié, et personne ne le remarquerait.
@@ -166,6 +183,13 @@ impl Courrier for Poste {
     }
 }
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Poste(pub Mailer)` | Une enveloppe autour de l'outil d'envoi |
+| `impl Courrier for Poste` | « Je tiens la promesse demandée par le cas d'usage » |
+| `self.0` | Le contenu de l'enveloppe, donc le `Mailer` |
+| `.to_owned()` | `adresse` est prêtée. Le message a besoin de sa propre copie |
 
 On emploie `send` et non `send_later`. Si l'envoi échoue, la tâche doit le savoir pour recommencer.
 
@@ -207,6 +231,16 @@ Le prêt et sa fiche s'écrivent **ensemble**, dans une **transaction** : tout e
 +        Ok(saved.into())
      }
 ```
+
+| Étape | Ce qu'elle fait |
+|---|---|
+| `self.database.begin()` | Ouvre une parenthèse : rien n'est encore définitif |
+| `.insert(&transaction)` | Écrit le prêt **dans** la parenthèse |
+| `tasks::add(&transaction, &tache)` | Écrit la fiche dans la même parenthèse |
+| `transaction.commit()` | Ferme la parenthèse : les deux deviennent définitifs ensemble |
+| `?` avant le `commit` | Une erreur sort de la fonction, et tout ce qui était dans la parenthèse disparaît |
+
+Le piège serait d'écrire `&self.database` à la place de `&transaction` : la ligne serait enregistrée hors de la parenthèse, et resterait même en cas d'échec.
 
 > **Dans la vie.** On ne range pas le livre sans mettre la fiche dans la boîte. Les deux gestes n'en font qu'un.
 
@@ -359,6 +393,13 @@ imbolo_data::tasks::add_at(&transaction, &rappel, veille).await?;
 ```
 
 Et dans `build`, dites qui travaille : `.on::<Rappeler>(facteur.clone())`.
+
+| Morceau | Pourquoi |
+|---|---|
+| `retour: Date` dans la fiche | Pour savoir, le moment venu, si la date a changé |
+| `pret.rendu \|\| …` | « Ou » : une seule des deux raisons suffit pour se taire |
+| `(retour.days() - 1) * 86_400` | La veille, en secondes. Un jour en compte 86 400 |
+| `add_at` au lieu de `add` | La fiche attend cette heure avant d'être prise |
 
 On n'annule jamais une fiche : on relit le prêt au dernier moment. S'il est rendu, supprimé ou prolongé, l'ancien rappel se tait. Pour prévenir à la nouvelle date, `update` doit confier une nouvelle tâche, seulement si la date a changé.
 

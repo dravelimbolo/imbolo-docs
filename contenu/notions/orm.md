@@ -239,6 +239,17 @@ Une table ne se change pas à la main. On écrit une **migration** : une consign
  struct CreateTable;
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct IndexTitre` | La consigne. Elle n'a pas de données |
+| `MigrationName` | Son nom, noté dans la base une fois la consigne jouée |
+| `async fn up` | Ce qu'il faut faire |
+| `async fn down` | Comment le défaire |
+| `Index::create()` | Prépare un index, sans le créer encore |
+| `.table(…)` et `.col(…)` | Sur quelle table, pour quelle colonne |
+| `manager.create_index(index)` | Le crée pour de vrai |
+| `vec![…, Box::new(IndexTitre)]` | La liste, dans l'ordre. On ajoute toujours **à la fin** |
+
 `up` avance, `down` revient. Le nom commence par la date, pour garder l'ordre.
 
 ```bash execute

@@ -121,6 +121,16 @@ Quand un achat est enregistré, prévenons la personne. `commandes` va parler à
 fw generate wiring
 ```
 
+### Lire cet ajout
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `notifications: Arc<dyn Notifications>` | L'achat demande un outil de plus. `dyn` veut dire « n'importe lequel, s'il tient cette promesse » |
+| `.create(content).await?` | L'achat d'abord. S'il échoue, on s'arrête ici, et personne n'est prévenu |
+| `format!("Commande {} …")` | La phrase montrée à l'écran |
+| `.notify(Some(client), texte)` | Prévient cette personne, sur tous ses onglets |
+| `Ok(commande)` | L'achat a réussi, que l'avis soit arrivé ou non |
+
 `Some(client)` s'adresse à une seule personne, `None` à toutes celles qui sont connectées.
 
 Regardez `let _ =`. D'habitude, ignorer une erreur est un défaut. Ici, c'est un choix, et le commentaire dit pourquoi.

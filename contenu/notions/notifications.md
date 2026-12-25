@@ -92,6 +92,19 @@ impl Rappels {
 }
 ```
 
+### Lire ce cas d'usage
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Rappels` | Un petit service, avec ce dont il a besoin pour travailler |
+| `Arc<SeanceService>` | Le service des séances, **partagé** : `Arc` permet à plusieurs parties du code de tenir le même objet |
+| `Arc<dyn Notifications>` | « N'importe qui, pourvu qu'il tienne la promesse `Notifications` » |
+| `.find(seance).await?` | Cherche la séance. `await` attend, `?` arrête tout si elle n'existe pas, et la réponse devient 404 |
+| `format!("« {} »…")` | Écrit la phrase avec le titre de la séance |
+| `.notify(None, texte)` | Demande au module voisin de parler |
+
+`Rappels` ne sait pas qu'il existe des WebSockets. Il connaît une phrase à dire et quelqu'un à qui la confier. Dans un test, on lui donne un faux voisin qui note ce qu'il entend.
+
 `None` parle à tout le monde. `Some(personne.id)` parle à une seule personne, sur tous ses onglets.
 
 **3. Lui donner une adresse :**
@@ -127,6 +140,14 @@ async fn envoyer(
     Ok(StatusCode::ACCEPTED)
 }
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `.post("/{seance}", …)` | Répond à `POST /rappels/1`. Le `1` arrive dans `seance` |
+| `Access::Role("admin")` | Seul le personnel peut annoncer |
+| `.summary(…)` | La phrase montrée dans Swagger |
+| `.answers(StatusCode::ACCEPTED)` | Annonce la réponse 202, « noté » : on ne sait pas qui a vraiment lu |
+| `.with_state(…)` | Donne `Rappels` à la fonction, qui le reçoit avec `State` |
 
 ```rust modifier modules/agenda/src/application/mod.rs
 +pub mod rappel;

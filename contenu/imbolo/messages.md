@@ -1,7 +1,7 @@
 +++
 titre = "Envoyer des messages"
 resume = "Écrire à une personne depuis l'application, sans la faire attendre et sans déranger personne pendant les essais."
-minutes = 40
+minutes = 50
 +++
 
 ## La boîte aux lettres
@@ -165,6 +165,30 @@ fn check(lettre: Lettre) -> Result<Lettre> {
 }
 ```
 
+### Lire ce fichier
+
+Il paraît long, mais il a cinq parties, toujours les mêmes :
+
+| Partie | Rôle |
+|---|---|
+| `struct Module` et `build` | La porte d'entrée : ce que le module demande et ce qu'il donne |
+| `struct Lettre` | Ce que la personne envoie |
+| `struct EcrirePage` | Ce que le gabarit affiche |
+| `show` et `send` | Montrer la page, puis recevoir le formulaire |
+| `check` | Les règles de la lettre |
+
+Regardez de près `send` et `check` :
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `content.and_then(check)` | Si la lecture a réussi, vérifie aussi les règles. Sinon, garde la première erreur |
+| `mailer.send_later(…)` | Confie la lettre, sans attendre |
+| `is_sent: true` | Le gabarit montrera « Votre message est parti » |
+| `FormState::default()` | Un formulaire vide, car la lettre est partie |
+| `again(state, error, …)` | Le même formulaire, avec ce que la personne a tapé et ses erreurs |
+| `let mut errors = Vec::new()` | Une liste vide, qui peut grandir. On y met **toutes** les erreurs, pour ne pas les annoncer une par une |
+| `texte.trim().is_empty()` | Une lettre faite d'espaces est une lettre vide |
+
 ```html fichier modules/courrier/templates/ecrire.html
 {% extends "gabarits/page.html" %}
 {% import "composants.html" as ui %}
@@ -183,6 +207,13 @@ fn check(lettre: Lettre) -> Result<Lettre> {
 </form>
 {% endblock %}
 ```
+
+| Morceau du gabarit | Ce qu'il fait |
+|---|---|
+| `{% if is_sent %}` | Montre le merci seulement après l'envoi |
+| `<form … method="post">` | Envoie la lettre à la même adresse |
+| `ui::champ(form, "adresse", …)` | Le nom `adresse` est celui du champ de `Lettre` |
+| `remplissage="email"` | Le navigateur propose l'adresse de la personne |
 
 Tout module a la même porte d'entrée : une fonction `build`. Ses paramètres disent ce dont il a besoin.
 

@@ -22,7 +22,7 @@ fw generate resource Produit nom:text prix:int actif:bool note:text? --module ca
 |---|---|
 | `Produit` | Le nom d'une fiche |
 | `nom:text` | Une case de texte |
-| `prix:int` | Un nombre entier, ici des centimes |
+| `prix:int` | Un nombre entier, ici des centimes. Le type `decimal`, avec une virgule, est présenté dans [Décrire une entité complète](/notions/types/) |
 | `actif:bool` | Oui ou non |
 | `note:text?` | Le point d'interrogation rend la case facultative |
 | `--module catalogue` | Le sujet qui range cette ressource |
@@ -118,11 +118,13 @@ Le `domain` est la recette : il ne connaît ni le web ni la base. On peut donc l
 Aujourd'hui, on peut enregistrer un prix négatif. Ajoutez la règle dans le domaine :
 
 ```rust modifier modules/catalogue/src/domain/produit.rs
-         let mut errors = Vec::new();
+         let mut check = imbolo_runtime::rule::Check::new();
 +        if self.prix <= 0 {
-+            errors.push(("prix", "doit être supérieur à zéro".to_owned()));
++            check.refuse("prix", "doit être supérieur à zéro");
 +        }
 ```
+
+`refuse` prend le nom du champ, puis la phrase à montrer sous ce champ.
 
 Envoyons un produit faux à l'API, avec la session d'une personne administratrice. Dans le navigateur, le formulaire montre la même erreur sous le champ.
 
@@ -199,6 +201,14 @@ curl -s 'http://127.0.0.1:3000/api/v1/catalogue/produits?search=produit&sort=-pr
 +    }
 +}
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `#[cfg(test)]` | Ce code sert aux tests, il ne va pas dans l'application |
+| `use super::*` | Emploie ce qui est écrit plus haut dans le fichier |
+| `ProduitContent { … }` | Un produit correct, sauf son prix |
+| `assert_eq!(errors.len(), 1)` | Une erreur exactement |
+| `errors[0].0` | Le nom du champ de la première erreur |
 
 Ce test ne démarre ni serveur ni base de données : il répond en un instant.
 

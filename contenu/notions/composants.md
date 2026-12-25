@@ -80,6 +80,24 @@ curl -sf http://127.0.0.1:3000/vitrine | grep -F 'Votre livre est réservé.'
 curl -sf http://127.0.0.1:3000/vitrine | grep -F 'Aucune réservation'
 -->
 
+### Lire un appel
+
+```html
+{% call ui::lien_bouton("/hall", "Plus tard", "discret") %}{% endcall %}
+```
+
+| Morceau | Sens |
+|---|---|
+| `{% import "composants.html" as ui %}` | En haut de la page : « j'emploie cette boîte, et je l'appelle `ui` » |
+| `call ui::lien_bouton` | Pose le composant `lien_bouton` de la boîte `ui` |
+| `"/hall"`, `"Plus tard"` | Les réglages, **dans l'ordre** : l'adresse, puis le texte |
+| `"discret"` | Un réglage facultatif. Sans lui, le bouton est `principal` |
+| `{% endcall %}` | La fin, toujours obligatoire |
+
+Certains composants entourent un contenu. Pour `carte`, ce que vous écrivez entre `call` et `endcall` va **dans** la carte. Pour un bouton, il n'y a rien à mettre : les deux se suivent.
+
+Pour connaître les réglages d'un composant, ouvrez `composants.html` et cherchez `macro carte`. La première ligne les montre tous.
+
 ## Tous les composants
 
 | Composant | Il sert à | Exemple |
@@ -87,9 +105,12 @@ curl -sf http://127.0.0.1:3000/vitrine | grep -F 'Aucune réservation'
 | `bouton` | Envoyer un formulaire | `ui::bouton("Enregistrer")` |
 | `lien_bouton` | Ouvrir une page | `ui::lien_bouton("/hall", "Entrer")` |
 | `champ` | Saisir un texte, un nombre, une date | `ui::champ(form, "titre", "Titre")` |
+| `zone` | Saisir plusieurs lignes | `ui::zone(form, "resume", "Résumé")` |
 | `case` | Cocher | `ui::case(form, "urgent", "Urgent")` |
 | `oui_non` | Répondre oui, non ou rien | `ui::oui_non(form, "relie", "Relié")` |
 | `choix` | Choisir dans une liste | `ui::choix(form, "rayon", "Rayon", rayons)` |
+| `liste_deroulante` | Choisir parmi des valeurs fixes | `ui::liste_deroulante(form, "etat", "État", ["neuf", "bon"])` |
+| `cases` | Cocher plusieurs éléments liés | `ui::cases(form, "livres_ids", "Livres", livres)` |
 | `recherche` | Chercher dans une liste | `ui::recherche(form, "Texte à chercher")` |
 | `fichier` | Choisir un fichier | `ui::fichier("couverture", "Couverture")` |
 | `apercu` | Montrer une image envoyée | `ui::apercu(adresse, "Couverture")` |

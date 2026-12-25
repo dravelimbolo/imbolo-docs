@@ -100,6 +100,35 @@ async fn etage(frame: Frame, Path(numero): Path<u8>) -> Result<Page<SallePage>> 
 +    let routes = salles::attach(routes);
 ```
 
+### Lire ce code
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct SallePage` | La liste des valeurs que le gabarit pourra afficher |
+| `#[template(path = "salle.html")]` | Relie cette structure à son fichier HTML |
+| `pub fn attach(routes: Routes)` | Reçoit les routes existantes, ajoute les nôtres, rend le tout |
+| `async fn hall(…)` | La fonction appelée quand quelqu'un ouvre `/hall`. `async` lui permet d'attendre sans bloquer les autres visiteurs |
+| `lecteur: Identity` | « Donnez-moi la personne connectée » |
+| `Path(numero): Path<u8>` | « Prenez ce qui est écrit à la place de `{numero}`, et vérifiez que c'est un petit nombre » |
+| `Result<…>` | Cette fonction peut réussir ou refuser |
+| `Err(Error::new(…))` | Le refus : l'étage 9 n'existe pas |
+
+`hall` ne peut pas échouer, elle rend donc une `Page`. `etage` peut refuser, elle rend un `Result`. Le type annonce déjà ce qui peut arriver.
+
+Les deux dernières modifications branchent le fichier : `mod salles;` dit à Rust qu'il existe, `salles::attach(routes)` ajoute ses pages. Oublier la seconde donne une page introuvable, sans erreur de compilation.
+
+### Ce qui se passe quand on ouvre /lecture
+
+```schema
+Une personne demande /lecture
+L'adresse : existe-t-elle ? Sinon, 404
+La règle : Authenticated. Y a-t-il une session ? Sinon, 401
+La fonction : lecture reçoit la personne et prépare le texte
+Le gabarit : salle.html reçoit le titre et le texte
+```
+
+Votre fonction n'est appelée **que** si la règle est respectée. Elle n'a donc rien à vérifier elle-même.
+
 Lancez l'application avec un premier compte administrateur :
 
 ```bash serveur

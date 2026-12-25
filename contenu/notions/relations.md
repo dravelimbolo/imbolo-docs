@@ -20,24 +20,41 @@ Plusieurs vers plusieurs : un livre a des étiquettes, une étiquette a des livr
 
 Pour choisir, posez la question dans les deux sens :
 
-| Question | Réponse | Relation |
-|---|---|---|
-| Un livre a combien d'auteurs ? Un auteur a combien de livres ? | Un, plusieurs | Plusieurs vers un |
-| Un auteur a combien de biographies ? Une biographie a combien d'auteurs ? | Une, un | Un vers un |
-| Un livre a combien d'étiquettes ? Une étiquette a combien de livres ? | Plusieurs, plusieurs | Plusieurs vers plusieurs |
+| Question | Réponse | Relation | À écrire |
+|---|---|---|---|
+| Un livre a combien d'auteurs ? Un auteur a combien de livres ? | Un, plusieurs | Plusieurs vers un | `auteur:Auteur` |
+| Un auteur a combien de biographies ? Une biographie a combien d'auteurs ? | Une, un | Un vers un | `auteur:Auteur,unique` |
+| Une sélection a combien de livres ? Un livre est dans combien de sélections ? | Plusieurs, plusieurs | Plusieurs vers plusieurs | `livres:Livre,many` |
+
+Une seule règle vaut pour les trois : la fiche désignée se crée **avant** celle qui la désigne. On ne peut pas noter le numéro d'une fiche qui n'existe pas.
 
 Cette leçon suit un modèle simple, avec un seul auteur par livre.
 
 ## Plusieurs vers un
 
-C'est la relation la plus courante, et vous l'avez déjà : `auteur:Auteur` dans la commande des livres.
+C'est la relation la plus courante, et vous l'avez déjà : `auteur:Auteur` dans la commande des livres. La majuscule dit à `fw` que ce n'est pas un type ordinaire, mais une autre fiche.
 
-| Où | Ce que `fw` a écrit |
+Voici ce qui est vraiment rangé :
+
+| Table des livres | `titre` | `auteur_id` |
+|---|---|---|
+| Livre 1 | Le fleuve | 1 |
+| Livre 2 | Court | 1 |
+
+| Table des auteurs | `nom` |
 |---|---|
-| Table | Une colonne `auteur_id`, sa clé étrangère et un index |
-| API | `auteur_id` à l'envoi, le nom `auteur` en plus dans la réponse |
-| Page | Une liste de choix |
-| Service | Le refus d'un auteur absent |
+| Auteur 1 | Aya Mba |
+
+Le nom « Aya Mba » n'est écrit qu'une fois. Les livres gardent seulement son numéro.
+
+| Où | Ce que `fw` a écrit | À quoi cela sert |
+|---|---|---|
+| Table | Une colonne `auteur_id` et sa clé étrangère | La base refuse un numéro inconnu |
+| Table | Un index sur `auteur_id` | Retrouver vite les livres d'un auteur |
+| API | `auteur_id` à l'envoi | Le programme dit quel auteur |
+| API | Le nom `auteur` en plus dans la réponse | Éviter une deuxième demande |
+| Page | Une liste de choix | La personne lit des noms, pas des numéros |
+| Service | Le refus d'un auteur absent | Une phrase claire, sous le bon champ |
 
 La base et le service veillent ensemble :
 
@@ -79,56 +96,19 @@ La page des livres propose ce filtre dans une liste. On ne range jamais la liste
 
 ## Un vers un
 
-Une biographie est longue, et rarement lue. On la range à part. C'est un lien ordinaire, avec une promesse de plus : **pas deux fois le même auteur**.
+Une biographie est longue, et rarement lue. On la range à part. C'est un lien ordinaire, avec une promesse de plus : **pas deux fois le même auteur**. Cette promesse est l'attribut `unique` :
 
 ```bash execute
-fw generate resource Biographie resume:text auteur:Auteur --module catalogue --label resume=Résumé
-```
-
-`fw` a écrit une relation « plusieurs vers un ». Il n'a pas de commande pour la promesse : c'est une petite migration, avec un index `unique`.
-
-```rust modifier modules/catalogue/src/adapters/persistence/biographie.rs
--    vec![Box::new(CreateTable)]
-+    vec![Box::new(CreateTable), Box::new(UneParAuteur)]
- }
-```
-
-```rust modifier modules/catalogue/src/adapters/persistence/biographie.rs
-+/// Un auteur a une seule biographie.
-+struct UneParAuteur;
-+
-+impl MigrationName for UneParAuteur {
-+    fn name(&self) -> &'static str {
-+        "m20270106_090000_une_biographie_par_auteur"
-+    }
-+}
-+
-+#[async_trait]
-+impl MigrationTrait for UneParAuteur {
-+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-+        let mut index = Index::create();
-+        index
-+            .name("une_biographie_par_auteur")
-+            .table(Alias::new(TABLE))
-+            .col(Alias::new("auteur_id"))
-+            .unique();
-+        manager.create_index(index).await
-+    }
-+
-+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-+        let mut index = Index::drop();
-+        index
-+            .name("une_biographie_par_auteur")
-+            .table(Alias::new(TABLE));
-+        manager.drop_index(index).await
-+    }
-+}
-+
- struct CreateTable;
-```
-
-```bash execute
+fw generate resource Biographie resume:longtext auteur:Auteur,unique --module catalogue --label resume=Résumé
 fw migrate
+```
+
+```schema
+Une biographie arrive pour l'auteur 1
+Le service : l'auteur 1 existe-t-il ?
+La base : une autre biographie désigne-t-elle déjà l'auteur 1 ?
+Non : la fiche est rangée, réponse 201
+Oui : la fiche est refusée, réponse 409
 ```
 
 ```bash serveur
@@ -144,81 +124,50 @@ done
 
 ```text attendu
 201
-cette valeur existe déjà
+"auteur_id":"cette valeur existe déjà"
 409
 ```
 
-La première est acceptée, la deuxième refusée. Imbolo a reconnu le refus de la base et l'a traduit en 409.
+La première est acceptée, la deuxième refusée, et la réponse nomme le champ.
 
 > **Dans la vie.** Une place de parking numérotée : le panneau dit « une voiture par place », et la barrière le garantit même quand deux voitures arrivent en même temps.
 
 C'est pour cela que la promesse est dans la base, et pas seulement dans le code. Deux demandes au même instant passeraient toutes les deux un contrôle écrit en Rust.
 
+Pourquoi ne pas ajouter `resume` directement à l'auteur ? C'est souvent la bonne réponse. Séparez quand la partie est lourde, rarement lue, ou réservée à d'autres personnes.
+
 ## Plusieurs vers plusieurs
 
-Un livre a plusieurs étiquettes : « voyage », « jeunesse ». Une étiquette marque plusieurs livres. Une seule colonne ne suffit plus, ni d'un côté ni de l'autre.
+La bibliothèque compose des sélections : « Voyages », « Été ». Une sélection contient plusieurs livres. Un livre apparaît dans plusieurs sélections. Une seule colonne ne suffit plus, ni d'un côté ni de l'autre.
 
-La solution est une **table du milieu**. Chacune de ses lignes dit : « ce livre porte cette étiquette ».
+La solution est une **table du milieu**. Chacune de ses lignes dit : « cette sélection contient ce livre ».
 
-| Livre | Étiquette |
+| Sélection | Livre |
 |---|---|
-| Le fleuve | voyage |
-| Le fleuve | jeunesse |
-| Court | jeunesse |
+| Voyages | Le fleuve |
+| Voyages | Court |
+| Été | Court |
+
+> **Dans la vie.** Au club de sport, une feuille à part porte deux colonnes : la personne et l'activité. On ne réécrit ni les personnes ni les activités, on ajoute une ligne par inscription.
+
+Vous n'avez pas à dessiner cette table. L'attribut `many`, « plusieurs » en anglais, la demande :
 
 ```bash execute
-fw generate resource Etiquette nom:text --module catalogue --label Etiquette=Étiquette --label etiquettes=Étiquettes
-fw generate resource Classement livre:Livre etiquette:Etiquette --module catalogue --label etiquette=Étiquette
-```
-
-Donnez un vrai nom à la table du milieu : `Classement`, `Inscription`, `Participation`. Elle peut ainsi recevoir ses propres champs, comme une date.
-
-La promesse à ajouter : pas deux fois la même étiquette sur le même livre. L'index unique porte cette fois sur **deux** colonnes.
-
-```rust modifier modules/catalogue/src/adapters/persistence/classement.rs
--    vec![Box::new(CreateTable)]
-+    vec![Box::new(CreateTable), Box::new(SansDoublon)]
- }
-```
-
-```rust modifier modules/catalogue/src/adapters/persistence/classement.rs
-+/// Une étiquette se pose une seule fois sur un livre.
-+struct SansDoublon;
-+
-+impl MigrationName for SansDoublon {
-+    fn name(&self) -> &'static str {
-+        "m20270106_100000_classement_sans_doublon"
-+    }
-+}
-+
-+#[async_trait]
-+impl MigrationTrait for SansDoublon {
-+    async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-+        let mut index = Index::create();
-+        index
-+            .name("classement_sans_doublon")
-+            .table(Alias::new(TABLE))
-+            .col(Alias::new("livre_id"))
-+            .col(Alias::new("etiquette_id"))
-+            .unique();
-+        manager.create_index(index).await
-+    }
-+
-+    async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
-+        let mut index = Index::drop();
-+        index
-+            .name("classement_sans_doublon")
-+            .table(Alias::new(TABLE));
-+        manager.drop_index(index).await
-+    }
-+}
-+
- struct CreateTable;
-```
-
-```bash execute
+fw generate resource Etiquette nom:text,unique --module catalogue \
+  --label Etiquette=Étiquette --label etiquettes=Étiquettes
+fw generate resource Selection titre:text,unique livres:Livre,many etiquettes:Etiquette,many --module catalogue \
+  --label Selection=Sélection --label selections=Sélections --label etiquettes=Étiquettes
 fw migrate
 ```
+
+Une ressource peut donc avoir plusieurs listes. Celle-ci choisit des livres et des étiquettes.
+
+| Où | Ce que `fw` a écrit |
+|---|---|
+| Base | Une table `catalogue_selections_livres`, avec deux colonnes : la sélection et le livre |
+| API | `livres_ids`, la liste des numéros à envoyer, et `livres`, la liste des titres à lire |
+| Page | Une case à cocher par livre |
+| Filtre | `?livres_ids=2` : les sélections qui contiennent le livre 2 |
 
 ```bash serveur
 fw serve
@@ -226,59 +175,82 @@ fw serve
 
 ```bash requete
 A=http://127.0.0.1:3000/api/v1/catalogue
-for nom in voyage jeunesse; do
-  curl -sf -o /dev/null -b ../moi.txt $A/etiquettes -H 'Content-Type: application/json' -d "{\"nom\":\"$nom\"}"
-done
-for lien in '"livre_id":1,"etiquette_id":1' '"livre_id":1,"etiquette_id":2' '"livre_id":2,"etiquette_id":2' '"livre_id":1,"etiquette_id":1'; do
-  curl -s -o /dev/null -w '%{http_code} ' -b ../moi.txt $A/classements -H 'Content-Type: application/json' -d "{$lien}"
-done
+envoyer() { curl -s -w ' %{http_code}\n' -b ../moi.txt -X "$1" $A/$2 -H 'Content-Type: application/json' -d "$3"; }
+for nom in voyage jeunesse; do envoyer POST etiquettes "{\"nom\":\"$nom\"}" > /dev/null; done
+envoyer POST selections '{"titre":"Voyages","livres_ids":[1,2],"etiquettes_ids":[1]}'
+envoyer POST selections '{"titre":"Été","livres_ids":[2],"etiquettes_ids":[]}'
+envoyer POST selections '{"titre":"Perdue","livres_ids":[99],"etiquettes_ids":[]}'
 ```
 
 ```text attendu
-201 201 201 409
+"livres_ids":[1,2]
+"livres":["Le fleuve","Court"]
+"etiquettes":["voyage"]
+201
+201
+"livres_ids":"cet élément n'existe pas"
+422
 ```
 
-Le dernier est un doublon, donc refusé. Les deux questions trouvent leur réponse :
+La réponse rend les numéros et les titres dans le même ordre, celui de leur création. Une liste vide est permise : une sélection peut attendre ses livres.
+
+La question se pose aussi dans l'autre sens. Dans quelles sélections se trouve « Court », le livre 2 ?
 
 ```bash requete
-echo 'Étiquettes du livre 1 :'
-curl -s -b ../moi.txt 'http://127.0.0.1:3000/api/v1/catalogue/classements?livre_id=1' | grep -o '"etiquette":"[^"]*"'
-echo "Livres de l'étiquette 2 :"
-curl -s -b ../moi.txt 'http://127.0.0.1:3000/api/v1/catalogue/classements?etiquette_id=2' | grep -o '"livre":"[^"]*"'
+curl -s -b ../moi.txt 'http://127.0.0.1:3000/api/v1/catalogue/selections?livres_ids=2&sort=titre' | grep -o '"titre":"[^"]*"'
 ```
 
 ```text attendu
-"etiquette":"voyage"
-"etiquette":"jeunesse"
-"livre":"Le fleuve"
-"livre":"Court"
+"titre":"Voyages"
+"titre":"Été"
 ```
 
-## Les tests s'en aperçoivent
+### Changer la liste
 
-`fw` avait écrit des tests pour ces ressources. Ils ne connaissaient pas vos promesses : deux d'entre eux donnent à une fiche les liens d'une autre. L'application refuse maintenant, et elle a raison. C'est au test de changer.
+On envoie toujours la liste **complète**. Imbolo la compare à l'ancienne et fait le nécessaire :
 
-```rust modifier app/tests/catalogue_biographies_pages.rs
--    assert_eq!(app.submit(&url, fields).await.status, 303);
-+    // Cette biographie garde son auteur : l'autre auteur a déjà la sienne.
-+    let auteur = element["auteur_id"].to_string();
-+    let changed = [("resume", "Exemple"), ("auteur_id", auteur.as_str())];
-+    assert_eq!(app.submit(&url, &changed).await.status, 303);
+```bash requete
+A=http://127.0.0.1:3000/api/v1/catalogue
+envoyer() { curl -s -w ' %{http_code}\n' -b ../moi.txt -X "$1" $A/$2 -H 'Content-Type: application/json' -d "$3"; }
+envoyer PUT selections/1 '{"titre":"Voyages","livres_ids":[1],"etiquettes_ids":[1]}'
+envoyer DELETE etiquettes/1 ''
 ```
 
-```rust modifier app/tests/catalogue_classements_pages.rs
--    assert_eq!(app.submit(&url, fields).await.status, 303);
-+    // Ce classement garde ses liens : les autres existent déjà.
-+    let livre = element["livre_id"].to_string();
-+    let etiquette = element["etiquette_id"].to_string();
-+    let changed = [
-+        ("livre_id", livre.as_str()),
-+        ("etiquette_id", etiquette.as_str()),
-+    ];
-+    assert_eq!(app.submit(&url, &changed).await.status, 303);
+```text attendu
+"livres":["Le fleuve"]
+200
+un élément lié empêche cette action
+409
 ```
 
-Un test qui échoue pose toujours cette question : est-ce le code qui a tort, ou l'ancienne règle ?
+| Action | Ce qui arrive aux liens |
+|---|---|
+| Envoyer `[1]` à la place de `[1,2]` | Le livre 2 sort de la sélection, il reste dans le catalogue |
+| Envoyer `[]` | La sélection devient vide |
+| Envoyer deux fois le même numéro | Il compte une seule fois |
+| Supprimer la sélection | Ses liens partent avec elle, jamais les livres |
+| Supprimer un livre encore choisi | Refusé, avec 409 |
+
+La sélection et ses liens sont enregistrés **ensemble**. Si quelque chose échoue au milieu, rien n'est gardé. Ce « tout ou rien » s'appelle une **transaction**.
+
+### De quel côté écrire `many` ?
+
+D'un seul côté : celui que la personne remplit. On ouvre une sélection et on coche des livres, donc `many` va dans `Selection`. L'autre sens se lit avec le filtre.
+
+### Quand le lien a sa propre histoire
+
+`many` retient seulement « ces deux-là sont liés ». Parfois, le lien porte une information : la **date** d'une inscription, la **quantité** d'un produit dans une commande. Il devient alors une vraie fiche, avec un vrai nom et deux liens simples :
+
+```bash
+fw generate resource Inscription seance:Seance lecteur:Lecteur date:date present:bool --module agenda
+```
+
+Un lien simple désigne une ressource **du même module**. Cette commande suppose donc que `Seance` et `Lecteur` existent déjà dans `agenda`. S'il en manque une, `fw` s'arrête et la nomme, sans rien écrire.
+
+| Question | Réponse |
+|---|---|
+| Le lien n'a rien à raconter | `many` |
+| Le lien a une date, une quantité, un état | Une fiche du milieu |
 
 ## Entre deux modules
 
@@ -298,11 +270,11 @@ La leçon [Modules et contrats](/imbolo/contrats/) montre ce cas en entier.
 
 > **Dans la vie.** Un carnet d'adresses où l'on écrit trois numéros sur la même ligne marche bien, jusqu'au jour où l'un d'eux change.
 
-Dès qu'une case contient une virgule, il manque sans doute une table.
+Dès qu'une case contient une virgule, il manque sans doute un `many`.
 
 ## Exercice : trouver la relation
 
-Pour chaque cas, dites la relation et la commande.
+Pour chaque cas, dites la relation et la commande. `Livre` et `Lecteur` existent déjà dans le même module.
 
 1. Un exemplaire abîmé du « Fleuve », puis un autre : un livre a plusieurs exemplaires.
 2. Un atelier accueille plusieurs lecteurs, et un lecteur va à plusieurs ateliers.
@@ -313,18 +285,17 @@ Pour chaque cas, dites la relation et la commande.
 
 | Cas | Relation | Commande |
 |---|---|---|
-| Exemplaires | Plusieurs vers un | `fw generate resource Exemplaire etat:text livre:Livre` |
-| Ateliers | Plusieurs vers plusieurs | `fw generate resource Inscription atelier:Atelier lecteur:Lecteur`, plus un index unique sur les deux colonnes |
-| Carte | Un vers un | `fw generate resource Carte numero:text lecteur:Lecteur`, plus un index unique sur `lecteur_id` |
+| Exemplaires | Plusieurs vers un | `fw generate resource Exemplaire etat:choice=bon/abime livre:Livre --module catalogue` |
+| Ateliers | Plusieurs vers plusieurs | `fw generate resource Atelier titre:text lecteurs:Lecteur,many --module catalogue` |
+| Carte | Un vers un | `fw generate resource Carte numero:text,unique lecteur:Lecteur,unique --module catalogue` |
 
-Dans les trois cas, le lien se place du côté « plusieurs ». Pour la carte, on choisit le côté qui arrive après l'autre : le lecteur existe avant sa carte.
+Pour les exemplaires, le lien se place du côté « plusieurs ». Pour la carte, on choisit le côté qui arrive après l'autre : le lecteur existe avant sa carte. Pour l'atelier, si l'on veut aussi noter qui était présent, on prend une fiche du milieu : `Inscription`.
 
 </details>
 
 ```bash execute
-cargo fmt --all
 cargo test --quiet -p catalogue
-cargo test --quiet --test catalogue_biographies_pages --test catalogue_classements_pages
+cargo test --quiet --test catalogue_biographies --test catalogue_selections
 fw check --only format,architecture,lint
 git add --all
 git commit --quiet --message "Relier les auteurs, les livres et les étiquettes"
@@ -332,7 +303,8 @@ git commit --quiet --message "Relier les auteurs, les livres et les étiquettes"
 
 ## À retenir
 
-1. Le numéro se range du côté « plusieurs ».
-2. Un vers un : un lien, plus un index unique.
-3. Plusieurs vers plusieurs : une table du milieu, avec un vrai nom.
-4. Une promesse importante se confie à la base.
+1. Plusieurs vers un : `auteur:Auteur`. Le numéro se range du côté « plusieurs ».
+2. Un vers un : `auteur:Auteur,unique`.
+3. Plusieurs vers plusieurs : `livres:Livre,many`, du côté que l'on remplit.
+4. Un lien qui a une date ou une quantité devient une fiche.
+5. Une promesse importante se confie à la base.
