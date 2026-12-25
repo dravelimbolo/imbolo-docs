@@ -67,7 +67,7 @@ Deux options reviennent ailleurs. `--project ../autre` travaille dans un autre d
 |---|---|---|
 | `fw add auth` | Comptes, sessions, rôles | [Les comptes](/notions/comptes/) |
 | `fw add mail` | Messages, adresse confirmée, mot de passe oublié | [Les messages](/notions/messages/) |
-| `fw add dashboard` | Une page avec une carte par ressource | Ci-dessous |
+| `fw add dashboard` | Une page avec une carte par ressource | [Les champs](/notions/champs/) |
 | `fw add websocket` | Notifications en direct | [Les notifications](/notions/notifications/) |
 | `fw add react`, `vue`, `angular` | Un client séparé | [Les clients](/notions/clients/) |
 | `fw add module` | Un module venu d'un autre projet, montré avant d'être installé | [Évoluer](/notions/evoluer/) |
@@ -82,18 +82,6 @@ fw migrate
 ```text attendu
 migration(s) appliquée(s)
 ```
-
-## Un tableau de bord
-
-```bash execute
-fw add dashboard
-```
-
-La page `/tableau-de-bord` montre une carte par ressource, avec son nombre de fiches. Elle est vide pour l'instant : notre bibliothèque n'a pas encore de livres. Chaque ressource créée plus tard s'y ajoutera seule.
-
-> **Dans la vie.** Le tableau de bord d'une voiture ne fait pas avancer. Il montre l'essentiel d'un coup d'œil.
-
-Une personne n'y voit que ce qu'elle a le droit de lire. La page se modifie dans `interface/templates/tableau_de_bord.html`.
 
 ## Vérifier avant de partager
 

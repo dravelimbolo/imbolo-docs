@@ -115,6 +115,18 @@ curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/livres -H 'Content-
 
 Le lien `auteur` s'écrit `auteur_id` quand on envoie, et la réponse ajoute le nom. Vous évitez ainsi une deuxième question.
 
+## Un tableau de bord
+
+```bash execute
+fw add dashboard
+```
+
+La page `/tableau-de-bord` montre une carte par ressource, avec son nombre de fiches. Chaque ressource créée plus tard s'y ajoutera seule.
+
+> **Dans la vie.** Le tableau de bord d'une voiture ne fait pas avancer. Il montre l'essentiel d'un coup d'œil.
+
+Une personne n'y voit que ce qu'elle a le droit de lire. La page se modifie dans `interface/templates/tableau_de_bord.html`.
+
 ## Ajouter un champ plus tard
 
 La commande crée une ressource, elle ne la modifie pas ensuite : le code est à vous. Pour ajouter `langue` aux livres, on suit le trajet d'une demande :

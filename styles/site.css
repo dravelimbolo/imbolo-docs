@@ -276,6 +276,7 @@ footer { border-top: var(--bord); }
 }
 /* Un lien dans une phrase suit la ligne. */
 .lecon :is(p, li, td) a { display: inline; min-height: 0; text-decoration: underline; font-weight: 600; }
+.lecon td a { display: inline-block; padding-block: .125rem; }
 .lecon blockquote {
   background: var(--cartouche);
   padding: var(--pas-5) var(--pas-6);
