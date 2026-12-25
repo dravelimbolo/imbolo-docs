@@ -10,7 +10,7 @@ minutes = 45
 
 | Dans la voiture | Dans l'application | Répond à |
 |---|---|---|
-| Voyant | Sonde `/sante` | Est-ce que ça marche ? |
+| Voyant | Sonde `/health` | Est-ce que ça marche ? |
 | Carnet | Journal | Que s'est-il passé ? |
 | Jauge | Mesures | Combien, et à quelle vitesse ? |
 
@@ -21,7 +21,7 @@ FW_METRICS_ADDRESS=127.0.0.1:9100 FW_LOG=info fw serve
 ```
 
 ```bash requete
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/sante
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/health
 ```
 
 ```text attendu

@@ -237,6 +237,8 @@ struct Recu {
 pub fn routes(achats: Arc<Achats>) -> Routes {
     Routes::new()
         .post("/achats", Access::Authenticated, acheter)
+        .summary("Acheter un produit")
+        .description("Le prix vient du catalogue. Un produit retiré de la vente est refusé.")
         .accepts::<Achat>()
         .returns::<Recu>(StatusCode::CREATED)
         .with_state(achats)
@@ -313,10 +315,10 @@ fw generate wiring
 Le produit 2 est en vente à 20 centimes. Connectez-vous avec `curl`, puis achetez-en trois. L'option `-c` garde la session dans un fichier, hors du projet :
 
 ```bash requete
-curl -s -c ../session.txt http://127.0.0.1:3000/auth/connexion \
+curl -s -c ../session.txt http://127.0.0.1:3000/api/v1/auth/connexion \
   -H 'Content-Type: application/json' \
   -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats \
   -H 'Content-Type: application/json' -d '{"produit":2,"quantite":3}'
 ```
 
@@ -327,7 +329,7 @@ curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
 Le produit 1 n'est plus actif :
 
 ```bash requete
-curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats \
   -H 'Content-Type: application/json' -d '{"produit":1,"quantite":3}'
 ```
 

@@ -67,13 +67,13 @@ La commande est la même :
 fw serve
 ```
 
-Deux programmes tournent. Les adresses n'ont pas changé non plus, car l'application transmet `/commandes` au service :
+Deux programmes tournent. Les adresses n'ont pas changé non plus, car l'application transmet `/api/v1/commandes` au service :
 
 ```bash requete
-curl -s -c ../session.txt http://127.0.0.1:3000/auth/connexion \
+curl -s -c ../session.txt http://127.0.0.1:3000/api/v1/auth/connexion \
   -H 'Content-Type: application/json' \
   -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats \
   -H 'Content-Type: application/json' -d '{"produit":8,"quantite":2}'
 ```
 
@@ -83,7 +83,7 @@ curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
 
 <!-- verifier
 sleep 3
-curl -sf -b ../session.txt http://127.0.0.1:3000/preparation/colis | grep 'Produit 8'
+curl -sf -b ../session.txt http://127.0.0.1:3000/api/v1/preparation/colis | grep 'Produit 8'
 -->
 
 ```schema
