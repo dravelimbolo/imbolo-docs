@@ -74,6 +74,15 @@ impl Event for LivrePrete {
 }
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct LivrePrete` | Le fait, au passé. Il porte seulement le numéro du livre |
+| `Serialize, Deserialize` | L'annonce devient du texte pour voyager, puis redevient une valeur |
+| `impl Event for LivrePrete` | « Ceci est un événement » |
+| `const NAME` | Son nom dans la base : le module, un point, le fait |
+
+Pourquoi ne pas y mettre le nom du lecteur ? Parce que tous les modules qui écoutent le recevraient, sans en avoir besoin.
+
 ```toml modifier Cargo.toml
  [workspace.dependencies]
 +prets-contract = { path = "contracts/prets" }
@@ -114,6 +123,17 @@ impl Event for LivrePrete {
 +        self.events.record(&transaction, &annonce).await?;
          transaction.commit().await.map_err(failed)?;
 ```
+
+### Lire l'annonce
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `events: Events` | L'outil d'annonce, rangé à côté de la base |
+| `LivrePrete { livre: saved.livre }` | Prépare l'annonce, avec le livre qui vient d'être enregistré |
+| `.record(&transaction, &annonce)` | Écrit l'annonce dans la transaction du prêt. Rien n'est encore envoyé |
+| `transaction.commit()` | Le prêt, le message à envoyer et l'annonce deviennent définitifs ensemble |
+
+`record` veut dire « enregistrer ». Imbolo lit ensuite ces lignes et porte chacune à ceux qui écoutent.
 
 ```rust modifier modules/prets/src/lib.rs
 +use imbolo_data::events::Events;
@@ -171,6 +191,21 @@ impl Handler<LivrePrete> for RendreIndisponible {
 }
 ```
 
+### Lire la réaction
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct RendreIndisponible` | Celui qui réagit. Son nom dit ce qu'il fait |
+| `impl Handler<LivrePrete>` | « Appelle-moi à chaque livre prêté » |
+| `annonce` | L'annonce reçue. `annonce.livre` est le numéro |
+| `Entity::update_many()` | Prépare une modification dans la table des livres |
+| `.col_expr(Column::Disponible, …)` | Met `disponible` à faux |
+| `.filter(Column::Id.eq(…))` | Seulement pour ce livre. Sans cette ligne, **tous** les livres changeraient |
+| `.exec(transaction)` | Exécute dans la transaction reçue, pas ailleurs |
+| `.map(drop)` | Le nombre de lignes changées ne nous intéresse pas |
+
+Si le livre n'existe plus, aucune ligne ne change et la réaction réussit quand même. C'est voulu : il n'y a plus rien à rendre indisponible.
+
 ```rust modifier modules/catalogue/src/adapters/mod.rs
 +pub mod annonces;
  pub mod http;
@@ -199,6 +234,8 @@ impl Handler<LivrePrete> for RendreIndisponible {
 +prets-contract.workspace = true
  serde.workspace = true
 ```
+
+`Subscriptions::new("catalogue", database)` ouvre le carnet d'abonnements du module. Chaque `.on(…)` y ajoute une réaction. Pour réagir à deux annonces, écrivez deux `.on(…)`.
 
 `fw.toml` déclare qui écoute qui. On lit l'architecture sans ouvrir le code :
 

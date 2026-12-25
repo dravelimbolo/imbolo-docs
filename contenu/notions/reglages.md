@@ -189,11 +189,15 @@ Vous verrez parfois `FW_DESCRIPTION_ONLY`. `fw` s'en sert pour lire l'API sans o
 ### Un `fw.toml` lu à voix haute
 
 ```toml
+schema = 1
 langues = ["fr", "en"]
 
 [architecture]
 code = "hexagonal"
-deploiement = "monolithe-modulaire"
+deploiement = "evenementiel"
+
+[modules.catalogue]
+database = "sqlite"
 
 [modules.prets]
 database = "sqlite"
@@ -205,6 +209,7 @@ ecoute = ["catalogue"]
 |---|---|
 | `langues = ["fr", "en"]` | Le site parle français, et aussi anglais. Le premier sert quand on ne sait pas |
 | `[architecture]` | Les lignes suivantes parlent de l'architecture |
+| `deploiement = "evenementiel"` | Les modules ont le droit de s'écouter. Avec `monolithe-modulaire`, `ecoute` serait refusé |
 | `[modules.prets]` | Les lignes suivantes parlent du module `prets` |
 | `depend_de` | `prets` a le droit d'appeler le contrat de `catalogue`, et d'aucun autre |
 | `ecoute` | `prets` est prévenu quand `catalogue` annonce quelque chose |

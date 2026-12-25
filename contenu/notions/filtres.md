@@ -113,6 +113,13 @@ async fn essai(frame: Frame) -> Page<FiltresPage> {
 {% endblock %}
 ```
 
+| Fichier | Son rôle ici |
+|---|---|
+| `essai_filtres.rs` | Donne les valeurs d'origine, sans rien transformer |
+| `essai_filtres.html` | Écrit une ligne par filtre : son nom, puis son résultat |
+
+Dans la boucle du pluriel, `*n` enlève l'emprunt : `for` prête chaque nombre, et `frame.count` veut le nombre lui-même.
+
 ```rust modifier interface/src/lib.rs
  mod bienvenue;
 +mod essai_filtres;

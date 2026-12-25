@@ -184,6 +184,13 @@ impl Courrier for Poste {
 }
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Poste(pub Mailer)` | Une enveloppe autour de l'outil d'envoi |
+| `impl Courrier for Poste` | « Je tiens la promesse demandée par le cas d'usage » |
+| `self.0` | Le contenu de l'enveloppe, donc le `Mailer` |
+| `.to_owned()` | `adresse` est prêtée. Le message a besoin de sa propre copie |
+
 On emploie `send` et non `send_later`. Si l'envoi échoue, la tâche doit le savoir pour recommencer.
 
 ```rust modifier modules/prets/src/application/mod.rs
@@ -386,6 +393,13 @@ imbolo_data::tasks::add_at(&transaction, &rappel, veille).await?;
 ```
 
 Et dans `build`, dites qui travaille : `.on::<Rappeler>(facteur.clone())`.
+
+| Morceau | Pourquoi |
+|---|---|
+| `retour: Date` dans la fiche | Pour savoir, le moment venu, si la date a changé |
+| `pret.rendu \|\| …` | « Ou » : une seule des deux raisons suffit pour se taire |
+| `(retour.days() - 1) * 86_400` | La veille, en secondes. Un jour en compte 86 400 |
+| `add_at` au lieu de `add` | La fiche attend cette heure avant d'être prise |
 
 On n'annule jamais une fiche : on relit le prêt au dernier moment. S'il est rendu, supprimé ou prolongé, l'ancien rappel se tait. Pour prévenir à la nouvelle date, `update` doit confier une nouvelle tâche, seulement si la date a changé.
 
