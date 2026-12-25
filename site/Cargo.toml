@@ -9,7 +9,7 @@ publish.workspace = true
 anyhow = "1"
 askama = "0.16"
 # Seule révision d'Imbolo du dépôt : le site, les leçons et la CI la relisent ici.
-imbolo-runtime = { git = "https://github.com/dravelimbolo/imbolo", rev = "ebc83a539db9c992f585679ebae66a6548e103a3" }
+imbolo-runtime = { git = "https://github.com/dravelimbolo/imbolo", rev = "0a00c360f904ed8077fd03e93db691e23d550d7d" }
 pulldown-cmark = { version = "0.13.6", default-features = false, features = ["html"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
