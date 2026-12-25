@@ -54,9 +54,9 @@ resume = "Créer une application web complète, puis la faire évoluer sans la r
 titre = "Débutant"
 lecons = [
     { page = "premier-projet" },
-    { titre = "Écrire ses propres pages" },
-    { titre = "Créer une ressource et sa base de données" },
-    { titre = "Ajouter les comptes et les rôles" },
+    { page = "pages" },
+    { page = "comptes" },
+    { page = "ressource" },
 ]
 
 [[parcours.etapes]]
