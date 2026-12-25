@@ -50,14 +50,16 @@ jobs:
   commands:
     name: Commandes des leçons
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # fw check vérifie aussi le format et le lint du projet créé.
       - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt && rustup default stable
-      - run: scripts/verifier-commandes.sh
+      - run: scripts/verifier-commandes.py
+        env:
+          PRODUCTION: oui
 
   audit:
     name: Audit
