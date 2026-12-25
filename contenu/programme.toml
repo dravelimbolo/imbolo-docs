@@ -39,9 +39,9 @@ lecons = [
 [[parcours.etapes]]
 titre = "Expert"
 lecons = [
-    { titre = "Plusieurs tâches à la fois" },
-    { titre = "Programmation asynchrone" },
-    { titre = "Mesurer et accélérer" },
+    { page = "plusieurs-taches" },
+    { page = "programmation-asynchrone" },
+    { page = "mesurer-et-accelerer" },
 ]
 
 [[parcours]]
