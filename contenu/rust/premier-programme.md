@@ -59,7 +59,7 @@ cd bonjour
 
 `cargo` prépare un dossier avec deux fichiers importants :
 
-```text
+```text dossier
 bonjour
 ├── Cargo.toml     la fiche du projet : son nom, sa version
 └── src

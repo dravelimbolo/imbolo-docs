@@ -14,10 +14,14 @@ pub struct Course {
     pub slug: String,
     pub title: String,
     pub summary: String,
+    /// Adresse du dessin qui l'illustre.
+    pub image: String,
     pub stages: Vec<Stage>,
 }
 
 pub struct Stage {
+    /// Ancre dans la page du parcours.
+    pub id: String,
     pub title: String,
     pub steps: Vec<Step>,
 }
@@ -50,6 +54,7 @@ struct RawCourse {
     dossier: String,
     titre: String,
     resume: String,
+    image: String,
     etapes: Vec<RawStage>,
 }
 
@@ -83,10 +88,16 @@ impl Course {
     }
 
     pub fn lessons(&self) -> impl Iterator<Item = &Lesson> {
-        let steps = self.stages.iter().flat_map(|stage| &stage.steps);
-        steps.filter_map(|step| match step {
-            Step::Ready(lesson) => Some(lesson.as_ref()),
-            Step::Coming(_) => None,
+        self.staged_lessons().map(|(_, lesson)| lesson)
+    }
+
+    /// Leçons écrites, chacune avec son étape.
+    pub fn staged_lessons(&self) -> impl Iterator<Item = (&Stage, &Lesson)> {
+        self.stages.iter().flat_map(|stage| {
+            stage.steps.iter().filter_map(move |step| match step {
+                Step::Ready(lesson) => Some((stage, lesson.as_ref())),
+                Step::Coming(_) => None,
+            })
         })
     }
 
@@ -116,6 +127,7 @@ fn course(expander: &Expander, raw: RawCourse) -> Result<Course> {
             }
         });
         Ok(Stage {
+            id: markdown::slug(&stage.titre),
             title: stage.titre,
             steps: steps.collect::<Result<_>>()?,
         })
@@ -125,6 +137,7 @@ fn course(expander: &Expander, raw: RawCourse) -> Result<Course> {
         slug: raw.dossier,
         title: raw.titre,
         summary: markdown::typography(&raw.resume),
+        image: format!("/images/{}.svg", raw.image),
         stages,
     })
 }

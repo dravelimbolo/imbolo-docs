@@ -1,14 +1,18 @@
 //! Site servi en local par Imbolo.
 
+use std::sync::OnceLock;
+
 use anyhow::Result;
-use askama::Template;
 use imbolo_runtime::access::{Guard, Routes};
 use imbolo_runtime::documentation::Documentation;
 use imbolo_runtime::page::{ErrorView, Pages};
 use imbolo_runtime::server::{self, App};
 
 use crate::Site;
-use crate::page::Missing;
+use crate::page::MISSING;
+
+/// Page montrée pour une adresse inconnue, la même que chez l'hébergeur.
+static MISSING_PAGE: OnceLock<String> = OnceLock::new();
 
 /// Sert les pages jusqu'à l'arrêt demandé.
 ///
@@ -16,6 +20,9 @@ use crate::page::Missing;
 ///
 /// Renvoie une erreur si l'adresse d'écoute n'est pas disponible.
 pub async fn serve(site: Site) -> Result<()> {
+    if let Some(file) = site.files.get(MISSING) {
+        MISSING_PAGE.get_or_init(|| file.content.clone());
+    }
     let routes = site
         .files
         .into_iter()
@@ -40,7 +47,5 @@ pub async fn serve(site: Site) -> Result<()> {
 }
 
 fn error(view: &ErrorView) -> String {
-    Missing::default()
-        .render()
-        .unwrap_or_else(|_| view.message.clone())
+    MISSING_PAGE.get().unwrap_or(&view.message).clone()
 }

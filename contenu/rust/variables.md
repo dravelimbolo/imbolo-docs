@@ -14,7 +14,7 @@ En Rust, on colle l'étiquette avec `let` :
 
 @code variables/examples/ticket
 
-![Deux bocaux étiquetés. Le bocal produit contient le texte Pain, le bocal prix contient le nombre 120.](/images/variables-bocaux.svg)
+![Deux bocaux étiquetés. Le bocal produit contient le texte Pain, le bocal prix contient le nombre 120.](/images/bocaux.svg)
 
 Dans `println!`, un nom entre accolades est remplacé par sa valeur. `{prix}` devient `120`.
 

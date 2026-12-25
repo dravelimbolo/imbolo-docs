@@ -7,11 +7,11 @@ use std::path::Path;
 use anyhow::Result;
 use askama::Template;
 
-use crate::{Course, File, Lesson, Settings, Step};
+use crate::{Course, File, Lesson, Settings, Stage, Step};
 
 const HTML: &str = "text/html; charset=utf-8";
 /// Page servie par l'hébergeur pour une adresse inconnue.
-const MISSING: &str = "/404.html";
+pub const MISSING: &str = "/404.html";
 
 /// Ce que chaque page a en commun.
 struct Frame<'a> {
@@ -29,8 +29,15 @@ impl<'a> Frame<'a> {
         }
     }
 
-    fn is_in(&self, course: &Course) -> bool {
-        self.path.starts_with(&course.path())
+    /// Valeur d'`aria-current` d'un lien du menu : cette page, ou la partie qui la contient.
+    fn current(&self, path: &str) -> Option<&'static str> {
+        if self.path == path {
+            Some("page")
+        } else if path != "/" && self.path.starts_with(path) {
+            Some("true")
+        } else {
+            None
+        }
     }
 }
 
@@ -52,6 +59,7 @@ struct CoursePage<'a> {
 struct LessonPage<'a> {
     frame: Frame<'a>,
     course: &'a Course,
+    stage: &'a Stage,
     lesson: &'a Lesson,
     previous: Option<&'a Lesson>,
     next: Option<&'a Lesson>,
@@ -63,10 +71,11 @@ struct SearchPage<'a> {
     frame: Frame<'a>,
 }
 
-/// Page introuvable, sans menu : elle sert aussi quand le contenu n'est pas lu.
-#[derive(Template, Default)]
+#[derive(Template)]
 #[template(path = "404.html")]
-pub struct Missing {}
+struct Missing<'a> {
+    frame: Frame<'a>,
+}
 
 pub fn render(settings: &Settings, courses: &[Course]) -> Result<BTreeMap<String, File>> {
     let mut files = BTreeMap::new();
@@ -90,7 +99,10 @@ pub fn render(settings: &Settings, courses: &[Course]) -> Result<BTreeMap<String
         frame: Frame::new(settings, courses, "/recherche/"),
     };
     add("/recherche/", search.render()?);
-    add(MISSING, Missing::default().render()?);
+    let missing = Missing {
+        frame: Frame::new(settings, courses, MISSING),
+    };
+    add(MISSING, missing.render()?);
     for course in courses {
         let path = course.path();
         let page = CoursePage {
@@ -98,14 +110,15 @@ pub fn render(settings: &Settings, courses: &[Course]) -> Result<BTreeMap<String
             course,
         };
         add(&path, page.render()?);
-        let lessons: Vec<_> = course.lessons().collect();
-        for (index, lesson) in lessons.iter().enumerate() {
+        let lessons: Vec<_> = course.staged_lessons().collect();
+        for (index, (stage, lesson)) in lessons.iter().enumerate() {
             let page = LessonPage {
                 frame: Frame::new(settings, courses, &lesson.path),
                 course,
+                stage,
                 lesson,
-                previous: index.checked_sub(1).map(|index| lessons[index]),
-                next: lessons.get(index + 1).copied(),
+                previous: index.checked_sub(1).map(|index| lessons[index].1),
+                next: lessons.get(index + 1).map(|(_, lesson)| *lesson),
             };
             add(&lesson.path, page.render()?);
         }
@@ -120,6 +133,8 @@ pub fn assets(root: &Path) -> Result<BTreeMap<String, File>> {
         ("styles", "css", "text/css; charset=utf-8"),
         ("scripts", "js", "text/javascript; charset=utf-8"),
         ("images", "svg", "image/svg+xml"),
+        ("icones", "svg", "image/svg+xml"),
+        ("icones", "txt", "text/plain; charset=utf-8"),
     ] {
         for entry in fs::read_dir(root.join(directory))? {
             let path = entry?.path();

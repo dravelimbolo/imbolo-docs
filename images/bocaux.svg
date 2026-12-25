@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" role="img" aria-label="Le bocal produit contient Pain. Le bocal prix contient 120.">
+ <defs>
+  <g id="bocal">
+   <path fill="#94BAA8" d="M-104 237l63-10 153 3 28 15-51 9-147-4z"/>
+   <path fill="#9ED7BE" stroke="#14624D" stroke-width="3" stroke-linejoin="round" d="M-73 48H74v23l22 18v132l-14 17-28 7H-62l-25-8-10-19V93l24-23z"/>
+   <path fill="#FBFCED" d="M-58 72H59l19 28v111l-17 19H-62l-19-19V97z"/>
+   <path fill="#D7EBD3" d="M-59 70l-7 54-15 87-13-118zm118 2 19 28v111L64 177zM-79 209l18 21H61l18-21-9 28-132 3z"/>
+   <path fill="#5AA888" d="M-95 198l13 22 22 21-26-6-9-18zm173 22 16-75v75l-14 16-22 4z"/>
+   <path fill="#FFF" d="M-88 99l10-11-7 67zm138 87 17-41-1 48z"/>
+   <path fill="#975424" d="M-83 31l12-10 143 1 11 8v29l-14 9H-70l-13-9z"/>
+   <path fill="#E0A030" d="M-82 31H82v24L61 62H-61l-21-7z"/>
+   <path fill="#FAD482" d="M-82 31l21-10 118-2 25 12-29 6H-60zm20 6 25 25h-24z"/>
+   <path fill="#BF752C" d="M-37 62l21-25 16 25zm42 0 20-25 16 25zm43 0 19-28 15-3v24l-21 7z"/>
+   <path fill="#0F5C4A" d="M-78 83l19-9H71l12 11-2 37-16 7H-64l-16-9z"/>
+   <path fill="#084235" d="M-78 83l15 38 63 8h-64l-16-9zm159 39-16 7 11-34z"/>
+   <path fill="#F1C36D" d="M-66 89l11 9-10 7zm134 1-10 8 9 8z"/>
+  </g>
+ </defs>
+ <path fill="#79A58F" d="M11 241l286-9 328 12-122 17-389-2z"/>
+ <use href="#bocal" x="170"/><use href="#bocal" x="465"/>
+ <g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" fill="#FDFEFA" font-size="24">
+  <text x="170" y="110">produit</text><text x="465" y="110">prix</text>
+ </g>
+ <g text-anchor="middle" font-family="monospace" font-size="38" fill="#102F28" font-weight="bold">
+  <text x="170" y="193">Pain</text><text x="465" y="193">120</text>
+ </g>
+</svg>

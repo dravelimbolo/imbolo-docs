@@ -18,6 +18,13 @@ pub fn check(files: &BTreeMap<String, File>) -> Result<()> {
             }
         }
     }
+    for (path, file) in files.iter().filter(|(path, _)| path.ends_with(".css")) {
+        for target in style_targets(&file.content) {
+            if !files.contains_key(&target) {
+                broken.insert(format!("{path} : {target}"));
+            }
+        }
+    }
     if broken.is_empty() {
         return Ok(());
     }
@@ -38,6 +45,14 @@ fn leads_somewhere(files: &BTreeMap<String, File>, page: &str, target: &str) -> 
         return false;
     };
     anchor.is_empty() || file.content.contains(&format!("id=\"{anchor}\""))
+}
+
+/// Fichiers demandés par une feuille de style, tous écrits `url("../dossier/fichier")`.
+fn style_targets(css: &str) -> impl Iterator<Item = String> {
+    css.split("url(\"").skip(1).map(|part| {
+        let target = part.split('"').next().unwrap_or_default();
+        format!("/{}", target.trim_start_matches("../"))
+    })
 }
 
 /// Contenu des balises, sans le texte qui les entoure.
@@ -99,5 +114,10 @@ mod tests {
         assert!(check(&files(r##"<p id="a"><a href="/#a">"##)).is_ok());
         assert!(check(&files(r#"<a href="/perdu/">"#)).is_err());
         assert!(check(&files(r##"<a href="#perdu">"##)).is_err());
+        let style = File {
+            kind: "text/css; charset=utf-8",
+            content: "a { mask: url(\"../icones/perdue.svg\"); }".to_owned(),
+        };
+        assert!(check(&BTreeMap::from([("/styles/a.css".to_owned(), style)])).is_err());
     }
 }

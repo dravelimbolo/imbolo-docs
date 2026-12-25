@@ -12,14 +12,18 @@ const copy = async (code, button, status) => {
   try {
     await navigator.clipboard.writeText(code.textContent.trimEnd());
     button.textContent = "Copié";
+    button.classList.add("copie");
+    status.className = "discret";
     status.textContent = "Code copié.";
   } catch {
     select(code);
-    status.textContent = "Copie automatique indisponible : le code est sélectionné, utilisez Ctrl+C ou ⌘C.";
+    status.className = "aide-copie";
+    status.textContent = "Copie automatique indisponible. Le code est sélectionné : utilisez Ctrl+C, ⌘C ou le menu Copier.";
     return;
   }
   setTimeout(() => {
     button.textContent = "Copier";
+    button.classList.remove("copie");
     status.textContent = "";
   }, DELAY);
 };
@@ -30,9 +34,10 @@ for (const block of document.querySelectorAll("[data-copie]")) {
   button.type = "button";
   button.className = "copier";
   button.textContent = "Copier";
-  status.className = "etat";
+  status.className = "discret";
   status.setAttribute("role", "status");
   const code = block.querySelector("code");
   button.addEventListener("click", () => copy(code, button, status));
-  block.append(button, status);
+  block.querySelector("figcaption").append(button);
+  block.append(status);
 }

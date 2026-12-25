@@ -1,23 +1,36 @@
-{% extends "page.html" %}
+{% extends "base.html" %}
 
 {% block titre %}Rust et Imbolo, pas à pas{% endblock %}
 {% block description %}Cours en français pour apprendre Rust puis créer des applications avec Imbolo, du premier programme au niveau expert.{% endblock %}
 
 {% block contenu %}
 <section class="heros">
-  <div class="limite">
-    <h1>Apprendre Rust et <span>Imbolo</span></h1>
-    <p>Des leçons courtes en français, des images de la vie de tous les jours et des exercices corrigés. Aucune base n'est demandée.</p>
-    {% if let Some(course) = frame.courses.first() %}{% if let Some(lesson) = course.start() %}<a class="bouton" href="{{ lesson.path }}">Commencer la première leçon</a>{% endif %}{% endif %}
+  <div class="limite ouverture">
+    <div class="promesse">
+      <h1>Apprendre <span>Rust et Imbolo</span></h1>
+      <p>Des leçons courtes en français, des images de la vie de tous les jours et des exercices corrigés. Aucune base n'est demandée.</p>
+      {% if let Some(course) = frame.courses.first() %}{% if let Some(lesson) = course.start() %}<a class="bouton" href="{{ lesson.path }}">Commencer la première leçon<span class="icone droite" aria-hidden="true"></span></a>{% endif %}{% endif %}
+    </div>
+    <picture class="caiman">
+      <source media="(prefers-color-scheme: dark)" srcset="/images/symbole-nuit.svg">
+      <img src="/images/icone.svg" alt="Le caïman à facettes d'Imbolo se mord la queue." width="512" height="512">
+    </picture>
   </div>
+  <picture class="paysage">
+    <source media="(prefers-color-scheme: dark)" srcset="/images/paysage-nuit.svg">
+    <img src="/images/paysage.svg" alt="">
+  </picture>
 </section>
 <section class="limite choix">
   <h2>Par où commencer&nbsp;?</h2>
-  <div class="cartes">
+  <div class="destinations">
     {% for course in frame.courses %}
-    <a class="carte" href="{{ course.path() }}">
-      <strong>{{ course.title }}</strong>
-      <span>{{ course.summary }}</span>
+    <a class="destination" href="{{ course.path() }}">
+      <img src="{{ course.image }}" alt="" width="320" height="224">
+      <div>
+        <h3>{{ course.title }}<span class="icone droite" aria-hidden="true"></span></h3>
+        <p>{{ course.summary }}</p>
+      </div>
     </a>
     {% endfor %}
   </div>
