@@ -47,8 +47,8 @@ Ouvrez `http://127.0.0.1:3000/auth/pages/connexion` et connectez-vous avec ces v
 > Ce mot de passe est un exemple pour votre ordinateur. Pour une vraie application, choisissez-en un autre et ne l'écrivez jamais dans un fichier du projet.
 
 <!-- verifier
-curl -sf -c ../moi.txt http://127.0.0.1:3000/auth/connexion -H 'Content-Type: application/json' -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-curl -sf -b ../moi.txt http://127.0.0.1:3000/auth/moi | grep admin
+curl -sf -c ../moi.txt http://127.0.0.1:3000/api/v1/auth/connexion -H 'Content-Type: application/json' -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/auth/moi | grep admin
 -->
 
 Un mot de passe fait au moins 12 caractères. Une phrase est plus facile à retenir et plus difficile à deviner qu'un mot compliqué.

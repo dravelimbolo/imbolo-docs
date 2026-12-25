@@ -432,13 +432,13 @@ fw migrate
 Achetez un produit, puis regardez les colis :
 
 ```bash requete
-curl -s -c ../session.txt http://127.0.0.1:3000/auth/connexion \
+curl -s -c ../session.txt http://127.0.0.1:3000/api/v1/auth/connexion \
   -H 'Content-Type: application/json' \
   -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats \
   -H 'Content-Type: application/json' -d '{"produit":4,"quantite":1}'
 sleep 2
-curl -s -b ../session.txt http://127.0.0.1:3000/preparation/colis
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/preparation/colis
 ```
 
 ```text attendu
@@ -542,7 +542,7 @@ impl Worker<Avis> for Facteur {
 Achetez encore, puis cherchez l'avis dans les messages :
 
 ```bash requete
-curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats \
   -H 'Content-Type: application/json' -d '{"produit":10,"quantite":1}'
 sleep 2
 grep -rh ': Produit 10' messages

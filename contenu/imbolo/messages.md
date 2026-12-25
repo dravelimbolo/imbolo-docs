@@ -33,7 +33,7 @@ fw serve
 Ouvrez `http://127.0.0.1:3000/auth/pages/inscription`, donnez une adresse inventée, puis lisez le fichier apparu dans `messages`.
 
 <!-- verifier
-curl -sf http://127.0.0.1:3000/auth/inscription -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
+curl -sf http://127.0.0.1:3000/api/v1/auth/inscription -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
 sleep 2
 grep -r 'lea@example.org' messages
 -->

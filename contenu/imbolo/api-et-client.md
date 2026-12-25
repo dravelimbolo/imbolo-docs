@@ -20,14 +20,14 @@ Un projet peut avoir les deux. Si vos pages suffisent, rien ne vous oblige à aj
 
 ## Lire le menu
 
-Votre API existe déjà. En développement, l'adresse `/documentation` la présente et permet d'essayer chaque demande.
+Votre API existe déjà. En développement, l'adresse `/docs` la présente avec **Swagger**, et permet d'essayer chaque demande.
 
 ```bash serveur
 fw serve
 ```
 
 ```bash requete
-curl -s http://127.0.0.1:3000/catalogue/produits/1
+curl -s http://127.0.0.1:3000/api/v1/catalogue/produits/1
 ```
 
 ```text attendu
@@ -35,6 +35,23 @@ curl -s http://127.0.0.1:3000/catalogue/produits/1
 ```
 
 Cette documentation est écrite à partir de vos routes : elle ne peut pas être en retard sur le code.
+
+## Pourquoi `/api/v1` ?
+
+Une page du site change en même temps que le serveur. Une application déjà installée sur un téléphone, non : elle parle encore comme au jour de son installation.
+
+> **Dans la vie.** Un restaurant change sa carte. Les habitués commandent encore « le numéro 4 ». Si le numéro 4 devient un autre plat, ils sont servis de travers. Mieux vaut imprimer une carte 2 et garder la carte 1 quelque temps.
+
+`v1` est le numéro de la carte.
+
+| Changement | Même version ? |
+|---|---|
+| Ajouter un champ à une réponse | Oui |
+| Ajouter une nouvelle adresse | Oui |
+| Retirer un champ, ou changer son type | Non |
+| Rendre obligatoire un champ qui ne l'était pas | Non |
+
+Imbolo pose `/api/v1` devant toutes les adresses de l'API. Dans le code d'un module, vous écrivez seulement `/produits`. Les pages, elles, n'ont pas de version.
 
 ## Ajouter le client
 

@@ -35,10 +35,10 @@ fw serve
 Connectez-vous dans le navigateur et restez sur une page. Dans un autre terminal, prévenez tout le monde, avec la session de la personne administratrice :
 
 ```bash requete
-curl -s -c ../session.txt http://127.0.0.1:3000/auth/connexion \
+curl -s -c ../session.txt http://127.0.0.1:3000/api/v1/auth/connexion \
   -H 'Content-Type: application/json' \
   -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-curl -s -b ../session.txt http://127.0.0.1:3000/notifications \
+curl -s -b ../session.txt http://127.0.0.1:3000/api/v1/notifications \
   -H 'Content-Type: application/json' \
   -d '{"message":"La boutique ferme dans dix minutes."}' -w '%{http_code}'
 ```
@@ -128,7 +128,7 @@ Regardez `let _ =`. D'habitude, ignorer une erreur est un défaut. Ici, c'est un
 <!-- verifier
 curl -sN --max-time 6 -b ../session.txt --http1.1 http://127.0.0.1:3000/notifications/flux -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: c2VpemUtb2N0ZXRzLTE2IQ==' > ../flux.txt &
 sleep 2
-curl -sf -b ../session.txt http://127.0.0.1:3000/commandes/achats -H 'Content-Type: application/json' -d '{"produit":6,"quantite":1}'
+curl -sf -b ../session.txt http://127.0.0.1:3000/api/v1/commandes/achats -H 'Content-Type: application/json' -d '{"produit":6,"quantite":1}'
 wait || true
 grep -a 'enregistrée' ../flux.txt
 -->
