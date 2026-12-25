@@ -1,0 +1,3 @@
+Majeur : false
+Peut entrer : true
+Doit être accompagné : true

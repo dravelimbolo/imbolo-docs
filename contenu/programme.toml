@@ -12,9 +12,9 @@ titre = "Débutant"
 lecons = [
     { page = "premier-programme" },
     { page = "variables" },
-    { titre = "Les nombres, le texte et le vrai ou faux" },
-    { titre = "Les fonctions" },
-    { titre = "Choisir et répéter" },
+    { page = "nombres-et-textes" },
+    { page = "fonctions" },
+    { page = "choisir-et-repeter" },
 ]
 
 [[parcours.etapes]]
