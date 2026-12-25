@@ -79,7 +79,7 @@ lecons = [
 [[parcours.etapes]]
 titre = "Expert"
 lecons = [
-    { titre = "Sortir un module en service avec fw evolve" },
-    { titre = "Mettre en production" },
-    { titre = "Observer et protéger son application" },
+    { page = "observer" },
+    { page = "evoluer" },
+    { page = "production" },
 ]
