@@ -30,7 +30,7 @@ impl Expander {
     /// Remplace chaque directive par du Markdown.
     pub fn expand(&self, text: &str) -> Result<String> {
         let mut output = String::with_capacity(text.len());
-        let mut is_hidden = false;
+        let (mut is_hidden, mut is_code) = (false, false);
         for line in text.lines() {
             // Contrôle joué par la CI, inutile à la lecture.
             is_hidden |= line.starts_with("<!-- verifier");
@@ -38,7 +38,9 @@ impl Expander {
                 is_hidden = line != "-->";
                 continue;
             }
-            match line.strip_prefix('@') {
+            is_code ^= line.starts_with("```");
+            // Dans un bloc de code, `@media` appartient au lecteur.
+            match line.strip_prefix('@').filter(|_| !is_code) {
                 Some(directive) => output.push_str(&self.directive(directive)?),
                 None => output.push_str(line),
             }
@@ -93,5 +95,24 @@ impl Expander {
              <details>\n<summary>Voir la solution</summary>\n\n```rust\n{solution}```\n\n\
              {explanation}\n</details>\n\n</section>\n"
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn laisse_le_code_tel_quel() {
+        let expander = Expander {
+            root: PathBuf::new(),
+            values: [
+                ("{{imbolo}}", String::new()),
+                ("{{revision}}", String::new()),
+            ],
+        };
+        let code = "```css\n@media screen {}\n```\n";
+        assert_eq!(expander.expand(code).unwrap(), code);
+        assert!(expander.expand("@media screen {}").is_err());
     }
 }

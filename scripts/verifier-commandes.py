@@ -21,11 +21,23 @@ import urllib.request
 from pathlib import Path
 
 DEPOT = Path(__file__).resolve().parent.parent
-ADRESSE = "http://127.0.0.1:3000/sante"
+ADRESSE = "http://127.0.0.1:3000/health"
 BLOC = re.compile(
     r"^<!-- verifier(?: (?P<role>\w+))?\n(?P<cache>.*?)^-->$|^```(?P<infos>[^\n]*)\n(?P<code>.*?)^```$",
     re.MULTILINE | re.DOTALL,
 )
+
+
+def reglages() -> dict[str, str]:
+    """Valeurs que le site écrit à la place des noms entre doubles accolades."""
+    site = tomllib.loads((DEPOT / "site/Cargo.toml").read_text())
+    return {
+        "imbolo": tomllib.loads((DEPOT / "site.toml").read_text())["imbolo"],
+        "revision": site["dependencies"]["imbolo-runtime"]["rev"],
+    }
+
+
+REGLAGES = reglages()
 
 
 class Echec(Exception):
@@ -42,6 +54,8 @@ class Atelier:
 
     def jouer(self, code: str) -> None:
         """Exécute un bloc. Un `cd` vaut aussi pour les blocs suivants."""
+        for nom, valeur in REGLAGES.items():
+            code = code.replace(f"{{{{{nom}}}}}", valeur)
         lieu = self.racine / "lieu.txt"
         resultat = subprocess.run(
             ["bash", "-euo", "pipefail", "-c", f'{code}\npwd > "{lieu}"'],
@@ -143,16 +157,10 @@ class Atelier:
 
 
 def installer(atelier: Atelier) -> None:
-    site = (DEPOT / "site/Cargo.toml").read_text()
-    revision = re.search(r'^imbolo-runtime .*rev = "([0-9a-f]+)"', site, re.MULTILINE)
-    adresse = tomllib.loads((DEPOT / "site.toml").read_text())["imbolo"]
-    if revision is None:
-        raise Echec("révision d'Imbolo introuvable dans site/Cargo.toml")
     texte = (DEPOT / "contenu/commun/installer.md").read_text()
     for trouve in BLOC.finditer(texte):
         if trouve["infos"] == "bash installation":
-            code = trouve["code"].replace("{{imbolo}}", adresse)
-            atelier.jouer(code.replace("{{revision}}", revision[1]))
+            atelier.jouer(trouve["code"])
 
 
 def lecons() -> list[Path]:
