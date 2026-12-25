@@ -22,19 +22,38 @@ Les tests : pour que cela reste vrai
 
 ## Les types
 
+Le **type** dit ce que l'on a le droit d'écrire dans une case. Voici les plus courants :
+
 | Type | Pour | Dans un formulaire | Dans la base |
 |---|---|---|---|
 | `text` | Un nom, un titre, une phrase | Champ de texte, 255 caractères au plus | Texte |
+| `longtext` | Une description, un article | Plusieurs lignes | Texte long |
+| `email`, `phone`, `url` | Une adresse, un téléphone, un site | Champ avec le bon clavier | Texte |
+| `choice=a/b/c` | Une valeur parmi quelques-unes | Liste déroulante | Texte |
 | `int` | Un nombre entier | Champ nombre | Entier sur 64 bits |
+| `decimal` | Un prix, un poids | Champ nombre, avec virgule | Nombre exact |
 | `bool` | Oui ou non | Case à cocher | Vrai ou faux |
-| `date` | Un jour : naissance, échéance | Calendrier | Date |
+| `date`, `time` | Un jour, une heure | Calendrier, heure | Date, heure |
 | `datetime` | Un moment précis : rendez-vous | Calendrier et heure | Date et heure en UTC |
 | `Auteur` | Un lien vers une autre ressource du module | Liste de choix | Identifiant de l'élément lié |
 | `file?` | Une image, un document | Une page pour l'envoyer | Le fichier et sa description |
 
-Pour un prix, prenez `int` et comptez en centimes. `0,1 + 0,2` ne donne pas exactement `0,3` avec des nombres à virgule, et personne n'aime une facture fausse d'un centime.
+Chaque type apporte son contrôle. Avec `email`, vous n'écrivez pas la règle « il faut un @ » : elle est déjà là, dans l'API comme dans la page.
 
-Une adresse électronique, un téléphone, un texte long ? La leçon [Tous les types de champs](/notions/types/) donne une recette pour chacun.
+## Les attributs : préciser une case
+
+Un **attribut** suit le type, après une virgule :
+
+| Écriture | Se lit |
+|---|---|
+| `titre:text,min=2,max=80` | Un titre de 2 à 80 caractères |
+| `isbn:text,unique` | Deux livres n'ont jamais le même |
+| `note:int,min=1,max=5` | Une note de 1 à 5 |
+| `prix:decimal,min=0,default=9.90` | Un prix jamais négatif, `9.90` déjà écrit dans le formulaire |
+
+> **Dans la vie.** Sur un formulaire papier, la case dit « Téléphone » : c'est le nom. Sa taille montre ce qu'on y écrit : c'est le type. La petite note « 10 chiffres » en dessous est l'attribut.
+
+Les livres de cette leçon restent simples, pour voir d'abord l'essentiel. La leçon suivante, [Décrire une entité complète](/notions/types/), construit une fiche de seize champs et explique chaque choix.
 
 ## Facultatif : le point d'interrogation
 
@@ -156,18 +175,18 @@ curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/livres -H 'Content-
 
 ## Exercice : la fiche d'un adhérent
 
-Écrivez la commande, sans la lancer, pour un adhérent qui a un nom, un téléphone facultatif, une date d'inscription et une carte valable ou non. Les textes montrés ont leurs accents.
+Écrivez la commande, sans la lancer, pour un adhérent qui a un nom, un téléphone facultatif, une adresse électronique différente pour chacun, une date d'inscription et une carte valable ou non. Les textes montrés ont leurs accents.
 
 <details>
 <summary>Voir la solution</summary>
 
 ```bash
-fw generate resource Adherent nom:text telephone:text? inscription:date valable:bool \
+fw generate resource Adherent nom:text "telephone:phone?" courriel:email,unique inscription:date valable:bool \
   --module lecteurs \
   --label Adherent=Adhérent --label adherents=Adhérents --label telephone=Téléphone
 ```
 
-Le téléphone est un `text`, pas un `int`. Il commence par zéro, et personne n'additionne des numéros de téléphone.
+Le téléphone est un `phone`, pas un `int`. Il commence par zéro, et personne n'additionne des numéros de téléphone. `unique` empêche deux fiches pour la même personne.
 
 </details>
 
@@ -179,5 +198,6 @@ git commit --quiet --message "Ajouter les livres et les séances"
 ## À retenir
 
 1. Un type précis est une règle gratuite.
-2. `?` veut dire « peut rester vide », et vide n'est pas zéro.
-3. Les noms sont sans accent, `--label` les rend aux personnes.
+2. Un attribut ajoute une promesse : `unique`, `min`, `max`, `default`.
+3. `?` veut dire « peut rester vide », et vide n'est pas zéro.
+4. Les noms sont sans accent, `--label` les rend aux personnes.
