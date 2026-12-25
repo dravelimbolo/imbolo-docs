@@ -254,6 +254,32 @@ curl -s -b ../moi.txt 'http://127.0.0.1:3000/api/v1/catalogue/classements?etique
 "livre":"Court"
 ```
 
+## Les tests s'en aperçoivent
+
+`fw` avait écrit des tests pour ces ressources. Ils ne connaissaient pas vos promesses : deux d'entre eux donnent à une fiche les liens d'une autre. L'application refuse maintenant, et elle a raison. C'est au test de changer.
+
+```rust modifier app/tests/catalogue_biographies_pages.rs
+-    assert_eq!(app.submit(&url, fields).await.status, 303);
++    // Cette biographie garde son auteur : l'autre auteur a déjà la sienne.
++    let auteur = element["auteur_id"].to_string();
++    let changed = [("resume", "Exemple"), ("auteur_id", auteur.as_str())];
++    assert_eq!(app.submit(&url, &changed).await.status, 303);
+```
+
+```rust modifier app/tests/catalogue_classements_pages.rs
+-    assert_eq!(app.submit(&url, fields).await.status, 303);
++    // Ce classement garde ses liens : les autres existent déjà.
++    let livre = element["livre_id"].to_string();
++    let etiquette = element["etiquette_id"].to_string();
++    let changed = [
++        ("livre_id", livre.as_str()),
++        ("etiquette_id", etiquette.as_str()),
++    ];
++    assert_eq!(app.submit(&url, &changed).await.status, 303);
+```
+
+Un test qui échoue pose toujours cette question : est-ce le code qui a tort, ou l'ancienne règle ?
+
 ## Entre deux modules
 
 Un prêt, du module `prets`, concerne un livre du module `catalogue`. Ici, **pas de clé étrangère** : les deux modules pourraient un jour vivre dans deux bases.
@@ -298,6 +324,7 @@ Dans les trois cas, le lien se place du côté « plusieurs ». Pour la carte, o
 ```bash execute
 cargo fmt --all
 cargo test --quiet -p catalogue
+cargo test --quiet --test catalogue_biographies_pages --test catalogue_classements_pages
 fw check --only format,architecture,lint
 git add --all
 git commit --quiet --message "Relier les auteurs, les livres et les étiquettes"

@@ -43,16 +43,34 @@ fw check : tout vérifier avant de partager
 | `fw sbom` | Écrit la liste des bibliothèques employées | Pour un audit |
 | `fw evolve` | Change l'architecture du projet | Quand il a grandi |
 
+## Créer un projet, à sa façon
+
+`fw new` pose quelques questions. On peut aussi répondre d'avance :
+
+| Option | Choix | Sans elle |
+|---|---|---|
+| `--interface` | `serveur`, `react`, `vue`, `angular`, `aucun` | Aucun écran |
+| `--database` | `sqlite`, `postgres`, `mysql` | `sqlite` |
+| `--theme` | `neutre`, `registre`, `galet`, `bootstrap`, `material`, `tailwind` | `neutre` |
+| `--gabarits` | `askama`, `vue` | `askama` |
+| `--code`, `--deploiement` | Voir [les architectures](/notions/architectures/) | Conseillés selon vos réponses |
+| `--no-input` | Ne pose aucune question | |
+| `--no-git` | Ne crée pas de dépôt Git | Un dépôt est créé |
+
+`--runtime` sert seulement à ceux qui modifient Imbolo lui-même : il désigne une copie du framework sur la machine.
+
+Deux options reviennent ailleurs. `--project ../autre` travaille dans un autre dossier sans s'y déplacer. `fw serve --port 3001` change de port, si 3000 est déjà pris.
+
 ## Ajouter une fonction
 
 | Commande | Résultat | Leçon |
 |---|---|---|
-| `fw add auth` | Comptes, sessions, rôles | [Ajouter les comptes et les rôles](/imbolo/comptes/) |
-| `fw add mail` | Messages, adresse confirmée, mot de passe oublié | [Envoyer des messages](/imbolo/messages/) |
-| `fw add dashboard` | Une page avec une carte par ressource | |
-| `fw add websocket` | Notifications en direct | [Notifications en direct](/imbolo/notifications/) |
-| `fw add react`, `vue`, `angular` | Un client séparé | [Une API et un client](/imbolo/api-et-client/) |
-| `fw add module` | Un module venu d'un autre projet, montré avant d'être installé | |
+| `fw add auth` | Comptes, sessions, rôles | [Les comptes](/notions/comptes/) |
+| `fw add mail` | Messages, adresse confirmée, mot de passe oublié | [Les messages](/notions/messages/) |
+| `fw add dashboard` | Une page avec une carte par ressource | [Les champs](/notions/champs/) |
+| `fw add websocket` | Notifications en direct | [Les notifications](/notions/notifications/) |
+| `fw add react`, `vue`, `angular` | Un client séparé | [Les clients](/notions/clients/) |
+| `fw add module` | Un module venu d'un autre projet, montré avant d'être installé | [Évoluer](/notions/evoluer/) |
 
 La bibliothèque a des lecteurs. Ajoutons les comptes, puis préparons la base :
 
