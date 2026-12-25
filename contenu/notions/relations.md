@@ -245,6 +245,8 @@ D'un seul côté : celui que la personne remplit. On ouvre une sélection et on 
 fw generate resource Inscription seance:Seance lecteur:Lecteur date:date present:bool --module agenda
 ```
 
+Un lien simple désigne une ressource **du même module**. Cette commande suppose donc que `Seance` et `Lecteur` existent déjà dans `agenda`. S'il en manque une, `fw` s'arrête et la nomme, sans rien écrire.
+
 | Question | Réponse |
 |---|---|
 | Le lien n'a rien à raconter | `many` |
@@ -272,7 +274,7 @@ Dès qu'une case contient une virgule, il manque sans doute un `many`.
 
 ## Exercice : trouver la relation
 
-Pour chaque cas, dites la relation et la commande.
+Pour chaque cas, dites la relation et la commande. `Livre` et `Lecteur` existent déjà dans le même module.
 
 1. Un exemplaire abîmé du « Fleuve », puis un autre : un livre a plusieurs exemplaires.
 2. Un atelier accueille plusieurs lecteurs, et un lecteur va à plusieurs ateliers.
@@ -283,9 +285,9 @@ Pour chaque cas, dites la relation et la commande.
 
 | Cas | Relation | Commande |
 |---|---|---|
-| Exemplaires | Plusieurs vers un | `fw generate resource Exemplaire etat:choice=bon/abime livre:Livre` |
-| Ateliers | Plusieurs vers plusieurs | `fw generate resource Atelier titre:text lecteurs:Lecteur,many` |
-| Carte | Un vers un | `fw generate resource Carte numero:text,unique lecteur:Lecteur,unique` |
+| Exemplaires | Plusieurs vers un | `fw generate resource Exemplaire etat:choice=bon/abime livre:Livre --module catalogue` |
+| Ateliers | Plusieurs vers plusieurs | `fw generate resource Atelier titre:text lecteurs:Lecteur,many --module catalogue` |
+| Carte | Un vers un | `fw generate resource Carte numero:text,unique lecteur:Lecteur,unique --module catalogue` |
 
 Pour les exemplaires, le lien se place du côté « plusieurs ». Pour la carte, on choisit le côté qui arrive après l'autre : le lecteur existe avant sa carte. Pour l'atelier, si l'on veut aussi noter qui était présent, on prend une fiche du milieu : `Inscription`.
 
