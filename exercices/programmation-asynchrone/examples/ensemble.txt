@@ -1,0 +1,4 @@
+Café prêt
+Pain prêt
+Servis ensemble : Pain et Café
+Au moins 50 ms : true

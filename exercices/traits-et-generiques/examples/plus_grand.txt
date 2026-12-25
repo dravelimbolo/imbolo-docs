@@ -1,0 +1,3 @@
+Some(45)
+Some("mangue")
+None

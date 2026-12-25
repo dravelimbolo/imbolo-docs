@@ -12,36 +12,36 @@ titre = "Débutant"
 lecons = [
     { page = "premier-programme" },
     { page = "variables" },
-    { titre = "Les nombres, le texte et le vrai ou faux" },
-    { titre = "Les fonctions" },
-    { titre = "Choisir et répéter" },
+    { page = "nombres-et-textes" },
+    { page = "fonctions" },
+    { page = "choisir-et-repeter" },
 ]
 
 [[parcours.etapes]]
 titre = "Intermédiaire"
 lecons = [
-    { titre = "La propriété : à qui appartient cette valeur ?" },
-    { titre = "Prêter sans donner : les références" },
-    { titre = "Structures et énumérations" },
-    { titre = "Gérer les erreurs" },
-    { titre = "Vecteurs, textes et tables" },
+    { page = "propriete" },
+    { page = "references" },
+    { page = "structures-et-enumerations" },
+    { page = "gerer-les-erreurs" },
+    { page = "vecteurs-et-tables" },
 ]
 
 [[parcours.etapes]]
 titre = "Avancé"
 lecons = [
-    { titre = "Traits et types génériques" },
-    { titre = "Durées de vie" },
-    { titre = "Itérateurs et fermetures" },
-    { titre = "Tester son code" },
+    { page = "traits-et-generiques" },
+    { page = "durees-de-vie" },
+    { page = "iterateurs-et-fermetures" },
+    { page = "tester-son-code" },
 ]
 
 [[parcours.etapes]]
 titre = "Expert"
 lecons = [
-    { titre = "Plusieurs tâches à la fois" },
-    { titre = "Programmation asynchrone" },
-    { titre = "Mesurer et accélérer" },
+    { page = "plusieurs-taches" },
+    { page = "programmation-asynchrone" },
+    { page = "mesurer-et-accelerer" },
 ]
 
 [[parcours]]

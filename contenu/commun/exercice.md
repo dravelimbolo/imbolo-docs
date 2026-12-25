@@ -1,0 +1,1 @@
+L'exercice est dans le dossier `imbolo-docs`. S'il vous manque, la leçon sur les [variables](/rust/variables/#a-vous-de-jouer) explique comment le télécharger. Si vous l'avez déjà, `git pull` ajoute les nouveaux exercices.

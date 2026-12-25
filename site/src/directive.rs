@@ -49,6 +49,10 @@ impl Expander {
                 let code = self.read(&format!("exercices/{target}.rs"))?;
                 Ok(format!("```rust erreur\n{code}```\n"))
             }
+            "source" => {
+                let code = self.read(&format!("exercices/{target}"))?;
+                Ok(format!("```rust\n{code}```\n"))
+            }
             "exercice" => self.exercise(target),
             "inclure" => {
                 let text = self.read(&format!("contenu/commun/{target}.md"))?;
