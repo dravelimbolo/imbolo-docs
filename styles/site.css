@@ -491,6 +491,13 @@ summary:hover { text-decoration: underline; text-underline-offset: .22em; }
 #absent img { width: min(14rem,100%); }
 .erreur { padding-block: clamp(3rem,10vh,8rem); }
 
+/* Au-delà de trois cases, une seule ligne couperait les mots. */
+@media (min-width: 42.01rem) {
+  .schema ol:has(li:nth-child(4)) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .schema ol:has(li:nth-child(5)) { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .schema ol:has(li:nth-child(4)):not(:has(li:nth-child(5))) li:nth-child(odd)::after,
+  .schema ol:has(li:nth-child(5)) li:nth-child(3n+1)::after { content: none; }
+}
 @media (max-width: 65rem) {
   .lecture { grid-template-columns: minmax(0, var(--article)); justify-content: center; gap: var(--pas-5); padding-top: var(--pas-6); }
   .sommaire { position: static; }
@@ -500,8 +507,6 @@ summary:hover { text-decoration: underline; text-underline-offset: .22em; }
   .destinations { gap: var(--pas-8); }
   .destination { grid-template-columns: minmax(0,1fr); align-content: start; gap: var(--pas-3); }
   .destination img { width: min(100%, 12rem); }
-  .schema ol:has(li:nth-child(4)) { flex-direction: column; }
-  .schema ol:has(li:nth-child(4)) li + li::after { top: -1.35rem; right: 50%; transform: rotate(90deg); }
 }
 @media (max-height: 41rem) {
   .sommaire { position: static; }

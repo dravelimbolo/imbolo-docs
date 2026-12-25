@@ -14,8 +14,8 @@ Beaucoup de langages emploient un gardien qui fait le tour pour ramasser ce qui 
 
 ```schema
 La vie d'une valeur
-Naître : let livre = String::from("Contes")
-Changer de mains : let chez_awa = livre
+Naître : le texte « Contes » est rangé dans livre
+Changer de mains : chez_awa reçoit livre
 Disparaître : à l'accolade fermante de son propriétaire
 ```
 

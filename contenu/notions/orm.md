@@ -44,10 +44,12 @@ Le métier ne connaît pas ce fichier. Il connaît un trait, `LivreRepository`, 
 Qui parle à qui
 Le service : « enregistre ce livre »
 Le trait LivreRepository : la liste des demandes possibles
-DatabaseLivreRepository : y répond avec SeaORM
+Son adaptateur : y répond avec SeaORM
 SeaORM : écrit le SQL
 La base : garde les lignes
 ```
+
+Dans le code, cet adaptateur s'appelle `DatabaseLivreRepository`.
 
 ## Les quatre gestes
 
