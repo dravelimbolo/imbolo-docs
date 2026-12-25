@@ -88,6 +88,17 @@ Deux tests créés avec la ressource surveillent ces règles : « sans connexion
 
 Le jour où quelqu'un ouvrira une porte sans le vouloir, ces tests le diront.
 
+Les clients peuvent maintenant entrer. Montrez-leur la porte sur l'accueil :
+
+```html modifier interface/templates/accueil.html
+ <div class="actions">
+-  {% call ui::lien_bouton("/horaires", "Voir les horaires") %}{% endcall %}
++  {% call ui::lien_bouton("/catalogue/pages/produits", "Voir les produits") %}{% endcall %}
++  {% call ui::lien_bouton("/horaires", "Voir les horaires", "secondaire") %}{% endcall %}
+```
+
+Un seul bouton est plein : c'est l'action la plus utile. Les autres restent en contour.
+
 ## Où est quoi ?
 
 ```schema
@@ -116,7 +127,7 @@ Aujourd'hui, on peut enregistrer un prix négatif. Ajoutez la règle dans le dom
 Envoyons un produit faux à l'API, avec la session d'une personne administratrice. Dans le navigateur, le formulaire montre la même erreur sous le champ.
 
 <!-- verifier
-curl -s -b ../moi.txt http://127.0.0.1:3000/catalogue/produits -H 'Content-Type: application/json' -d '{"nom":"","prix":-5,"actif":true,"note":null}' | tee ../refus.json
+curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/produits -H 'Content-Type: application/json' -d '{"nom":"","prix":-5,"actif":true,"note":null}' | tee ../refus.json
 grep -F 'doit être supérieur à zéro' ../refus.json
 grep -F 'certains champs sont incorrects' ../refus.json
 -->
@@ -145,7 +156,7 @@ Une migration déjà jouée ne se modifie plus : la base ne la relira pas. Pour 
 Le même catalogue parle aussi aux programmes, en JSON :
 
 ```bash requete
-curl -s 'http://127.0.0.1:3000/catalogue/produits?search=produit&sort=-prix&size=1'
+curl -s 'http://127.0.0.1:3000/api/v1/catalogue/produits?search=produit&sort=-prix&size=1'
 ```
 
 ```text attendu

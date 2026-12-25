@@ -36,10 +36,10 @@ fw serve
 ```
 
 <!-- verifier
-curl -sf -b ../moi.txt http://127.0.0.1:3000/vitrine/affiches -H 'Content-Type: application/json' -d '{"titre":"Soldes"}'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/vitrine/affiches -H 'Content-Type: application/json' -d '{"titre":"Soldes"}'
 printf '\x89PNG\r\n\x1a\n0000' > ../soldes.png
-curl -sf -b ../moi.txt -X PUT -H 'Content-Type: application/octet-stream' --data-binary @../soldes.png 'http://127.0.0.1:3000/vitrine/affiches/1/fichiers/image?name=soldes.png'
-curl -sf -b ../moi.txt http://127.0.0.1:3000/vitrine/affiches/1 | grep -F 'soldes.png'
+curl -sf -b ../moi.txt -X PUT -H 'Content-Type: application/octet-stream' --data-binary @../soldes.png 'http://127.0.0.1:3000/api/v1/vitrine/affiches/1/fichiers/image?name=soldes.png'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/vitrine/affiches/1 | grep -F 'soldes.png'
 curl -sf -b ../moi.txt http://127.0.0.1:3000/vitrine/pages/affiches | grep -F 'soldes.png'
 -->
 
@@ -49,10 +49,10 @@ Un programme envoie le contenu du fichier tel quel :
 
 ```bash
 curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @soldes.png \
-  "http://127.0.0.1:3000/vitrine/affiches/1/fichiers/image?name=soldes.png"
+  "http://127.0.0.1:3000/api/v1/vitrine/affiches/1/fichiers/image?name=soldes.png"
 ```
 
-| Demande sur `/vitrine/affiches/1/fichiers/image` | Effet |
+| Demande sur `/api/v1/vitrine/affiches/1/fichiers/image` | Effet |
 |---|---|
 | `GET` | Lire l'image |
 | `PUT` | L'ajouter ou la remplacer |
@@ -153,7 +153,7 @@ impl FileStore for ImagesSeulement {
 La page et l'API appellent toutes les deux `image()` : la règle vaut pour les deux.
 
 <!-- verifier
-curl -s -b ../moi.txt -X PUT -H 'Content-Type: application/octet-stream' -d 'bonjour' 'http://127.0.0.1:3000/vitrine/affiches/1/fichiers/image?name=photo.png' | grep -F 'choisir une image'
+curl -s -b ../moi.txt -X PUT -H 'Content-Type: application/octet-stream' -d 'bonjour' 'http://127.0.0.1:3000/api/v1/vitrine/affiches/1/fichiers/image?name=photo.png' | grep -F 'choisir une image'
 -->
 
 ## Exercice : mettre les tests d'accord

@@ -107,9 +107,9 @@ docker compose up --build --detach --wait
 cd deploiement
 grep -o '^FW_[A-Z_]*' .env
 docker compose up --build --detach --wait || { docker compose logs --tail 60; exit 1; }
-for i in $(seq 30); do curl -sfk https://localhost:8443/sante && break; sleep 2; done
+for i in $(seq 30); do curl -sfk https://localhost:8443/health && break; sleep 2; done
 curl -sfk https://localhost:8443/horaires -H 'Accept: text/html' -H 'Accept-Language: fr' | grep -F '<h1>Horaires</h1>'
-test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/documentation)" = 404
+test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost:8443/docs)" = 404
 docker compose ps
 docker compose down --volumes
 cd ..
