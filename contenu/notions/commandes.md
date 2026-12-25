@@ -67,7 +67,7 @@ Deux options reviennent ailleurs. `--project ../autre` travaille dans un autre d
 |---|---|---|
 | `fw add auth` | Comptes, sessions, rôles | [Les comptes](/notions/comptes/) |
 | `fw add mail` | Messages, adresse confirmée, mot de passe oublié | [Les messages](/notions/messages/) |
-| `fw add dashboard` | Une page avec une carte par ressource | [Les champs](/notions/champs/) |
+| `fw add dashboard` | Une page avec une carte par ressource | [Le tableau de bord](/notions/tableau-de-bord/) |
 | `fw add websocket` | Notifications en direct | [Les notifications](/notions/notifications/) |
 | `fw add react`, `vue`, `angular` | Un client séparé | [Les clients](/notions/clients/) |
 | `fw add module` | Un module venu d'un autre projet, montré avant d'être installé | [Évoluer](/notions/evoluer/) |

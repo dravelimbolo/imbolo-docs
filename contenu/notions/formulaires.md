@@ -307,7 +307,7 @@ let form = FormState::filled([
 | Dans le navigateur | Prévenir vite, avant l'envoi |
 | Dans Rust | Protéger. C'est le seul qui compte |
 
-Un autre site ne peut pas non plus envoyer ce formulaire à la place de la personne. Imbolo compare l'origine de chaque envoi, sans rien à écrire. Cette attaque s'appelle **CSRF**.
+Un autre site ne peut pas non plus envoyer ce formulaire à la place de la personne. Imbolo compare l'origine de chaque envoi, sans rien à écrire. Cette attaque s'appelle **CSRF**. La leçon suivante l'explique et la montre.
 
 ## Exercice : confirmer l'adresse
 

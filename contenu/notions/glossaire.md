@@ -43,10 +43,12 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Client séparé | Un écran en React, Vue ou Angular | [Clients](/notions/clients/) |
 | Composant | Une pièce d'écran prête à poser, comme `ui::champ` | [Composants](/notions/composants/) |
 | Contrat | La liste des questions auxquelles un module répond | [Architectures](/notions/architectures/) |
+| Contrôleur | La fonction qui lit la demande et rend la réponse | [Couches](/notions/couches/) |
+| CORS | La permission donnée au script d'un autre site de lire vos réponses. Imbolo ne l'ouvre pas | [CSRF](/notions/csrf/) |
 | Cookie | Un petit texte que le navigateur garde et renvoie | [Comptes](/notions/comptes/) |
 | Critère | Ce qui réduit une liste : un mot, une langue, une valeur | [Recherche](/notions/recherche/) |
 | CRUD | Créer, lire, modifier, supprimer | [Champs](/notions/champs/) |
-| CSRF | Un autre site qui agit avec votre session | [Sécurité](/notions/securite/) |
+| CSRF | Un autre site qui agit avec votre session | [CSRF](/notions/csrf/) |
 
 ## D et E
 
@@ -60,6 +62,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | `done` | La redirection après un formulaire réussi | [Formulaires](/notions/formulaires/) |
 | Double authentification | Un mot de passe et un code du téléphone | [Connexion sûre](/notions/connexion-sure/) |
 | `ecoute` | Les modules dont on reçoit les événements | [Événements](/notions/evenements/) |
+| En-tête | Une consigne ou une précision jointe à une demande ou à une réponse | [Sécurité](/notions/securite/) |
 | `Error`, `ErrorKind` | Un refus expliqué, et sa sorte | [Erreurs](/notions/erreurs/) |
 | `Event` | Un fait annoncé aux autres modules | [Événements](/notions/evenements/) |
 
@@ -68,6 +71,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Mot | En une phrase | Leçon |
 |---|---|---|
 | `FileStore` | L'endroit où sont rangés les fichiers | [Fichiers](/notions/fichiers/) |
+| Filtre | Transforme une valeur en l'affichant, comme `upper` | [Filtres](/notions/filtres/) |
 | `Form` | Lit un formulaire envoyé et vérifie ses types | [Formulaires](/notions/formulaires/) |
 | `FormState` | Ce que la personne a écrit, avec un message par erreur | [Formulaires](/notions/formulaires/) |
 | `frame` | Ce que toute page connaît : menu, personne, langue | [Gabarits](/notions/gabarits/) |
@@ -86,6 +90,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Idempotent | Que l'on peut refaire sans dommage | [Tâches](/notions/taches/) |
 | Index | La table des matières d'une table | [Migrations](/notions/migrations/) |
 | Injection | Un texte pris pour du code | [Sécurité](/notions/securite/) |
+| Injection de dépendances | Donner à une pièce ce dont elle a besoin, au lieu de la laisser le chercher | [Couches](/notions/couches/) |
 | `Input` | Un corps JSON lu et vérifié | [Routes](/notions/routes/) |
 | `Instant` | Un moment précis, en UTC | [Langues](/notions/langues/) |
 | `Job` | La description d'un travail à faire plus tard | [Tâches](/notions/taches/) |
@@ -99,6 +104,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Manifeste | L'autre nom de `fw.toml` | [Réglages](/notions/reglages/) |
 | Mesures | Des nombres qui montrent la vitesse et les pannes | [Santé](/notions/observer/) |
 | Microservices | Des modules qui ont chacun leur programme | [Évoluer](/notions/evoluer/) |
+| Middleware | Une étape commune à toutes les demandes | [Couches](/notions/couches/) |
 | Migration | Un changement de table, numéroté et rejouable | [Migrations](/notions/migrations/) |
 | Module | Un sujet, avec ses règles et ses tables | [Architectures](/notions/architectures/) |
 | Monolithe | Un seul programme | [Architectures](/notions/architectures/) |
@@ -109,7 +115,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 
 | Mot | En une phrase | Leçon |
 |---|---|---|
-| OpenAPI | La notice de l'API, lisible par une machine | [API](/notions/api/) |
+| OpenAPI | La notice de l'API, lisible par une machine | [OpenAPI](/notions/openapi/) |
 | ORM | Le traducteur entre Rust et la base | [L'ORM](/notions/orm/) |
 | Outbox | La boîte où attend une annonce | [Événements](/notions/evenements/) |
 | `Path` | Un morceau de l'adresse, lu et vérifié | [Routes](/notions/routes/) |
@@ -120,7 +126,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Mot | En une phrase | Leçon |
 |---|---|---|
 | Relation | Un lien entre deux fiches | [Relations](/notions/relations/) |
-| Repository | Le trait qui dit comment lire et ranger | [L'ORM](/notions/orm/) |
+| Repository | Le trait qui dit comment lire et ranger | [Couches](/notions/couches/) |
 | Requête | Une demande, à l'application ou à la base | [Trajet](/notions/trajet/) |
 | Ressource | Une chose que l'on gère, créée en une commande | [Champs](/notions/champs/) |
 | Rôle | Un droit donné à une personne, comme `admin` | [Comptes](/notions/comptes/) |
@@ -135,15 +141,16 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | SBOM | La liste des bibliothèques employées | [Santé](/notions/observer/) |
 | `Schedule` | Le rendez-vous d'une tâche | [Tâches](/notions/taches/) |
 | SeaORM | L'ORM employé par Imbolo | [L'ORM](/notions/orm/) |
-| Service | Un cas d'usage, ou un module séparé, selon la phrase | [Architectures](/notions/architectures/) |
+| Service | Un cas d'usage, ou un module séparé, selon la phrase | [Couches](/notions/couches/) |
 | Session | Le ticket d'une personne connectée | [Comptes](/notions/comptes/) |
 | Sonde | L'adresse qui dit « je suis vivante » | [Santé](/notions/observer/) |
-| Swagger | La page qui montre et essaie l'API | [API](/notions/api/) |
+| Swagger | La page qui montre et essaie l'API | [OpenAPI](/notions/openapi/) |
 
 ## T à Z
 
 | Mot | En une phrase | Leçon |
 |---|---|---|
+| Tableau de bord | Une page qui montre l'essentiel d'un coup d'œil | [Tableau de bord](/notions/tableau-de-bord/) |
 | Tâche | Un travail fait après la réponse | [Tâches](/notions/taches/) |
 | Test | Une preuve que la machine relit | [Tests](/notions/tests/) |
 | Thème | L'apparence de tous les écrans | [Composants](/notions/composants/) |
@@ -164,10 +171,13 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Afficher une page | [Routes](/notions/routes/), puis [Gabarits](/notions/gabarits/) |
 | Recevoir un formulaire | [Formulaires](/notions/formulaires/) |
 | Enregistrer une nouvelle chose | [Champs](/notions/champs/) |
+| Ranger une adresse, un prix, un long texte | [Types](/notions/types/) |
 | Relier deux choses | [Relations](/notions/relations/) |
 | Ajouter une colonne | [Migrations](/notions/migrations/) |
+| Écrire une action qui n'existe pas encore | [Couches](/notions/couches/) |
 | Refuser une valeur | [Erreurs](/notions/erreurs/) |
 | Réserver une page à certains | [Comptes](/notions/comptes/) |
+| Relier un écran React, Vue ou Angular | [Relier](/notions/relier/) |
 | Envoyer un message | [Messages](/notions/messages/) |
 | Faire un travail chaque nuit | [Tâches](/notions/taches/) |
 | Faire parler deux modules | [Notifications](/notions/notifications/) pour demander, [Événements](/notions/evenements/) pour annoncer |
