@@ -103,8 +103,11 @@ test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/v1/auth
 | Un code ne sert qu'une fois | Quelqu'un qui le lit par-dessus l'épaule arrive trop tard |
 | Un code de secours aussi | Il disparaît après usage |
 | La base garde l'empreinte des codes de secours | Lire la base ne les donne pas |
-| Les échecs sont comptés | On ne peut pas essayer un million de codes |
+| Vingt codes faux par heure au plus, pour un compte | On ne peut pas essayer un million de codes, même depuis mille machines |
+| L'activer ferme les autres sessions | Une session volée la veille ne sert plus |
 | La retirer demande mot de passe **et** code | Un ordinateur laissé ouvert ne suffit pas |
+
+Après vingt codes faux, ceux du téléphone sont suspendus pour une heure. Un code de secours ouvre toujours : il est trop long pour être deviné. Seule une personne qui connaît **déjà** le mot de passe peut provoquer cela. Le journal le signale : c'est le moment de changer ce mot de passe.
 
 Le secret du téléphone, lui, est lisible dans la base : il faut le relire pour calculer. Protégez donc l'accès à la base et à ses sauvegardes.
 
@@ -165,7 +168,13 @@ Continuer avec google
 
 Une personne a déjà un compte avec un mot de passe. Un jour, elle clique sur « Continuer avec Google », avec la même adresse. Imbolo **refuse** de réunir les deux tout seul : quelqu'un d'autre pourrait contrôler cette adresse là-bas.
 
-La personne se connecte d'abord à son compte, ouvre « Mon compte », puis choisit « Relier google ». La demande vient alors d'elle, de façon certaine.
+La personne se connecte d'abord à son compte, ouvre « Mon compte », puis choisit « Relier google ». Imbolo lui redemande son mot de passe, et le code du téléphone si elle en a un.
+
+Pourquoi le redemander, puisqu'elle est déjà connectée ? Parce que Google ouvrira ensuite ce compte **sans** mot de passe. Imaginez un ordinateur laissé ouvert à la bibliothèque : un curieux y relierait son propre compte Google. Vous changeriez votre mot de passe, et il entrerait encore.
+
+> **Dans la vie.** Pour faire un double de vos clés, être assis dans votre salon ne suffit pas. Le serrurier demande une preuve que vous êtes chez vous.
+
+« Mon compte » montre aussi les fournisseurs déjà reliés, avec « Retirer google ». Regardez cette liste si vous pensez que quelqu'un est entré. Une personne arrivée par Google choisit d'abord un mot de passe, avec « Mot de passe oublié », avant de relier un autre fournisseur.
 
 ## L'erreur classique : tout faire reposer sur le fournisseur
 
@@ -193,4 +202,4 @@ Le jour où il est en panne ou ferme un compte, vos utilisateurs sont dehors. Ga
 1. Deux preuves différentes : ce que je sais, ce que je possède.
 2. Les codes de secours se rangent loin du téléphone.
 3. Un fournisseur externe confirme l'identité, sans vous donner de mot de passe.
-4. Un compte existant ne se relie qu'à la demande de son propriétaire.
+4. Un compte existant ne se relie qu'à la demande de son propriétaire, avec son mot de passe.
