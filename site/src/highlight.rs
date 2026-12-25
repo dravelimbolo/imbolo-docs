@@ -9,14 +9,28 @@ const KEYWORDS: [&str; 38] = [
     "unsafe", "use", "where", "while",
 ];
 
+/// Types fournis par le langage.
+const TYPES: [&str; 17] = [
+    "bool", "char", "f32", "f64", "i8", "i16", "i32", "i64", "i128", "isize", "str", "u8", "u16",
+    "u32", "u64", "u128", "usize",
+];
+
 pub fn html(language: &str, code: &str) -> String {
     if language != "rust" {
         return escape(code);
     }
     let mut output = String::new();
     let mut rest = code;
+    let mut is_named = false;
     while !rest.is_empty() {
-        let (length, class) = token(rest);
+        let (length, mut class) = token(rest);
+        // Le nom qui suit `fn` est celui d'une fonction.
+        if is_named && class.is_none() && !rest.starts_with(' ') {
+            class = Some("fonction");
+        }
+        if !rest.starts_with(' ') {
+            is_named = &rest[..length] == "fn";
+        }
         let (text, next) = rest.split_at(length);
         let text = escape(text);
         match class {
@@ -33,6 +47,10 @@ fn token(code: &str) -> (usize, Option<&'static str>) {
     let first = code.chars().next().unwrap_or_default();
     if code.starts_with("//") {
         return (code.find('\n').unwrap_or(code.len()), Some("remarque"));
+    }
+    if code.starts_with("#[") {
+        let end = code.find(']').map_or(code.len(), |end| end + 1);
+        return (end, Some("remarque"));
     }
     if first == '"' {
         return (quoted(code), Some("chaine"));
@@ -56,8 +74,12 @@ fn token(code: &str) -> (usize, Option<&'static str>) {
     }
     if first.is_alphabetic() || first == '_' {
         let end = word(code);
-        let class = KEYWORDS.contains(&&code[..end]).then_some("mot");
-        return (end, class);
+        let (name, next) = code.split_at(end);
+        if next.starts_with('!') && !next.starts_with("!=") {
+            return (end + 1, Some("fonction"));
+        }
+        let is_known = KEYWORDS.contains(&name) || TYPES.contains(&name);
+        return (end, is_known.then_some("mot"));
     }
     (first.len_utf8(), None)
 }
@@ -82,7 +104,7 @@ mod tests {
 
     #[test]
     fn colore_sans_changer_le_texte() {
-        let code = "let é = \"a \\\" <b>\"; // fin\nfn f<'a>(c: char) { 'x'; '\\n'; 12 }";
+        let code = "#[test]\nlet é: u32 = \"a \\\" <b>\"; // fin\nfn f<'a>(c: char) { 'x'; '\\n'; 12; a!(b != c) }";
         let shown = html("rust", code);
         let mut plain = String::new();
         for part in shown.split('<') {
@@ -96,6 +118,10 @@ mod tests {
             "&lt;'a&gt;",
             "<span class=\"c-chaine\">'\\n'</span>",
             "<span class=\"c-nombre\">12</span>",
+            "<span class=\"c-remarque\">#[test]</span>",
+            "<span class=\"c-mot\">u32</span>",
+            "<span class=\"c-mot\">fn</span> <span class=\"c-fonction\">f</span>&lt;",
+            "<span class=\"c-fonction\">a!</span>(b != c)",
         ] {
             assert!(shown.contains(expected), "{expected} absent de {shown}");
         }

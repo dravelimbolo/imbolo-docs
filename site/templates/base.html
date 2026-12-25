@@ -1,3 +1,4 @@
+{% import "liens.html" as liens %}
 <!doctype html>
 <html lang="fr" data-base="/">
 <head>
@@ -6,31 +7,46 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>{% block titre %}{% endblock %} · Apprendre Imbolo</title>
-  {% block entete %}{% endblock %}
-  <link rel="icon" href="/images/icone.svg" type="image/svg+xml">
+  {% block entete %}
+  <meta name="description" content="{% block description %}{% endblock %}">
+  <link rel="canonical" href="{{ frame.settings.adresse }}{{ frame.path }}">
+  {% endblock %}
+  {# Firefox ignore media et garde la dernière icône : celle de jour reste en second. #}
+  <link rel="icon" href="/images/symbole-nuit.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/images/icone.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="/styles/variables.css">
   <link rel="stylesheet" href="/styles/site.css">
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
   <header class="bandeau">
-    <div class="limite">
-      <a class="enseigne" href="/">
-        <picture>
+    <div class="limite barre">
+      <a class="marque" href="/">
+        <picture class="logo">
           <source media="(prefers-color-scheme: dark)" srcset="/images/logo-nuit.svg">
           <img src="/images/logo.svg" alt="Imbolo, accueil" width="138" height="37">
         </picture>
       </a>
-      <nav aria-label="Principale">
-        {% block menu %}<a href="/">Accueil</a>{% endblock %}
-        <a href="/recherche/">Rechercher</a>
-      </nav>
+      <nav class="large" aria-label="Principale">{% call liens::menu(frame) %}{% endcall %}</nav>
+      <details class="menu">
+        <summary><span class="icone ouvrir" aria-hidden="true"></span>Menu</summary>
+        <nav aria-label="Principale">{% call liens::menu(frame) %}{% endcall %}</nav>
+      </details>
     </div>
   </header>
   <main id="contenu" tabindex="-1">
     {% block contenu %}{% endblock %}
   </main>
-  <footer class="pied">
-    <div class="limite">{% block pied %}{% endblock %}</div>
+  <footer>
+    <div class="limite fin">
+      <p>Cours et code sous <a href="{{ frame.settings.depot }}/blob/main/LICENSE">licence MIT</a>. Une erreur, une phrase obscure&nbsp;? <a href="{{ frame.settings.depot }}/issues">Dites-le-nous</a>.</p>
+      <nav aria-label="Pied de page">
+        {% for course in frame.courses %}<a href="{{ course.path() }}">{{ course.title }}</a>{% endfor %}
+        <a href="/recherche/">Rechercher</a>
+        <a href="{{ frame.settings.imbolo }}">Code d'Imbolo</a>
+        <a href="{{ frame.settings.depot }}">Code de ce site</a>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

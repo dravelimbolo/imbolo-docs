@@ -4,9 +4,13 @@
 {% block entete %}<meta name="robots" content="noindex">{% endblock %}
 
 {% block contenu %}
-<div class="limite parcours">
-  <h1>Page introuvable</h1>
-  <p class="chapeau">Cette adresse ne mène à aucune leçon. Elle a peut-être changé.</p>
-  <a class="bouton" href="/recherche/">Rechercher une leçon</a>
-</div>
+<section class="limite erreur">
+  <div>
+    <p class="surtitre">404</p>
+    <h1>Page introuvable</h1>
+    <p class="chapeau">Cette adresse ne mène à aucune leçon. Elle a peut-être changé.</p>
+    <a class="bouton" href="/recherche/">Rechercher une leçon<span class="icone droite" aria-hidden="true"></span></a>
+  </div>
+  <img src="/images/barque.svg" alt="" width="320" height="224">
+</section>
 {% endblock %}
