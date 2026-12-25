@@ -23,11 +23,13 @@ La base : le dernier rempart, comme une valeur en double
 Elle s'écrit dans `domain`, une seule fois. L'API et les pages la suivent toutes les deux.
 
 ```rust modifier modules/catalogue/src/domain/livre.rs
-         let mut errors = Vec::new();
+         let mut check = imbolo_runtime::rule::Check::new();
 +        if self.pages < 1 {
-+            errors.push(("pages", "un livre a au moins une page".to_owned()));
++            check.refuse("pages", "un livre a au moins une page");
 +        }
 ```
+
+`check` ramasse les erreurs, une par champ. `refuse` prend le nom du champ, puis la phrase à montrer. Avec l'attribut `min=1` dans la commande, `fw` aurait écrit une règle semblable, avec la phrase « 1 au minimum ». L'écrire à la main permet de choisir ses mots.
 
 ```bash serveur
 fw serve
@@ -51,6 +53,10 @@ curl -s -w '\n%{http_code}\n' -b ../moi.txt http://127.0.0.1:3000/api/v1/catalog
 | `kind` | Votre client : une valeur stable, à comparer |
 | `message` | La personne : une phrase, qui peut changer |
 | `fields` | Le formulaire : une erreur par champ |
+
+Suivons cette demande. Le titre ne contient qu'un espace, et le livre a zéro page. Le JSON est bien écrit et les types sont justes : la première porte laisse passer. Le domaine trouve **deux** problèmes et les rend ensemble. Le service s'arrête là : il ne cherche pas l'auteur, et la base n'est jamais appelée.
+
+Pourquoi tout rendre d'un coup ? Une personne qui corrige le titre, envoie, puis découvre une seconde erreur, perd patience. Deux erreurs connues ensemble se corrigent en une fois.
 
 ## Toutes les sortes d'erreurs
 
