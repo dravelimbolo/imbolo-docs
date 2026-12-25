@@ -208,6 +208,13 @@ Regardez de près `send` et `check` :
 {% endblock %}
 ```
 
+| Morceau du gabarit | Ce qu'il fait |
+|---|---|
+| `{% if is_sent %}` | Montre le merci seulement après l'envoi |
+| `<form … method="post">` | Envoie la lettre à la même adresse |
+| `ui::champ(form, "adresse", …)` | Le nom `adresse` est celui du champ de `Lettre` |
+| `remplissage="email"` | Le navigateur propose l'adresse de la personne |
+
 Tout module a la même porte d'entrée : une fonction `build`. Ses paramètres disent ce dont il a besoin.
 
 > **Dans la vie.** Un plombier arrive et dit : « il me faut l'arrivée d'eau ». Il ne la cherche pas dans vos murs. `build` demande un `Mailer`, et l'application le lui donne.

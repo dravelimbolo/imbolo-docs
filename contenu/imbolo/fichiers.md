@@ -210,6 +210,12 @@ Lancez `cargo test --workspace`. Deux tests échouent : ils envoyaient n'importe
      assert!(!app.page(&page).await.body.contains("essai.html"));
 ```
 
+| Ligne changée | Pourquoi |
+|---|---|
+| `PNG.to_vec()` | Commence par les octets d'une vraie image |
+| `large.resize(3 * 1024 * 1024, 7)` | Complète jusqu'à 3 Mio |
+| `422` au lieu de `303` | Avant, « c'est rangé, allez voir ». Maintenant, « c'est refusé » |
+
 Le second test ne vérifie plus l'affichage d'un document, car il n'entre plus. Il vérifie qu'il est refusé et que rien n'est gardé.
 
 </details>

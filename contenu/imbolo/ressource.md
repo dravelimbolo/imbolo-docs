@@ -202,6 +202,14 @@ curl -s 'http://127.0.0.1:3000/api/v1/catalogue/produits?search=produit&sort=-pr
 +}
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `#[cfg(test)]` | Ce code sert aux tests, il ne va pas dans l'application |
+| `use super::*` | Emploie ce qui est écrit plus haut dans le fichier |
+| `ProduitContent { … }` | Un produit correct, sauf son prix |
+| `assert_eq!(errors.len(), 1)` | Une erreur exactement |
+| `errors[0].0` | Le nom du champ de la première erreur |
+
 Ce test ne démarre ni serveur ni base de données : il répond en un instant.
 
 </details>
