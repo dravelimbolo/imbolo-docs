@@ -65,6 +65,8 @@ Elle refuse de démarrer et nomme la variable. Mieux vaut une porte fermée qu'u
 | `FW_CLIENT_DIR` | `client/dist` | Client séparé déjà construit |
 | `FW_DEVELOPMENT` | | `1` retire les exigences de HTTPS. Jamais en ligne |
 
+En développement, le client séparé lit aussi `FW_API_URL` : l'adresse de l'API, `http://127.0.0.1:3000` au départ.
+
 ## Les bases
 
 | Variable | Rôle |

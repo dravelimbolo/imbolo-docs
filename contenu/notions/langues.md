@@ -140,8 +140,10 @@ L'API accepte un décalage, comme `2027-02-05T19:00:00+01:00`, et répond toujou
 ```rust
 use imbolo_runtime::time::jiff::ToSpan;
 
-let retour = emprunt.get().checked_add(3.weeks())?;
+let retour = emprunt.get().checked_add(3.weeks());
 ```
+
+`checked_add` rend un `Result` : une date peut sortir du calendrier.
 
 N'ajoutez pas « 86 400 secondes » pour dire « demain ». Deux jours par an durent 23 ou 25 heures, au changement d'heure. `1.day()` le sait.
 
