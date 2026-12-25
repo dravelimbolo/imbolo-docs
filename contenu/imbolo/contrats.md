@@ -1,7 +1,7 @@
 +++
 titre = "Modules et contrats"
 resume = "Faire travailler deux sujets ensemble sans les emmêler, pour pouvoir les séparer un jour."
-minutes = 50
+minutes = 60
 +++
 
 ## Deux métiers, une seule maison
@@ -63,6 +63,14 @@ pub trait Catalogue: Send + Sync {
 }
 ```
 
+| Morceau | Ce qu'il dit |
+|---|---|
+| `struct Article` | Ce que les autres modules reçoivent : trois informations, pas une de plus |
+| `derive(… Clone, PartialEq …)` | L'article peut être copié et comparé |
+| `trait Catalogue` | La liste des questions. Il y en a une |
+| `async fn article(&self, id: i64)` | « Donne-moi l'article qui porte ce numéro » |
+| `Result<Article>` | Un article, ou une explication du refus |
+
 Un contrat est un trait, comme dans la leçon [Traits et types génériques](/rust/traits-et-generiques/). Il reste petit : seulement ce dont les autres ont besoin. La note interne du produit, par exemple, n'y est pas.
 
 `Serialize` et `Deserialize` permettent à la réponse de voyager. Vous comprendrez pourquoi à la leçon sur [fw evolve](/imbolo/evoluer/).
@@ -101,6 +109,19 @@ impl Catalogue for Vente {
     }
 }
 ```
+
+### Lire cette réponse
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Vente(pub Arc<ProduitService>)` | Une enveloppe autour du service des produits. `Arc` le partage sans le copier |
+| `impl Catalogue for Vente` | « Vente tient la promesse du contrat » |
+| `self.0` | Le contenu de l'enveloppe, donc le service |
+| `.find(id).await?` | Cherche le produit. S'il n'existe pas, `?` rend l'erreur 404 et la suite n'est pas exécutée |
+| `ErrorKind::Conflict` | Le produit existe, mais il n'est plus en vente : réponse 409 |
+| `Ok(Article { … })` | Copie seulement les trois informations promises |
+
+La règle « un produit inactif ne se vend pas » est écrite ici, une seule fois. Aucun autre module n'a besoin de la connaître.
 
 ```rust modifier modules/catalogue/src/application/mod.rs
  pub mod produit;
@@ -205,6 +226,20 @@ fn refus(raison: String) -> Error {
 }
 ```
 
+### Lire l'achat, étape par étape
+
+| Étape | Dans le code | Si ça ne va pas |
+|---|---|---|
+| Vérifier la quantité | `(1..=MAXIMUM).contains(&quantite)` | Refus sous le champ `quantite` |
+| Demander le prix | `self.catalogue.article(produit).await?` | 404 ou 409, décidé par le catalogue |
+| Calculer | `article.prix.checked_mul(quantite)` | `None` si le résultat est trop grand pour la machine |
+| Préparer la fiche | `CommandeContent { … }` | `ok_or_else` change ce `None` en refus |
+| Enregistrer | `self.commandes.create(content).await` | L'erreur de la base remonte |
+
+L'ordre compte. On vérifie d'abord ce qui ne coûte rien, et on écrit en dernier. Un refus ne laisse donc aucune trace dans la base.
+
+Pourquoi `checked_mul` et pas `*` ? Une multiplication trop grande arrêterait la demande en plein calcul, ou donnerait un total faux selon les réglages. `checked_mul` prévient.
+
 ```rust fichier modules/commandes/src/adapters/http/achat.rs
 //! URL de l'achat.
 
@@ -260,6 +295,15 @@ async fn acheter(
     Ok((StatusCode::CREATED, Json(recu)))
 }
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `struct Achat` | Ce que la personne envoie. Le prix n'y est pas : elle ne le choisit pas |
+| `struct Recu` | Ce qu'elle reçoit |
+| `ToSchema` | Décrit ces deux structures dans Swagger |
+| `Input(achat)` | Le JSON reçu, déjà lu et vérifié |
+| `State(achats)` | Le cas d'usage, donné plus haut par `.with_state(achats)` |
+| `(StatusCode::CREATED, Json(recu))` | Le numéro 201, et le reçu en JSON |
 
 `Identity` est la personne connectée. Elle vient de la session, pas de la demande : personne ne peut acheter au nom d'un autre.
 
