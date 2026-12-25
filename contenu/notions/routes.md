@@ -137,6 +137,7 @@ Vous écrivez ce dont vous avez besoin entre les parenthèses. Imbolo le fournit
 | `Identity` | La personne connectée : `id`, `roles`, `has_role("admin")` |
 | `Path(numero): Path<u8>` | Un morceau de l'adresse, `/etages/{numero}` |
 | `Query(filtre): Query<Filtre>` | Ce qui suit `?` dans l'adresse |
+| `Criteria { state, content }: Criteria<Filtre>` | La même chose pour une liste, avec les erreurs de chaque critère |
 | `Input(contenu): Input<Livre>` | Le corps envoyé à l'API |
 | `Form { state, content }: Form<Livre>` | Un formulaire de page, avec ses erreurs |
 | `State(service): State<Arc<Service>>` | Le service donné par `with_state` |

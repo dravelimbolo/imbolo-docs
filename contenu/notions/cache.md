@@ -12,10 +12,10 @@ Un **cache** est ce comptoir. Il est rapide, petit, et peut être en retard. Tou
 
 ```schema
 Lire avec un cache
-La réponse est-elle sur le comptoir ? On la donne
-Sinon : on va la chercher dans la base
-On en garde une copie, pour un temps limité
-Quand la donnée change : on jette la copie
+Déjà là : la réponse est sur le comptoir, on la donne
+Absente : on va la chercher dans la base
+Gardée : on en laisse une copie, pour un temps limité
+Changée : la donnée bouge, on jette la copie
 ```
 
 Imbolo ne garde rien de lui-même. Une réponse un peu ancienne doit être votre choix.

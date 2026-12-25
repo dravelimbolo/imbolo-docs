@@ -152,6 +152,8 @@ Chaque page a un champ `frame`. Il sert au cadre, et à vous :
 | `frame.shown(date)` | Une date ou une heure bien écrite |
 | `frame.is_signed_in()` | Vrai si la personne est connectée |
 | `frame.has_role("admin")` | Vrai si elle a ce rôle |
+| `frame.allows(access)` | Vrai si elle passerait cette règle. Sert à montrer ou non un bouton |
+| `frame.file(fiche.photo)` | Le nom d'un fichier joint, ou son absence |
 | `frame.is_current("/hall")` | Vrai si cette page est ouverte |
 | `frame.notice()` | L'action qui vient de réussir |
 | `frame.lang()` | Le code de la langue, comme `fr` |

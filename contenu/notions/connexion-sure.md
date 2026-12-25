@@ -21,10 +21,10 @@ La **double authentification** demande les deux. Imbolo la fournit avec `fw add 
 
 ```schema
 Deux montres réglées ensemble
-Imbolo tire un secret et le montre en code QR
-Le téléphone le lit et le garde
-Toutes les 30 secondes, chacun calcule un code avec le secret et l'heure
-Les deux codes sont égaux : c'est bien ce téléphone
+Secret : Imbolo en tire un et le montre en code QR
+Téléphone : il le lit et le garde
+Calcul : toutes les 30 secondes, chacun tire un code du secret et de l'heure
+Accord : les deux codes sont égaux, c'est bien ce téléphone
 ```
 
 > **Dans la vie.** Deux amis ont le même livre. Chaque jour, ils lisent le premier mot de la page du jour. Ils ont toujours le même mot, sans se parler.
@@ -116,11 +116,11 @@ Le secret du téléphone, lui, est lisible dans la base : il faut le relire pour
 
 ```schema
 L'aller et le retour
-Votre application envoie la personne chez le fournisseur
-La personne s'y connecte et accepte
-Le fournisseur la renvoie avec un billet à usage unique
-Imbolo échange ce billet contre l'identité, de serveur à serveur
-Il ouvre une session ordinaire
+Départ : votre application envoie la personne chez le fournisseur
+Accord : la personne s'y connecte et accepte
+Retour : le fournisseur la renvoie avec un billet à usage unique
+Échange : Imbolo présente ce billet et reçoit l'identité, de serveur à serveur
+Entrée : il ouvre une session ordinaire
 ```
 
 Votre application ne voit jamais le mot de passe Google. Le protocole s'appelle **OpenID Connect**. GitHub emploie son cousin, **OAuth 2.0**.

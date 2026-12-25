@@ -147,6 +147,8 @@ N'ajoutez pas « 86 400 secondes » pour dire « demain ». Deux jours par an du
 
 Ces nuits-là, une heure n'existe pas et une autre existe deux fois. Dans un formulaire, Imbolo refuse cette heure et l'explique, au lieu de deviner.
 
+`Zone::named("Europe/Paris")` donne un fuseau, et `zone.local(instant)` l'heure de là-bas. Dans une page, `frame.shown` le fait pour vous.
+
 ## Ajouter une langue
 
 `fw` fournit ses propres messages en français et en anglais. Pour le lingala, ajoutez `"ln"` à la liste et créez `traductions/ln.toml`. Il faudra y traduire aussi les messages d'Imbolo, comme « est obligatoire ».

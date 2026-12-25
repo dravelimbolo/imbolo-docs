@@ -93,7 +93,7 @@ Ce choix se cache derrière un trait, `FileStore`, à quatre gestes :
 
 | Geste | Sens |
 |---|---|
-| `describe` | Nom, type et taille, sans lire le contenu |
+| `describe` | Un `FileInfo` : nom, type et taille, sans lire le contenu |
 | `read` | Le contenu |
 | `write` | Ajouter ou remplacer |
 | `remove` | Retirer |

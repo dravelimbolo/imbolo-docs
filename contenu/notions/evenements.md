@@ -21,9 +21,9 @@ Aujourd'hui, prêter un livre ne le rend pas indisponible au catalogue. `prets` 
 
 ```schema
 Du prêt au catalogue
-Le prêt et son annonce sont écrits ensemble, dans la base des prêts
-Imbolo livre l'annonce au catalogue
-Le catalogue change le livre, et note qu'il a déjà reçu cette annonce
+Écrire : le prêt et son annonce vont ensemble dans la base des prêts
+Livrer : Imbolo porte l'annonce au catalogue
+Réagir : le catalogue change le livre, et note qu'il a reçu cette annonce
 ```
 
 ## Permettre les événements
@@ -236,7 +236,7 @@ Le catalogue a réagi. `prets` ne le connaît toujours pas.
 | Moment de la panne | Ce qui se passe |
 |---|---|
 | Avant `commit` | Ni prêt, ni annonce |
-| Après `commit`, avant la livraison | L'annonce attend dans la table `fw_outbox` |
+| Après `commit`, avant la livraison | L'annonce attend dans la table `fw_outbox`, la boîte de départ, ou **outbox** |
 | Le catalogue est arrêté | Nouveaux essais, jusqu'à 5 minutes entre deux |
 | Pendant la réaction | Tout est annulé, puis recommencé |
 | Après la réaction | La table `fw_inbox` a gardé le reçu : la deuxième livraison est ignorée |
