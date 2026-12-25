@@ -118,6 +118,22 @@ curl -s http://127.0.0.1:3000/nouveautes | grep -A 16 '<h1>'
 : pas encore de note
 ```
 
+### Lire cette page, ligne par ligne
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `{% extends "gabarits/page.html" %}` | Reprend le cadre commun : menu, styles, pied de page |
+| `{% block contenu %}` | Ouvre l'emplacement que cette page remplit |
+| `{% if livres.is_empty() %}` | Choisit : une phrase s'il n'y a rien, la liste sinon |
+| `{{ total }}` | Affiche une valeur de la structure `NouveautesPage` |
+| `{% for livre in livres %}` | Répète le morceau suivant pour chaque livre |
+| `{% match livre.note %}` | Une note est peut-être absente : on prévoit les deux cas |
+| `{% endfor %}`, `{% endif %}` | Ferment ce qui a été ouvert. Chaque ordre a sa fin |
+
+Le lien entre les deux fichiers est le **nom des champs**. `livres` et `total` existent dans la structure Rust, ils existent donc dans le gabarit. Rien d'autre n'y entre : pour afficher une valeur de plus, ajoutez d'abord un champ à la structure.
+
+Pourquoi `match` pour la note ? Son type est `Option` : un texte, ou rien. L'afficher directement n'aurait pas de sens quand il n'y a rien. Le gabarit vous oblige à dire quoi montrer dans ce cas.
+
 ## Les signes à connaître
 
 | Écriture | Rôle |
