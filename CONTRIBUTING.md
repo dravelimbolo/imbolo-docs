@@ -16,7 +16,7 @@ Une fusion dans `main` publie le site.
 1. Créer une issue, puis une branche depuis `develop`.
 2. Écrire `contenu/<parcours>/<leçon>.md`, avec un titre, un résumé et une durée entre deux lignes `+++`.
 3. Dans `contenu/programme.toml`, remplacer `titre` par `page`.
-4. Placer tout code montré dans `exercices/<leçon>`, jamais directement dans le texte.
+4. Pour Rust, placer tout code montré dans `exercices/<leçon>`. Pour Imbolo, écrire des blocs que la CI joue.
 5. Lancer les contrôles, puis ouvrir une PR liée à l'issue.
 
 | Dans une leçon | Effet |
@@ -30,6 +30,16 @@ Une fusion dans `main` publie le site.
 | Bloc `text dossier` | Contenu d'un dossier. Sans `dossier`, le bloc s'appelle « Résultat » |
 | Citation qui commence par `**Dans la vie.**` | Encadré de la vie quotidienne |
 | Bloc `bash execute` | Commande jouée par la CI, dans l'ordre |
+| Bloc `bash serveur` | Commande qui lance l'application, relancée au besoin |
+| Bloc `bash requete` | Commande jouée pendant que l'application tourne |
+| Bloc `text attendu` | Lignes que la commande précédente doit afficher |
+| Bloc `rust fichier modules/a/src/lib.rs` | Fichier entier, écrit par la CI |
+| Bloc `text exemple deploiement/.env` | Contenu possible d'un fichier, seulement montré |
+| Bloc `rust modifier modules/a/src/lib.rs` | Passage à changer : `+` ajoute, `-` retire, une espace garde |
+| Bloc `bash production` | Commande jouée seulement si `PRODUCTION=oui`, comme dans la CI |
+| Commentaire `<!-- verifier` | Contrôle joué comme `bash requete`, absent de la page. `<!-- verifier production` suit le bloc du même nom |
+
+Les leçons d'Imbolo continuent toutes le même projet, dans l'ordre du programme.
 
 ## Ton
 
@@ -48,10 +58,10 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --all-features --locked
 cargo deny --all-features check
-scripts/verifier-commandes.sh
+scripts/verifier-commandes.py
 ```
 
-Le dernier installe Imbolo et demande plusieurs minutes.
+Le dernier installe Imbolo et joue toutes les leçons : il demande plusieurs minutes. Il lui faut Python 3.11, Node 22 et le port 3000 libre.
 
 ## Changer de version d'Imbolo
 
