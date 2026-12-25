@@ -590,7 +590,7 @@ dependencies = [
 [[package]]
 name = "imbolo-runtime"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=29e509265045a4f61d307ccfbe80a9f58bc50c36#29e509265045a4f61d307ccfbe80a9f58bc50c36"
+source = "git+https://github.com/dravelimbolo/imbolo?rev=649210071f228e9b341e9033d492784cee03246f#649210071f228e9b341e9033d492784cee03246f"
 dependencies = [
  "async-trait",
  "axum",
