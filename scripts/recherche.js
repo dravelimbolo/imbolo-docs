@@ -4,6 +4,8 @@ const simplify = (text) =>
 
 const field = document.querySelector("#mot");
 const summary = document.querySelector("#bilan");
+const list = document.querySelector("#resultats");
+const missing = document.querySelector("#absent");
 const items = [...document.querySelectorAll("#resultats li")];
 const base = document.documentElement.dataset.base;
 
@@ -25,6 +27,8 @@ const filter = () => {
     item.hidden = !found;
     count += found;
   });
+  list.hidden = count === 0;
+  missing.hidden = count > 0;
   const plural = count > 1 ? "s" : "";
   summary.textContent = words.length === 0 ? "" : count === 0 ? "Aucune leçon trouvée. Essayez un mot plus court." : `${count} leçon${plural} trouvée${plural}`;
 };

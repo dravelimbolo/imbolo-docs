@@ -45,7 +45,8 @@ flowchart LR
 |---|---|
 | `contenu` | Leçons et programme |
 | `exercices` | Code montré dans les leçons, énoncés, solutions et tests |
-| `images` | Dessins, lisibles en clair et en sombre |
+| `images`, `icones` | Dessins, lisibles en clair et en sombre |
+| `styles`, `scripts` | Couleurs et mise en page, copie du code et recherche |
 | `site` | Rendu des pages |
 | `site.toml` | Adresse publique |
 
@@ -59,4 +60,4 @@ flowchart LR
 
 ## Licence
 
-Cours et code sous licence MIT. Voir [LICENSE](LICENSE).
+Cours et code sous licence MIT. Voir [LICENSE](LICENSE). Les icônes viennent de [Lucide](https://lucide.dev), sous licence ISC : voir [leur licence](icones/LICENCE-LUCIDE.txt).

@@ -26,6 +26,8 @@ Une fusion dans `main` publie le site.
 | `@exercice variables` | Montre l'énoncé, les tests et la solution repliée |
 | `@inclure installer` | Reprend un texte de `contenu/commun` |
 | Bloc `schema` | Un titre, puis une ligne `Nom : explication` par étape |
+| Bloc `text dossier` | Contenu d'un dossier. Sans `dossier`, le bloc s'appelle « Résultat » |
+| Citation qui commence par `**Dans la vie.**` | Encadré de la vie quotidienne |
 | Bloc `bash execute` | Commande jouée par la CI, dans l'ordre |
 
 ## Ton

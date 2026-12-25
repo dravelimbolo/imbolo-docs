@@ -1,30 +1,24 @@
-{% extends "page.html" %}
-{% import "programme.html" as liste %}
+{% extends "base.html" %}
 
 {% block titre %}{{ lesson.title }}{% endblock %}
 {% block description %}{{ lesson.summary }}{% endblock %}
 
 {% block contenu %}
-<div class="limite cours">
-  <details class="programme">
-    <summary>Programme&nbsp;: {{ course.title }}</summary>
-    <nav aria-label="Programme">{% call liste::programme(course, lesson.path) %}{% endcall %}</nav>
-  </details>
+<div class="limite lecture">
+  <aside class="sommaire">
+    <div class="bureau"><p>Dans cette leçon</p>{% call liens::titres(lesson, course) %}{% endcall %}</div>
+    <details class="compact"><summary>Dans cette leçon</summary>{% call liens::titres(lesson, course) %}{% endcall %}</details>
+  </aside>
   <article class="lecon">
-    <h1>{{ lesson.title }}</h1>
-    <p class="chapeau">{{ lesson.summary }}</p>
-    <p class="duree">Environ {{ lesson.minutes }} minutes</p>
-    <nav class="sommaire" aria-label="Dans cette leçon">
-      <ul role="list">
-        {% for heading in lesson.headings %}
-        <li><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
-        {% endfor %}
-      </ul>
-    </nav>
+    <header class="titre-lecon">
+      <div class="meta"><a href="{{ course.path() }}">{{ course.title }}</a><span>{{ stage.title }}</span><span>Environ {{ lesson.minutes }} minutes</span></div>
+      <h1>{{ lesson.title }}</h1>
+      <p class="chapeau">{{ lesson.summary }}</p>
+    </header>
     {{ lesson.html|safe }}
     <nav class="suite" aria-label="Leçons voisines">
-      {% if let Some(lesson) = previous %}<a href="{{ lesson.path }}"><small>Leçon précédente</small>{{ lesson.title }}</a>{% endif %}
-      {% if let Some(lesson) = next %}<a class="suivante" href="{{ lesson.path }}"><small>Leçon suivante</small>{{ lesson.title }}</a>{% else %}<a class="suivante" href="{{ course.path() }}"><small>Leçon suivante en préparation</small>Voir le programme</a>{% endif %}
+      {% if let Some(lesson) = previous %}<a href="{{ lesson.path }}"><span class="icone gauche" aria-hidden="true"></span><span><small>Leçon précédente</small>{{ lesson.title }}</span></a>{% endif %}
+      {% if let Some(lesson) = next %}<a href="{{ lesson.path }}"><span><small>Leçon suivante</small>{{ lesson.title }}</span>{% else %}<a href="{{ course.path() }}"><span><small>Leçon suivante en préparation</small>Voir le programme</span>{% endif %}<span class="icone droite" aria-hidden="true"></span></a>
     </nav>
   </article>
 </div>

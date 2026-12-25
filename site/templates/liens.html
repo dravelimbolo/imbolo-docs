@@ -1,0 +1,30 @@
+{% macro menu(frame) %}
+<a href="/"{% call courant(frame, "/") %}{% endcall %}>Accueil</a>
+{% for course in frame.courses %}
+<a href="{{ course.path() }}"{% call courant(frame, course.path()) %}{% endcall %}>{{ course.title }}</a>
+{% endfor %}
+<a class="loupe" href="/recherche/"{% call courant(frame, "/recherche/") %}{% endcall %}><span class="icone chercher" aria-hidden="true"></span>Rechercher</a>
+{% endmacro %}
+
+{% macro courant(frame, path) %}{% if let Some(kind) = frame.current(path) %} aria-current="{{ kind }}"{% endif %}{% endmacro %}
+
+{% macro titres(lesson, course) %}
+<nav aria-label="Dans cette leçon">
+  <ol role="list">
+    {% for heading in lesson.headings %}
+    <li><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+<a class="programme" href="{{ course.path() }}"><span class="icone livre" aria-hidden="true"></span>Programme {{ course.title }}</a>
+{% endmacro %}
+
+{% macro niveaux(course) %}
+<nav aria-label="Niveaux">
+  <ol role="list">
+    {% for stage in course.stages %}
+    <li><a href="#{{ stage.id }}">{{ stage.title }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endmacro %}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224" role="img" aria-label="Une maison avec une aile attenante sous les acacias">
+  <circle fill="#DCECDF" cx="158" cy="110" r="98"/>
+  <circle fill="#F1BC5D" cx="209" cy="60" r="28"/>
+  <path fill="#BFD9BF" d="M60 115l74-49 39 34 79-19 4 37-54 52-112-3z"/>
+  <path fill="#8AC1A2" d="M55 139l89-26 122 22 49 34-145 45L5 170z"/>
+  <path fill="#438F73" d="M5 170l58-33 54 24 96 24-43 29z"/>
+  <path fill="#206B54" d="M41 168l53-19 149 1-33 31-63 10zm169 13 38-45 67 33-68-10z"/>
+  <path fill="#FDF2CF" d="M208 164l22 4-34 20 24 10-27 9-27-15z"/>
+  <path fill="#F2C574" d="M137 92l53-44 64 25v76l-64 20-53-21z"/>
+  <path fill="#FFF6DD" d="M191 98l30-44 33 19v76l-64 20z"/>
+  <path fill="#BF752E" d="M205 163v-38l22-6v37zm34-47 10-3v20l-10 3z"/>
+  <path fill="#0F5C4A" d="M208 161v-34l16-5v34zm27-69-10 3v15l10-3z"/>
+  <path fill="#0B4539" d="M126 93l33-55 71 20-42 61zm62 26 42-61 36 42-8 3-28-30-31 44z"/>
+  <path fill="#0F5C4A" d="M126 93l33-55 71 20-43 52z"/>
+  <path fill="#247C61" d="M159 38l71 20-104 35zm71 20 36 42-36-35z"/>
+  <path fill="#5CC4A4" d="M126 93l33-55 8 2z"/>
+  <path fill="#A86026" d="M168 53V26l9-4 12 4v30l-10 5z"/>
+  <path fill="#F1BA53" d="M168 26l11 4v31l-11-8z"/>
+  <path fill="#FFD47E" d="M168 26l9-4 12 4-10 4z"/>
+  <path fill="#FFF6DD" d="M69 118l33-38 67 20v69l-59 14-41-17z"/>
+  <path fill="#E0A030" d="M110 132l59-17v54l-59 14z"/>
+  <path fill="#BF752C" d="M110 132l59-17v13l-59 13z"/>
+  <path fill="#0F5C4A" d="M54 120l42-51 64 18 23 37-74 13-12-37-29 24z"/>
+  <path fill="#2B866B" d="M54 120l42-51 64 18-50 47z"/>
+  <path fill="#104B3E" d="M96 69l14 65 73-10-6-8-62 10zm-42 51 42-51 3 16-31 39z"/>
+  <path fill="#103E33" d="M79 126l17 6v31l-17-6zm41 18 16-4v18l-16 4zm24-7 16-4v19l-16 4z"/>
+  <path fill="#76BFA3" d="M79 126l17 6-17 25zm41 18 16-4-16 22zm24-7 16-4-16 23z"/>
+  <path fill="#0C4B3D" d="M39 163l4-45-21-19 2-2 19 13 12-25 4 2-10 30 3 47z"/>
+  <path fill="#19634E" d="M7 101l8-12 21-4 16 6-10 10-17-1zm26-12 13-14 19-3 15 11-20 7z"/>
+  <path fill="#5AA883" d="M7 101l8-12 21-4-12 9zm26-12 13-14 19-3-7 9z"/>
+  <path fill="#0F5C4A" d="M270 166l-22-23 14 4 11 11 5-37 8 11-4 21 23-13-8 15-14 9zM48 173l-23-16 12-2 19 11 8-23 6 14-1 14z"/>
+  <path fill="#49A681" d="M270 166l8-45-5 37zm12-13 23-13-22 24zM25 157l12-2 19 11z"/>
+</svg>

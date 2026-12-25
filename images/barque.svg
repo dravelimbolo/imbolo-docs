@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224" role="img" aria-label="Une barque en papier suit le courant entre les roseaux">
+ <circle fill="#E5F0DC" cx="159" cy="109" r="98"/>
+ <circle fill="#F4BE59" cx="211" cy="68" r="27"/>
+ <path fill="#B5D9BE" d="M61 114l53-34 59 34 35-20 47-5 5 61H73z"/>
+ <path fill="#7DBB9D" d="M61 114l53-34-12 36 42-7 18 23 65-19 28-24 5 61H73z"/>
+ <path fill="#5AA888" d="M32 150l93-23 141 1 47 27-66 10 54 15-103 10-29 24-64-21-82 1 30-28z"/>
+ <path fill="#AFDFCA" d="M32 150l93-23 104 3-139 25 173-9-63 25-97 1-80 22 30-28zm135 59 24-17 66-8z"/>
+ <path fill="#FBF0D5" d="M64 108l83 17 21-75 21 68 74-31-59 72-79 11z"/>
+ <path fill="#E0A030" d="M64 108l83 17 32 19 84-57-59 72-79 11z"/>
+ <path fill="#C07327" d="M64 108l115 36-54 26zm115 36 25 15 59-72z"/>
+ <path fill="#0F5C4A" d="M147 125l21-75 21 68-10 26z"/>
+ <path fill="#2B906F" d="M147 125l21-75 11 94z"/>
+ <path fill="#FFF0C9" d="M82 178l124-12-47 10zm62 12 86-12-19 8z"/>
+ <path fill="#0F5C4A" d="M71 187L5 150l41 8-18-59 27 34 9 32 17-32 13-8-10 46 36-10-30 27zm182-23-18-34 19 9 3 9 12-37 24-29-21 65 34-18-22 31z"/>
+ <path fill="#35916F" d="M28 99l27 34 9 32zm53 34 13-8-10 46-12 12zM5 150l41 8 25 29zm264-39 24-29-35 77z"/>
+</svg>

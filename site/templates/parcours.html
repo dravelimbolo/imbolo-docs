@@ -1,15 +1,41 @@
-{% extends "page.html" %}
-{% import "programme.html" as liste %}
+{% extends "base.html" %}
 
 {% block titre %}{{ course.title }}{% endblock %}
 {% block description %}{{ course.summary }}{% endblock %}
 
 {% block contenu %}
-<div class="limite parcours">
-  <h1>{{ course.title }}</h1>
-  <p class="chapeau">{{ course.summary }}</p>
-  {% if let Some(lesson) = course.start() %}<a class="bouton" href="{{ lesson.path }}">Commencer</a>{% endif %}
-  <h2>Programme</h2>
-  <div class="programme etapes">{% call liste::programme(course, "") %}{% endcall %}</div>
+<section class="ouverture-parcours">
+  <div class="limite intro">
+    <div>
+      <p class="surtitre">Parcours</p>
+      <h1>{{ course.title }}</h1>
+      <p class="chapeau">{{ course.summary }}</p>
+      {% if let Some(lesson) = course.start() %}<a class="bouton" href="{{ lesson.path }}">Commencer<span class="icone droite" aria-hidden="true"></span></a>{% endif %}
+    </div>
+    <img src="{{ course.image }}" alt="" width="320" height="224">
+  </div>
+</section>
+<div class="limite lecture">
+  <aside class="sommaire">
+    <div class="bureau"><p>Programme</p>{% call liens::niveaux(course) %}{% endcall %}</div>
+    <details class="compact"><summary>Programme</summary>{% call liens::niveaux(course) %}{% endcall %}</details>
+  </aside>
+  <div>
+    {% for stage in course.stages %}
+    <section class="niveau" id="{{ stage.id }}">
+      <h2>{{ stage.title }}</h2>
+      <ol role="list">
+        {% for step in stage.steps %}
+        {% match step %}
+        {% when Step::Ready with (lesson) %}
+        <li><a href="{{ lesson.path }}"><span>{{ lesson.title }}</span><small>{{ lesson.minutes }} min</small><span class="icone droite" aria-hidden="true"></span></a></li>
+        {% when Step::Coming with (title) %}
+        <li class="avenir"><span>{{ title }}</span><small>à venir</small></li>
+        {% endmatch %}
+        {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

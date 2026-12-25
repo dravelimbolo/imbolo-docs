@@ -26,6 +26,8 @@ fn suit_l_adresse_du_site() {
     assert!(!nested.contains("href=\"/rust/"));
     let own_domain = page("https://exemple.test", "404.html");
     assert!(own_domain.contains("href=\"/styles/site.css\""));
+    // Une adresse inconnue garde le menu, quelle que soit sa profondeur.
+    assert!(own_domain.contains("href=\"/rust/\""));
 }
 
 #[test]

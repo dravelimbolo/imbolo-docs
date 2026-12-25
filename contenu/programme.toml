@@ -1,8 +1,10 @@
 # Une leçon écrite se déclare par `page`, une leçon annoncée par `titre`.
+# `image` est un dessin du dossier `images`, sans son extension.
 
 [[parcours]]
 dossier = "rust"
 titre = "Rust"
+image = "recette"
 resume = "Le langage depuis zéro : installer, écrire, comprendre les erreurs, puis penser comme Rust."
 
 [[parcours.etapes]]
@@ -45,6 +47,7 @@ lecons = [
 [[parcours]]
 dossier = "imbolo"
 titre = "Imbolo"
+image = "maison"
 resume = "Créer une application web complète, puis la faire évoluer sans la réécrire."
 
 [[parcours.etapes]]

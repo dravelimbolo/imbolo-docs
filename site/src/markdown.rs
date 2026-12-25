@@ -5,6 +5,9 @@ use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd, html};
 
 use crate::highlight;
 
+/// Fin de la classe d'un bloc qui reçoit un bouton « Copier ».
+const COPIED: &str = "\" data-copie";
+
 pub struct Heading {
     pub id: String,
     pub title: String,
@@ -22,6 +25,8 @@ pub fn render(text: &str) -> Result<Rendered> {
     let mut events = Vec::new();
     let mut headings: Vec<Heading> = Vec::new();
     let mut words = Vec::new();
+    // Place du cadre d'un tableau, dont le nom vient de ses titres de colonnes.
+    let mut table = None;
     let mut parser = Parser::new_ext(text, Options::ENABLE_TABLES);
     while let Some(event) = parser.next() {
         match event {
@@ -46,8 +51,14 @@ pub fn render(text: &str) -> Result<Rendered> {
                 }
             }
             Event::Start(Tag::Table(_)) => {
-                // Un tableau large défile seul, sans élargir la page.
-                events.push(Event::Html("<div class=\"tableau\" tabindex=\"0\">".into()));
+                table = Some((events.len(), words.len()));
+                events.push(event);
+            }
+            Event::End(TagEnd::TableHead) => {
+                if let Some((place, first)) = table.take() {
+                    let frame = table_frame(&words[first..]);
+                    events.insert(place, Event::Html(frame.into()));
+                }
                 events.push(event);
             }
             Event::End(TagEnd::Table) => {
@@ -68,10 +79,36 @@ pub fn render(text: &str) -> Result<Rendered> {
     let mut output = String::new();
     html::push_html(&mut output, events.into_iter());
     Ok(Rendered {
-        html: output,
+        html: dress(&output),
         text: words.join(" "),
         headings,
     })
+}
+
+/// Un tableau large défile seul, sans élargir la page.
+fn table_frame(columns: &[String]) -> String {
+    let name = escape(&typography(&columns.join(", ")));
+    format!(
+        "<div class=\"tableau\" role=\"region\" aria-label=\"Tableau : {name}\" tabindex=\"0\">"
+    )
+}
+
+/// Ajoute les classes que Markdown ne sait pas écrire. Le code est protégé : il n'a pas de balise.
+fn dress(html: &str) -> String {
+    let html = html.replace("<th>", "<th scope=\"col\">").replace(
+        "<blockquote>\n<p><strong>Dans la vie.</strong>",
+        "<blockquote class=\"vie\">\n<p><strong>Dans la vie.</strong>",
+    );
+    let lines = html.lines().map(|line| {
+        let drawing = line
+            .strip_prefix("<p><img ")
+            .and_then(|line| line.strip_suffix("</p>"));
+        match drawing {
+            Some(image) => format!("<figure class=\"dessin\"><img {image}</figure>\n"),
+            None => format!("{line}\n"),
+        }
+    });
+    lines.collect()
 }
 
 fn text_until(parser: &mut Parser, end: TagEnd) -> String {
@@ -91,20 +128,20 @@ fn block(info: &str, code: &str) -> Result<String> {
     if language == "schema" {
         return schema(code);
     }
-    let shown = highlight::html(language, code);
-    Ok(match (language, role) {
-        ("bash", _) => format!(
-            "<div class=\"bloc commande\" data-copie><pre tabindex=\"0\"><code>{shown}</code></pre></div>\n"
-        ),
-        ("text", _) => format!("<pre class=\"sortie\" tabindex=\"0\"><code>{shown}</code></pre>\n"),
-        (_, "erreur") => format!(
-            "<div class=\"bloc refuse\"><p class=\"note\">Ce code ne compile pas, c'est voulu.</p>\
-             <pre tabindex=\"0\"><code>{shown}</code></pre></div>\n"
-        ),
-        _ => format!(
-            "<div class=\"bloc\" data-copie><pre tabindex=\"0\"><code>{shown}</code></pre></div>\n"
-        ),
-    })
+    let shown = highlight::html(language, code.trim_end());
+    let (class, title) = match (language, role) {
+        ("bash", _) => (COPIED, "Terminal"),
+        ("text", "dossier") => (" sortie\"", "Dossier"),
+        ("text", _) => (" sortie\"", "Résultat"),
+        (_, "erreur") => (" refuse\"", "Ce code ne compile pas, c'est voulu."),
+        ("rust", _) => (COPIED, "Rust"),
+        ("html", _) => (COPIED, "HTML"),
+        _ => bail!("langage sans nom affiché : {language}"),
+    };
+    Ok(format!(
+        "<figure class=\"bloc{class}><figcaption>{title}</figcaption>\
+         <pre tabindex=\"0\" role=\"group\" aria-label=\"{title}\"><code>{shown}</code></pre></figure>\n"
+    ))
 }
 
 /// Schéma en étapes : une ligne `Nom : explication` par boîte, dans l'ordre de lecture.
@@ -123,7 +160,7 @@ fn schema(code: &str) -> Result<String> {
     }
     let caption = escape(&typography(caption));
     Ok(format!(
-        "<figure class=\"schema\"><ol role=\"list\">{boxes}</ol><figcaption>{caption}</figcaption></figure>\n"
+        "<figure class=\"schema\"><figcaption>{caption}</figcaption><ol role=\"list\">{boxes}</ol></figure>\n"
     ))
 }
 
@@ -184,6 +221,28 @@ mod tests {
         let page = render("Il dit : « oui » ! `a : b`").unwrap();
         let expected = "Il dit\u{a0}: «\u{a0}oui\u{a0}»\u{a0}! <code>a : b</code>";
         assert!(page.html.contains(expected), "{}", page.html);
+    }
+
+    #[test]
+    fn nomme_les_tableaux_les_dessins_et_les_images_de_la_vie() {
+        let page = render("| `a` | B |\n|---|---|\n| c | d |").unwrap().html;
+        assert!(page.contains("aria-label=\"Tableau : a, B\""), "{page}");
+        assert!(page.contains("<th scope=\"col\">B</th>"), "{page}");
+        let page = render("![Un bocal](/a.svg)\n\n> **Dans la vie.** Oui.\n\n> Note.").unwrap();
+        assert!(
+            page.html
+                .contains("<figure class=\"dessin\"><img src=\"/a.svg\"")
+        );
+        assert_eq!(page.html.matches("class=\"vie\"").count(), 1);
+        assert_eq!(page.html.matches("<blockquote>").count(), 1);
+    }
+
+    #[test]
+    fn ne_touche_pas_au_code_montre() {
+        let page = render("```html\n<p><img src=\"a\"></p>\n<th>\n```").unwrap();
+        assert!(page.html.contains("&lt;p&gt;&lt;img"));
+        assert!(page.html.contains("&lt;th&gt;</code>"));
+        assert!(render("```cobol\nx\n```").is_err());
     }
 
     #[test]

@@ -1,21 +1,25 @@
-{% extends "page.html" %}
+{% extends "base.html" %}
 
 {% block titre %}Rechercher{% endblock %}
 {% block description %}Rechercher une leçon de Rust ou d'Imbolo.{% endblock %}
 
 {% block contenu %}
-<div class="limite recherche">
+<section class="limite recherche">
   <h1>Rechercher</h1>
   <form action="/recherche/" role="search">
     <label for="mot">Un mot, une commande, une notion</label>
-    <input id="mot" type="search" name="q" autocomplete="off">
+    <div class="champ"><span class="icone chercher" aria-hidden="true"></span><input id="mot" type="search" name="q" autocomplete="off"></div>
   </form>
   <p id="bilan" role="status"></p>
   <ul id="resultats" role="list">
     {% for course in frame.courses %}{% for lesson in course.lessons() %}
-    <li><a href="{{ lesson.path }}"><small>{{ course.title }}</small>{{ lesson.title }}<span>{{ lesson.summary }}</span></a></li>
+    <li><a href="{{ lesson.path }}"><div><small>{{ course.title }}</small><h2>{{ lesson.title }}</h2><p>{{ lesson.summary }}</p></div><span class="icone droite" aria-hidden="true"></span></a></li>
     {% endfor %}{% endfor %}
   </ul>
-</div>
+  <div id="absent" hidden>
+    <img src="/images/barque.svg" alt="" width="320" height="224">
+    <a class="retour" href="/recherche/"><span class="icone gauche" aria-hidden="true"></span>Toutes les leçons</a>
+  </div>
+</section>
 <script type="module" src="/scripts/recherche.js"></script>
 {% endblock %}
