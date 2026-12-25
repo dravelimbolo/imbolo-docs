@@ -107,6 +107,7 @@ lecons = [
     { page = "filtres" },
     { page = "composants" },
     { page = "formulaires" },
+    { page = "csrf" },
 ]
 
 [[parcours.etapes]]
