@@ -104,6 +104,7 @@ titre = "Les pages"
 lecons = [
     { page = "routes" },
     { page = "gabarits" },
+    { page = "filtres" },
     { page = "composants" },
     { page = "formulaires" },
 ]
