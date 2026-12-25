@@ -62,10 +62,10 @@ lecons = [
 [[parcours.etapes]]
 titre = "Intermédiaire"
 lecons = [
-    { titre = "Une API et un client React, Vue ou Angular" },
-    { titre = "Recevoir des fichiers" },
-    { titre = "Envoyer des messages" },
-    { titre = "Proposer plusieurs langues" },
+    { page = "api-et-client" },
+    { page = "fichiers" },
+    { page = "messages" },
+    { page = "langues" },
 ]
 
 [[parcours.etapes]]
