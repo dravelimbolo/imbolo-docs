@@ -101,7 +101,9 @@ Pour les programmes, l'API commence par `/api/v1/auth` :
 | `GET /preferences`, `PUT /preferences` | Langue et fuseau | Connecté |
 | `POST /mot-de-passe/oubli`, `POST /mot-de-passe/choix` | Le retrouver, avec l'envoi de messages | Tous |
 | `POST /double-authentification`, puis `/activation` ou `/retrait` | Le [code du téléphone](/notions/connexion-sure/) | Connecté |
-| `GET /externe`, `POST /externe/google/liaison` | Les [autres sites](/notions/connexion-sure/) | Tous, puis connecté |
+| `GET /externe` | Les [autres sites](/notions/connexion-sure/) proposés | Tous |
+| `GET /externe/liaisons` | Ceux reliés à mon compte | Connecté |
+| `POST /externe/google/liaison`, `POST /externe/google/retrait` | En relier un ou le retirer, avec `password` et `code` | Connecté |
 | `GET /comptes` | Lister les comptes | `admin` |
 | `PUT /comptes/2/roles` | Donner des rôles | `admin` |
 
@@ -184,7 +186,19 @@ Et dans l'environnement :
 | Variable | Effet |
 |---|---|
 | `FW_ADMIN_EMAIL`, `FW_ADMIN_PASSWORD` | Créent le premier administrateur, à sa première connexion |
-| `FW_LOGIN_LIMIT` | Échecs permis par minute depuis une adresse, 20 au départ |
+| `FW_LOGIN_LIMIT` | Échecs permis par minute depuis une adresse, 20 au départ. Il vaut aussi pour les inscriptions |
+
+### Connecté ne veut pas dire connu
+
+`fw` protège la lecture d'une ressource par `Access::Authenticated` : il faut être connecté. Mais si chacun peut s'inscrire, chacun peut se connecter, donc lire.
+
+> **Dans la vie.** Une salle « réservée aux membres » dont la carte s'imprime toute seule à l'entrée est ouverte à tous.
+
+| Votre application | Votre choix |
+|---|---|
+| Un outil interne, pour une équipe | `open_registration: false` |
+| Un site ouvert, avec des fiches réservées à l'équipe | `Access::Role("…")` sur la lecture |
+| Un site ouvert, où chacun a ses fiches | Filtrer avec `Identity`, comme plus haut |
 
 ## L'erreur classique : fermer les inscriptions en cachant la page
 

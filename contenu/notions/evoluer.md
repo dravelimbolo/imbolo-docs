@@ -146,10 +146,11 @@ fw add module ../ailleurs --module avis || true
 ```
 
 ```text attendu
+ouvrent des adresses à tous
 rien n'a été installé
 ```
 
-Sans terminal, ou si vous répondez non, la commande montre tout et n'installe rien : les fichiers, les bibliothèques, la base. Lisez, puis acceptez :
+Sans terminal, ou si vous répondez non, la commande montre tout et n'installe rien : les fichiers, les bibliothèques, la base. Elle signale aussi les fichiers qui ouvrent des adresses à tous, sans compte. Lisez, puis acceptez :
 
 ```bash execute
 fw add module ../ailleurs --module avis --yes

@@ -136,6 +136,20 @@ head -c 2000000 /dev/zero | curl -s -o /dev/null -w '%{http_code}\n' \
 413
 ```
 
+Un envoi peut aussi être petit et coûter cher. Un formulaire de 100 000 champs minuscules passe sous la limite de taille, mais les ranger un par un occuperait le serveur. Imbolo compte les champs et s'arrête à 2 000 :
+
+```bash requete
+python3 -c "print('&'.join(['a=1'] * 100000), end='')" > ../champs.txt
+curl -s -w '\n%{http_code}\n' --data-binary @../champs.txt http://127.0.0.1:3000/api/v1/auth/connexion
+```
+
+```text attendu
+trop de champs
+422
+```
+
+> **Dans la vie.** Un colis léger qui contient mille enveloppes à trier. Le poids est bon, le temps perdu ne l'est pas.
+
 Voyons aussi le débit, avec une limite très basse pour l'essai :
 
 ```bash serveur
@@ -156,10 +170,13 @@ for i in $(seq 12); do curl -s -o /dev/null -w '%{http_code} ' http://127.0.0.1:
 | Limite | Au départ | Réglage |
 |---|---|---|
 | Taille d'une demande | 1 Mio | `FW_BODY_LIMIT`, en octets |
+| Champs d'un formulaire | 2 000 | Aucun |
 | Taille d'un fichier | 5 Mio | `FW_FILE_LIMIT`, en octets |
 | Durée | 30 secondes | `FW_TIMEOUT`, en secondes |
 | Demandes par seconde et par client | 50, le double en pointe | `FW_RATE_LIMIT`, `0` pour l'enlever |
 | Échecs de connexion par adresse | 20 par minute | `FW_LOGIN_LIMIT` |
+| Inscriptions par adresse | 20 par minute | `FW_LOGIN_LIMIT` |
+| Codes du téléphone faux, par compte | 20 par heure | Aucun |
 | Connexions ouvertes en continu | 1 000, et 20 par client | `FW_SOCKET_LIMIT`, `FW_SOCKET_LIMIT_PER_CLIENT` |
 
 ## Derrière un serveur frontal
@@ -212,6 +229,8 @@ Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'hist
 | Un secret dans le journal | Ni paramètres ni en-têtes n'y sont écrits | Oui, pour les demandes |
 | Une faille dans un paquet | `fw check --only audit` | À lancer |
 | Un faux nom de site dans la demande (`Host`) | Le proxy ne répond qu'à votre domaine | Oui avec le déploiement fourni. **Non** avec un autre proxy : réglez-le ainsi |
+| Un second accès ajouté à un compte resté ouvert | Mot de passe et code demandés pour relier un fournisseur | Oui |
+| Une réponse gardée par un cache partagé | `Cache-Control: no-store` sur l'API | Oui |
 | La fiche d'une autre personne | Une règle dans le service | **Non** |
 
 ## Ce qui reste de votre côté
@@ -219,6 +238,7 @@ Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'hist
 | Sujet | Pourquoi Imbolo ne peut pas le faire |
 |---|---|
 | Choisir la bonne règle d'accès | Il ne sait pas qui doit voir quoi |
+| Décider si [chacun peut s'inscrire](/notions/comptes/) | Un outil interne et un site public n'ont pas la même réponse |
 | Vérifier que la fiche appartient à la personne | C'est une règle de votre métier |
 | HTTPS | Le serveur frontal s'en charge |
 | Sauvegarder la base, et essayer la restauration | Cela dépend de votre hébergement |
