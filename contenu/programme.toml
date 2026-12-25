@@ -131,16 +131,16 @@ lecons = [
 titre = "Vers l'extérieur"
 lecons = [
     { page = "api" },
-    { titre = "Les clients React, Vue et Angular" },
-    { titre = "Les fichiers" },
-    { titre = "Les messages" },
-    { titre = "Langues, dates et fuseaux" },
+    { page = "clients" },
+    { page = "fichiers" },
+    { page = "messages" },
+    { page = "langues" },
 ]
 
 [[parcours.etapes]]
 titre = "En coulisse"
 lecons = [
-    { titre = "Garder un résultat en mémoire" },
+    { page = "cache" },
     { titre = "Les tâches de fond" },
     { titre = "Les événements" },
     { titre = "Les notifications" },
