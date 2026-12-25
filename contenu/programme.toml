@@ -141,8 +141,8 @@ lecons = [
 titre = "En coulisse"
 lecons = [
     { page = "cache" },
-    { titre = "Les tâches de fond" },
-    { titre = "Les événements" },
+    { page = "taches" },
+    { page = "evenements" },
     { titre = "Les notifications" },
     { titre = "Les tests" },
 ]
