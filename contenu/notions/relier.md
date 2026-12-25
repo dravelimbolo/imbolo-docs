@@ -43,7 +43,7 @@ La réponse : une valeur, ou une erreur avec son message
 
 ## L'écran à écrire
 
-Nous affichons la carte d'un auteur, celle de la leçon [Route, contrôleur, service, repository](/notions/couches/). Tout écran qui parle à un serveur a trois états. En oublier un est la faute la plus courante :
+Nous affichons la carte d'un auteur, celle de la leçon [Toutes les pièces ensemble](/notions/couches/). Tout écran qui parle à un serveur a trois états. En oublier un est la faute la plus courante :
 
 | État | Ce que l'on montre |
 |---|---|

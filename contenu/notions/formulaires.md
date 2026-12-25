@@ -19,7 +19,27 @@ Vérifier : vos règles disent ce qui ne va pas
 Répondre : la même feuille avec les erreurs, ou une page de confirmation
 ```
 
-Nous allons permettre aux lecteurs de proposer un livre à acheter.
+## Quelles pièces y participent ?
+
+Un formulaire n'est pas une pièce de plus. C'est un travail d'équipe entre celles que vous connaissez :
+
+```schema
+Qui fait quoi dans un formulaire
+Le gabarit : dessine les champs et montre les erreurs
+La route : une adresse, deux portes, GET et POST
+Le contrôleur : lit les réponses et choisit la suite
+Le modèle : dit ce qui est correct
+Le service : décide et enregistre
+```
+
+| Demande | Route | Contrôleur | Résultat |
+|---|---|---|---|
+| `GET /proposition` | `.page(…)` | `afficher` | Une feuille vide |
+| `POST /proposition` | `.action(…)` | `recevoir` | La feuille avec ses erreurs, ou un reçu |
+
+Pourquoi ce soin ? Un formulaire est l'endroit où vos données naissent. Une faute acceptée ici se retrouve dans la base, puis dans chaque page qui la lit.
+
+Nous allons permettre aux lecteurs de proposer un livre à acheter. Cette page se suffit à elle-même : tout tient dans un fichier. Nous verrons ensuite un formulaire relié à un service et à une table.
 
 ## Décrire ce que l'on attend
 
@@ -338,6 +358,57 @@ Dans un gabarit à vous, `form` répond à quatre questions :
 | `form.error("titre")` | L'erreur de ce champ, ou rien |
 | `form.message()` | L'explication générale, ou rien |
 | `form.is_checked("urgent")` | Vrai si la case est cochée |
+
+## Un vrai formulaire, jusqu'à la base
+
+Celui des auteurs est déjà écrit. Ouvrez `modules/catalogue/src/adapters/http/auteur_pages.rs`, et cherchez `create` :
+
+```rust
+async fn create(
+    State(service): Service,
+    frame: Frame,
+    Form { state, content }: Form<AuteurRequest>,
+) -> Result<Response> {
+    let saved = match content {
+        Ok(request) => service.create(request.into()).await,
+        Err(error) => Err(error),
+    };
+    match saved {
+        Ok(_) => Ok(done(LIST, "cree")?.into_response()),
+        Err(error) => again(state, error, |form| FormPage::new(frame, form, None)),
+    }
+}
+```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `State(service)` | Le service des auteurs, celui de l'API |
+| `Form<AuteurRequest>` | Les réponses, avec la même forme que le JSON de l'API |
+| `match content` | Les types sont-ils bons ? Si oui, on appelle le service. Sinon, on garde l'erreur |
+| `service.create(…)` | Vérifie les règles et enregistre |
+| `match saved` | Enregistré : un reçu. Refusé : la même feuille, avec les erreurs |
+
+Il n'y a pas de `fn errors` ici : les règles sont dans le [modèle](/notions/modele/). Voici le voyage d'un nom oublié :
+
+```schema
+Le nom est vide : l'aller et le retour
+Le navigateur : envoie nom= et la date
+Le contrôleur : lit le formulaire et appelle le service
+Le modèle : répond « nom : est obligatoire »
+Le service : refuse, rien n'est enregistré
+Le contrôleur : appelle again avec la saisie et l'erreur
+Le gabarit : montre la date tapée, et l'erreur sous le nom
+```
+
+```bash requete
+curl -s -b ../moi.txt http://127.0.0.1:3000/catalogue/pages/auteurs \
+  -d 'nom=&naissance=1980-05-01' | grep -oE 'message" id="[^<]*|value="1980[^"]*'
+```
+
+```text attendu
+nom-erreur
+value="1980-05-01
+```
 
 ## Modifier : un formulaire déjà rempli
 

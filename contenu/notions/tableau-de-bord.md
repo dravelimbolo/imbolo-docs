@@ -103,8 +103,8 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 ```
 
 ```rust modifier modules/catalogue/src/adapters/http/livre_pages.rs
-         .page("/ajout", WRITE, create_page)
-+        .page("/bilan", WRITE, bilan)
+         .page("/ajout", CREATE, create_page)
++        .page("/bilan", UPDATE, bilan)
 ```
 
 ### Lire ce code
@@ -118,9 +118,9 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 | `disponible: Some(false)` | Le critère : seulement les livres sortis |
 | `..LivreSearch::default()` | Laisse vides tous les autres critères |
 | `service.count(…).await?` | Demande un nombre à la base. `?` montre la page d'erreur si elle ne répond pas |
-| `.page("/bilan", WRITE, bilan)` | Une adresse, un droit, une fonction |
+| `.page("/bilan", UPDATE, bilan)` | Une adresse, un droit, une fonction |
 
-`WRITE` vaut `Access::Role("admin")` : le bilan est réservé au personnel.
+`UPDATE` demande le droit de modifier les livres : le bilan est réservé au personnel.
 
 ```html fichier modules/catalogue/templates/livre/bilan.html
 {% extends "gabarits/page.html" %}

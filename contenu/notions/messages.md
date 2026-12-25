@@ -12,7 +12,7 @@ minutes = 30
 fw add mail
 ```
 
-Cette commande donne deux choses : un outil, le `Mailer`, et une inscription plus sûre.
+Cette commande donne deux choses : un outil, le `Mailer`, et une façon plus sûre de créer un compte.
 
 ## En développement, rien ne part
 
@@ -24,16 +24,16 @@ Sans réglage, chaque message est écrit dans un fichier du dossier `messages`. 
 | Les tests | Toujours un fichier |
 | En ligne | Un vrai envoi, et un refus de démarrer si un réglage manque |
 
-## L'inscription change
+## Créer un compte sans choisir le mot de passe
 
-Avant, il suffisait d'inventer une adresse. Désormais, il faut la posséder :
+Avant, l'administrateur inventait un premier mot de passe, puis le dictait à la personne. Deux personnes le connaissaient. Désormais, il donne seulement l'adresse :
 
 ```schema
 Prouver que l'adresse est à soi
-Demander : la personne donne son adresse, sans mot de passe
+Demander : l'administrateur donne une adresse, sans mot de passe
 Écrire : un lien part vers cette adresse
-Choisir : elle ouvre le lien et choisit son mot de passe
-Créer : le compte naît à ce moment, pas avant
+Choisir : la personne ouvre le lien et choisit son mot de passe
+Entrer : elle seule connaît ce mot de passe
 ```
 
 ```bash serveur
@@ -41,18 +41,20 @@ fw serve
 ```
 
 ```bash requete
-curl -s -w '%{http_code}\n' http://127.0.0.1:3000/api/v1/auth/inscription \
+curl -s -w ' %{http_code}\n' -b ../moi.txt http://127.0.0.1:3000/api/v1/auth/comptes \
   -H 'Content-Type: application/json' -d '{"email":"paul@example.org"}'
 sleep 1
 grep -rh -A 12 'paul@example.org' messages | grep jeton
 ```
 
 ```text attendu
-202
+201
 http://127.0.0.1:3000/auth/pages/mot-de-passe/choix
 ```
 
-`202` veut dire « c'est noté, je m'en occupe ». La réponse est la même si l'adresse a déjà un compte. Un curieux n'apprend donc rien.
+Le compte existe déjà, mais personne ne peut encore y entrer.
+
+Si vous [ouvrez l'inscription](/notions/comptes/), le même lien part quand quelqu'un s'inscrit. La réponse est alors `202`, « c'est noté, je m'en occupe », que l'adresse ait déjà un compte ou non. Un curieux n'apprend donc rien.
 
 Choisissons le mot de passe, avec le jeton du lien :
 
