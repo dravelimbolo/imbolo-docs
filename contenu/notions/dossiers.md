@@ -19,6 +19,8 @@ bibliotheque/
   fw.toml       la carte d'identité du projet
 ```
 
+Prenons une demande concrète : « afficher le nombre de pages d'un livre ». Le nombre appartient au livre, donc à `modules/catalogue`. Sa couleur appartient à toute l'application, donc à `interface`. Si vous hésitez entre les deux, demandez-vous : « un autre sujet en aura-t-il besoin ? » Oui, `interface`. Non, le module.
+
 `contracts` contient déjà celui des comptes. `client` s'ajoute si vous demandez un client séparé.
 
 | Dossier | Qui écrit ? | Vous y allez pour |
@@ -55,6 +57,8 @@ adapters/http : les adresses et les pages
 adapters/persistence : la table et ses requêtes
 ```
 
+Le sens des flèches compte. `adapters` connaît `application`, qui connaît `domain`. Jamais l'inverse : une règle comme « un livre a au moins une page » ne doit pas savoir qu'il existe un navigateur ou une base. Vous pouvez donc la tester en un instant, et la garder si tout le reste change. `fw check` surveille ce sens à votre place.
+
 > **Dans la vie.** Une recette (`domain`) reste la même dans une cuisine à gaz ou électrique. Le cuisinier (`application`) la suit. Le four et le frigo (`adapters`) peuvent changer.
 
 | Dossier | Son nom français | Contient |
@@ -84,6 +88,8 @@ deploiement = "monolithe-modulaire"
 clients = ["serveur"]
 resources = ["auteur"]
 ```
+
+Ce fichier se lit comme une fiche. Un titre entre crochets, comme `[architecture]`, ouvre une rubrique. En dessous, chaque ligne donne un nom, le signe `=` et une valeur. Un texte est entre guillemets, une liste entre crochets. Dans le tableau, `architecture.code` veut dire « la ligne `code` de la rubrique `[architecture]` ».
 
 | Réglage | Ce qu'il dit | Valeurs |
 |---|---|---|
