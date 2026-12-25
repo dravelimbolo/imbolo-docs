@@ -136,6 +136,7 @@ lecons = [
 titre = "Vers l'extérieur"
 lecons = [
     { page = "api" },
+    { page = "openapi" },
     { page = "clients" },
     { page = "fichiers" },
     { page = "messages" },
