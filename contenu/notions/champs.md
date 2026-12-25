@@ -1,0 +1,169 @@
++++
+titre = "Les champs d'une ressource"
+resume = "Choisir le bon type, dire ce qui est facultatif, et créer d'un coup la table, l'API, les pages et les tests."
+minutes = 30
++++
+
+## Une fiche, des cases
+
+> **Dans la vie.** Avant d'imprimer mille fiches de lecteur, on choisit les cases. Une case « date de naissance » trop petite se paie mille fois.
+
+Une **ressource** est une chose que votre application gère : un livre, un auteur, une séance. Ses **champs** sont les cases de sa fiche.
+
+```schema
+Une ligne de commande, six résultats
+La table : là où les fiches sont rangées
+Les règles : ce qu'une fiche correcte contient
+L'API : pour les programmes
+Les pages : pour les personnes
+La migration : pour préparer la base
+Les tests : pour que cela reste vrai
+```
+
+## Les types
+
+| Type | Pour | Dans un formulaire | Dans la base |
+|---|---|---|---|
+| `text` | Un nom, un titre, une phrase | Champ de texte, 255 caractères au plus | Texte |
+| `int` | Un nombre entier | Champ nombre | Entier sur 64 bits |
+| `bool` | Oui ou non | Case à cocher | Vrai ou faux |
+| `date` | Un jour : naissance, échéance | Calendrier | Date |
+| `datetime` | Un moment précis : rendez-vous | Calendrier et heure | Date et heure en UTC |
+| `Auteur` | Un lien vers une autre ressource du module | Liste de choix | Identifiant de l'élément lié |
+| `file?` | Une image, un document | Une page pour l'envoyer | Le fichier et sa description |
+
+Pour un prix, prenez `int` et comptez en centimes. `0,1 + 0,2` ne donne pas exactement `0,3` avec des nombres à virgule, et personne n'aime une facture fausse d'un centime.
+
+## Facultatif : le point d'interrogation
+
+`?` après le type veut dire « cette case peut rester vide ».
+
+| Écriture | En Rust | Dans le formulaire |
+|---|---|---|
+| `salle:text` | `String` | Obligatoire |
+| `salle:text?` | `Option<String>` | « (facultatif) » |
+| `complet:bool` | `bool` | Case |
+| `complet:bool?` | `Option<bool>` | Oui, non, non renseigné |
+
+> **Dans la vie.** Une case vide n'est pas un zéro. « Pages : 0 » ment. « Pages : non renseigné » dit la vérité.
+
+## Créer les livres
+
+Les auteurs existent depuis la leçon sur les dossiers. Un livre a un auteur :
+
+```bash execute
+fw generate resource Livre titre:text pages:int disponible:bool auteur:Auteur --module catalogue
+fw migrate
+```
+
+La ressource visée par un lien se crée toujours **avant**. Sinon, `fw` s'arrête et le dit.
+
+## Des séances, avec tous les autres types
+
+```bash execute
+fw generate resource Seance titre:text debut:datetime salle:text? complet:bool? affiche:file? \
+  --module agenda \
+  --label Seance=Séance --label seances=Séances --label debut=Début
+fw migrate
+```
+
+```bash serveur
+fw serve
+```
+
+Connectez-vous avec le compte administrateur, puis ouvrez `http://127.0.0.1:3000/agenda/pages/seances` et ajoutez une séance.
+
+<!-- verifier
+curl -sf -c ../moi.txt http://127.0.0.1:3000/api/v1/auth/connexion -H 'Content-Type: application/json' -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/agenda/pages/seances/ajout | grep 'datetime-local'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/agenda/pages/seances/ajout | grep 'Début'
+-->
+
+| Option | Effet | Exemple |
+|---|---|---|
+| `--module` | Le module qui reçoit la ressource, créé au besoin | `--module agenda` |
+| `--label` | Le texte montré, avec ses accents | `--label Seance=Séance` |
+| `--plural` | Le pluriel employé dans les adresses | `--plural journaux` pour `Journal` |
+| `--public` | Tout ouvrir à tout le monde, même l'écriture | Pour un essai, jamais en ligne |
+
+Un nom sert au code, à la table et aux adresses : il s'écrit donc **sans accent**. `--label` rend les accents aux personnes.
+
+## Ce que vous venez d'obtenir
+
+| Adresse | Effet | Droit |
+|---|---|---|
+| `GET /api/v1/catalogue/livres` | Lister | Connecté |
+| `POST /api/v1/catalogue/livres` | Ajouter | `admin` |
+| `GET /api/v1/catalogue/livres/1` | Lire | Connecté |
+| `PUT /api/v1/catalogue/livres/1` | Remplacer | `admin` |
+| `DELETE /api/v1/catalogue/livres/1` | Supprimer | `admin` |
+| `/catalogue/pages/livres` | Les mêmes actions, en pages | Les mêmes droits |
+
+Lister, lire, ajouter, modifier, supprimer : on résume cela par **CRUD**. Changer les droits se fait en haut de `adapters/http/livre.rs`, avec `READ` et `WRITE`.
+
+```bash requete
+curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/auteurs -H 'Content-Type: application/json' \
+  -d '{"nom":"Aya Mba","naissance":"1970-03-08"}'
+curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/livres -H 'Content-Type: application/json' \
+  -d '{"titre":"Le fleuve","pages":320,"disponible":true,"auteur_id":1}'
+```
+
+```text attendu
+"nom":"Aya Mba"
+"auteur":"Aya Mba"
+```
+
+Le lien `auteur` s'écrit `auteur_id` quand on envoie, et la réponse ajoute le nom. Vous évitez ainsi une deuxième question.
+
+## Ajouter un champ plus tard
+
+La commande crée une ressource, elle ne la modifie pas ensuite : le code est à vous. Pour ajouter `langue` aux livres, on suit le trajet d'une demande :
+
+1. `domain` : le champ dans `LivreContent`.
+2. `adapters/persistence` : le champ dans `Model`, dans `row` et dans la conversion, puis une **nouvelle** migration.
+3. `adapters/http` : le champ dans la réponse, dans la demande et dans leurs conversions.
+4. Les pages : le champ dans `fill` et dans le gabarit.
+
+Rust vous guide : tant qu'il manque un endroit, la compilation nomme le champ oublié. La leçon sur [l'ORM](/notions/orm/) montre la migration.
+
+## L'erreur classique : du texte partout
+
+`disponible:text`, puis « oui », « Oui », « OUI », « yes » dans la base. Plus aucun tri ne marche. Un type précis refuse la mauvaise valeur à l'entrée, quand la personne est encore là pour la corriger.
+
+```bash requete
+curl -s -b ../moi.txt http://127.0.0.1:3000/api/v1/catalogue/livres -H 'Content-Type: application/json' \
+  -d '{"titre":"Sans fin","pages":"beaucoup","disponible":"oui","auteur_id":1}'
+```
+
+```text attendu
+"disponible":"valeur incorrecte"
+"pages":"valeur incorrecte"
+```
+
+## Exercice : la fiche d'un adhérent
+
+Écrivez la commande, sans la lancer, pour un adhérent qui a un nom, un téléphone facultatif, une date d'inscription et une carte valable ou non. Les textes montrés ont leurs accents.
+
+<details>
+<summary>Voir la solution</summary>
+
+```bash
+fw generate resource Adherent nom:text telephone:text? inscription:date valable:bool \
+  --module lecteurs \
+  --label Adherent=Adhérent --label adherents=Adhérents --label telephone=Téléphone
+```
+
+Le téléphone est un `text`, pas un `int`. Il commence par zéro, et personne n'additionne des numéros de téléphone.
+
+</details>
+
+```bash execute
+git add --all
+git commit --quiet --message "Ajouter les livres et les séances"
+```
+
+## À retenir
+
+1. Un type précis est une règle gratuite.
+2. `?` veut dire « peut rester vide », et vide n'est pas zéro.
+3. Les noms sont sans accent, `--label` les rend aux personnes.
