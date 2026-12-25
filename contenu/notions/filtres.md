@@ -1,7 +1,7 @@
 +++
 titre = "Les filtres des gabarits"
 resume = "Majuscules, minuscules, pluriel, texte coupé, taille d'un fichier : transformer une valeur au moment de l'afficher."
-minutes = 30
+minutes = 40
 +++
 
 ## Le même texte, présenté autrement
@@ -196,6 +196,101 @@ Regardez `linebreaksbr` dans le résultat : il ajoute `<br/>`, mais `<seule>` re
 
 Un filtre `json` existe dans Askama, derrière une option que les projets Imbolo n'activent pas. Pour donner du JSON, écrivez une route d'API.
 
+## Présenter un prix, une date ou un résumé
+
+Un filtre ne connaît pas la langue de la page. Pour un prix ou une date, c'est pourtant elle qui décide : « 1 250,00 € » en français, « €1,250.00 » en anglais. Ces présentations se demandent donc à `frame`, qui la connaît.
+
+> **Dans la vie.** Un guide de voyage dit le même prix à tout le monde, mais dans la langue de chacun.
+
+Ajoutons un prix exact, un grand nombre et une date à la page :
+
+```rust modifier interface/src/essai_filtres.rs
+ use imbolo_runtime::page::{Frame, Page};
++use imbolo_runtime::time::{Date, Instant};
+```
+
+```rust modifier interface/src/essai_filtres.rs
+     prix: u32,
++    achat: &'static str,
++    visites: u64,
++    ouverture: Date,
++    maintenant: Instant,
+ }
+```
+
+```rust modifier interface/src/essai_filtres.rs
+-async fn essai(frame: Frame) -> Page<FiltresPage> {
+-    Page(FiltresPage {
++async fn essai(frame: Frame) -> Result<Page<FiltresPage>> {
++    Ok(Page(FiltresPage {
+         frame,
+```
+
+```rust modifier interface/src/essai_filtres.rs
+         prix: 1250,
+-    })
++        achat: "1250.00",
++        visites: 1_234_567,
++        // Le nombre de jours depuis le 1er janvier 1970.
++        ouverture: Date::from_days(20_638)?,
++        maintenant: Instant::now(),
++    }))
+ }
+```
+
+```rust modifier interface/src/essai_filtres.rs
+ use askama::Template;
++use imbolo_runtime::Result;
+ use imbolo_runtime::access::{Access, Routes};
+```
+
+```html modifier interface/templates/essai_filtres.html
+   <li>euros = {{ prix|euros }}</li>
++  <li>money = {{ frame.money(achat, "€") }}</li>
++  <li>number = {{ frame.number(visites) }}</li>
++  <li>shown = {{ frame.shown(ouverture) }}</li>
++  <li>long_date = {{ frame.long_date(ouverture) }}</li>
++  <li>ago = {{ frame.ago(maintenant) }}</li>
++  <li>excerpt = {{ frame.excerpt(resume, 14) }}</li>
+```
+
+```bash serveur
+fw serve
+```
+
+```bash requete
+curl -s http://127.0.0.1:3000/essai-filtres | grep -E 'shown|long_date|ago|excerpt'
+```
+
+```text attendu
+shown = 04/07/2026
+long_date = 4 juillet 2026
+ago = à l&#39;instant
+excerpt = Une pirogue…
+```
+
+<!-- verifier
+curl -s http://127.0.0.1:3000/essai-filtres | grep -F "$(printf 'money = 1\342\200\257250,00\302\240€')"
+curl -s http://127.0.0.1:3000/essai-filtres | grep -F "$(printf 'number = 1\342\200\257234\342\200\257567')"
+-->
+
+| J'écris | Français | Anglais |
+|---|---|---|
+| `frame.money(prix, "€")` | 1 250,00 € | €1,250.00 |
+| `frame.number(total)` | 1 234 567 | 1,234,567 |
+| `frame.shown(date)` | 04/07/2026 | 2026-07-04 |
+| `frame.long_date(date)` | 4 juillet 2026 | 4 July 2026 |
+| `frame.ago(moment)` | il y a 3 jours, dans 2 heures | 3 days ago, in 2 hours |
+| `frame.excerpt(texte, 80)` | Un début de texte, puis « … » | Le même |
+
+Trois précisions :
+
+1. `money` ne convertit rien. Il écrit le nombre reçu avec le symbole que vous donnez. Un champ `decimal` lui convient tout de suite.
+2. `ago` est calculé quand la page est fabriquée. Une page restée ouverte une heure dit encore « à l'instant ».
+3. `excerpt` compte les lettres et coupe entre deux mots, alors que `truncate` coupe où il tombe. Préférez `excerpt` pour un résumé.
+
+L'espace dans « 1 250,00 € » est spéciale : elle empêche le navigateur de couper le prix en deux à la fin d'une ligne.
+
 ## Enchaîner
 
 Les filtres se lisent de gauche à droite, comme une chaîne d'usine :
@@ -231,6 +326,17 @@ Relisez le module `filters` de `essai_filtres.rs`. Un filtre est une fonction or
 3. Un `askama::Result<String>` en retour.
 
 `{{ prix|euros }}` donne `12,50 €`. `{{ titre|entre("*") }}` montre comment passer une option.
+
+### Lire le filtre `entre`
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `mod filters` | Le nom que le gabarit cherche. Un autre nom donne « filtre inconnu » |
+| `<T: Display>` | Accepte tout ce qui sait s'afficher : un texte, un nombre, une date |
+| `texte: T` | Ce qui est écrit avant la barre |
+| `_: &dyn askama::Values` | Des informations données par Askama. Inutiles ici, mais leur place est obligatoire |
+| `signe: &str` | Ce qui est écrit entre parenthèses |
+| `Ok(format!(…))` | Le nouveau texte. `Ok` dit que tout va bien |
 
 Pour partager un filtre entre plusieurs pages, placez-le dans son propre fichier et écrivez `use crate::filters;` dans chaque page.
 
