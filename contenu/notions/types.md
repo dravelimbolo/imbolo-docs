@@ -412,7 +412,15 @@ fw generate resource Velo --module location \
   --hint "prix=En euros, pour une journée"
 ```
 
-`en_reparation` s'écrit sans espace ni accent, et s'affiche « En reparation ». Le numéro est un `slug` et non un `int` : on ne l'additionne pas, et `velo-042` va directement dans une adresse.
+Le numéro est un `slug` et non un `int` : on ne l'additionne pas, et `velo-042` va directement dans une adresse.
+
+`en_reparation` s'écrit sans espace ni accent, et s'affiche donc « En reparation ». Pour rendre son accent à la personne, donnez la phrase correcte au module, dans `modules/location/traductions/fr.toml` :
+
+```toml
+"En reparation" = "En réparation"
+```
+
+Le projet doit annoncer sa langue, avec `langues = ["fr"]` en haut de `fw.toml`. Lancez ensuite `fw generate wiring`. La base garde `en_reparation`, seul l'affichage change.
 
 </details>
 
