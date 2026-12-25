@@ -39,7 +39,7 @@ Une fusion dans `main` publie le site.
 | Bloc `bash production` | Commande jouée seulement si `PRODUCTION=oui`, comme dans la CI |
 | Commentaire `<!-- verifier` | Contrôle joué comme `bash requete`, absent de la page. `<!-- verifier production` suit le bloc du même nom |
 
-Les leçons d'Imbolo continuent toutes le même projet, dans l'ordre du programme.
+Les leçons d'un parcours continuent toutes le même projet, dans l'ordre du programme : `ma-boutique` pour `imbolo`, `bibliotheque` pour `notions`. Un nouveau parcours s'ajoute à `PROJETS` dans `scripts/verifier-commandes.py`.
 
 ## Ton
 
@@ -59,9 +59,10 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --all-features --locked
 cargo deny --all-features check
 scripts/verifier-commandes.py
+scripts/verifier-commandes.py --parcours notions
 ```
 
-Le dernier installe Imbolo et joue toutes les leçons : il demande plusieurs minutes. Il lui faut Python 3.11, Node 22 et le port 3000 libre.
+Les deux derniers installent Imbolo et jouent toutes les leçons : ils demandent plusieurs minutes. Il leur faut Python 3.11, Node 22 et le port 3000 libre.
 
 ## Changer de version d'Imbolo
 
