@@ -207,6 +207,13 @@ Il reste deux livres fabriqués dans les tests. La compilation vous les montre d
          }
 ```
 
+Le test de l'API compare la réponse entière. Elle a un champ de plus :
+
+```rust modifier app/tests/catalogue_livres.rs
+     expected["auteur"] = json!("Exemple");
++    expected["langue"] = json!(null);
+```
+
 Un seul oubli reste silencieux : les gabarits. Rust ne sait pas que vous vouliez montrer la langue. Relisez toujours la page.
 
 ```bash execute
@@ -357,6 +364,7 @@ async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
 ```bash execute
 cargo fmt --all
 cargo test --quiet -p catalogue
+cargo test --quiet --test catalogue_livres
 fw check --only format,architecture,lint
 git add --all
 git commit --quiet --message "Ajouter la langue des livres et des exemples"
