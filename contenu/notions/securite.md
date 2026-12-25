@@ -137,6 +137,8 @@ Relancez l'audit régulièrement, même sans rien changer : une faille peut êtr
 | Un fichier `.env` sur votre machine, déjà ignoré par Git | Le joindre à un message |
 | Un secret différent en ligne et chez vous | Réutiliser le même partout |
 
+Sur votre machine, `fw serve` ne lit pas `.env` tout seul. Chargez-le dans le terminal avant de lancer l'application : `set -a; . ./.env; set +a`.
+
 Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'historique le garde. Il faut le **changer**, pas l'effacer.
 
 ## Ce qui reste de votre côté
