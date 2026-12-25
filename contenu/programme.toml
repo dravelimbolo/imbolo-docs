@@ -104,19 +104,24 @@ titre = "Les pages"
 lecons = [
     { page = "routes" },
     { page = "gabarits" },
+    { page = "filtres" },
     { page = "composants" },
     { page = "formulaires" },
+    { page = "csrf" },
 ]
 
 [[parcours.etapes]]
 titre = "Les données"
 lecons = [
     { page = "champs" },
+    { page = "couches" },
     { page = "erreurs" },
     { page = "orm" },
     { page = "relations" },
     { page = "migrations" },
+    { page = "types" },
     { page = "recherche" },
+    { page = "tableau-de-bord" },
 ]
 
 [[parcours.etapes]]
@@ -131,7 +136,9 @@ lecons = [
 titre = "Vers l'extérieur"
 lecons = [
     { page = "api" },
+    { page = "openapi" },
     { page = "clients" },
+    { page = "relier" },
     { page = "fichiers" },
     { page = "messages" },
     { page = "langues" },

@@ -17,7 +17,7 @@ Le gabarit : le texte, avec les trous
 La page : le HTML envoyé au navigateur
 ```
 
-Imbolo emploie **Askama**. Son écriture ressemble à Twig, Jinja ou aux gabarits de Django.
+Imbolo emploie **Askama**.
 
 ## Une page qui montre tout
 
@@ -171,6 +171,8 @@ Contes &#60;du soir&#62;
 ```
 
 Les chevrons sont transformés. Un visiteur qui écrit du code dans son nom ne peut donc pas l'exécuter chez les autres. Cette attaque s'appelle **XSS**, et elle est fermée par défaut.
+
+D'autres **filtres** changent un texte à l'affichage : majuscules, pluriel, texte coupé. La leçon suivante leur est consacrée.
 
 Le filtre `|safe` enlève cette protection. Ne l'employez jamais sur un texte venu d'une personne.
 

@@ -34,6 +34,8 @@ Les tests : pour que cela reste vrai
 
 Pour un prix, prenez `int` et comptez en centimes. `0,1 + 0,2` ne donne pas exactement `0,3` avec des nombres à virgule, et personne n'aime une facture fausse d'un centime.
 
+Une adresse électronique, un téléphone, un texte long ? La leçon [Tous les types de champs](/notions/types/) donne une recette pour chacun.
+
 ## Facultatif : le point d'interrogation
 
 `?` après le type veut dire « cette case peut rester vide ».
@@ -125,7 +127,7 @@ La page `/tableau-de-bord` montre une carte par ressource, avec son nombre de fi
 
 > **Dans la vie.** Le tableau de bord d'une voiture ne fait pas avancer. Il montre l'essentiel d'un coup d'œil.
 
-Une personne n'y voit que ce qu'elle a le droit de lire. La page se modifie dans `interface/templates/tableau_de_bord.html`.
+Une personne n'y voit que ce qu'elle a le droit de lire. La page se modifie dans `interface/templates/tableau_de_bord.html`. La leçon [Le tableau de bord](/notions/tableau-de-bord/) montre comment y ajouter ses propres chiffres.
 
 ## Ajouter un champ plus tard
 
