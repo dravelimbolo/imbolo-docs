@@ -35,6 +35,7 @@ fn respecte_les_regles_d_ecriture() {
         // Le symbole d'Imbolo est repris tel quel.
         let is_symbol = path.extension().is_some_and(|kind| kind == "svg");
         let is_markdown = path.extension().is_some_and(|kind| kind == "md");
+        let mut is_code = false;
         for (index, line) in text.lines().enumerate() {
             let place = format!("{}:{}", path.display(), index + 1);
             assert!(
@@ -46,7 +47,11 @@ fn respecte_les_regles_d_ecriture() {
             let is_bullet = ["- ", "* ", "+ "]
                 .iter()
                 .any(|mark| start.starts_with(mark));
-            assert!(!(is_markdown && is_bullet), "{place} : liste à puces");
+            is_code ^= start.starts_with("```");
+            assert!(
+                !is_markdown || is_code || !is_bullet,
+                "{place} : liste à puces"
+            );
         }
     }
 }

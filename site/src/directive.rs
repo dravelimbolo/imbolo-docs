@@ -30,7 +30,14 @@ impl Expander {
     /// Remplace chaque directive par du Markdown.
     pub fn expand(&self, text: &str) -> Result<String> {
         let mut output = String::with_capacity(text.len());
+        let mut is_hidden = false;
         for line in text.lines() {
+            // Contrôle joué par la CI, inutile à la lecture.
+            is_hidden |= line.starts_with("<!-- verifier");
+            if is_hidden {
+                is_hidden = line != "-->";
+                continue;
+            }
             match line.strip_prefix('@') {
                 Some(directive) => output.push_str(&self.directive(directive)?),
                 None => output.push_str(line),
