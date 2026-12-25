@@ -138,6 +138,7 @@ lecons = [
     { page = "api" },
     { page = "openapi" },
     { page = "clients" },
+    { page = "relier" },
     { page = "fichiers" },
     { page = "messages" },
     { page = "langues" },
