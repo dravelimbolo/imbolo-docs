@@ -1,206 +1,190 @@
 +++
-titre = "Tous les types de champs"
-resume = "Adresse électronique, prix, téléphone, texte long, choix, couleur : ranger chaque sorte d'information, même celles que la commande ne connaît pas."
-minutes = 45
+titre = "Décrire une entité complète"
+resume = "Une fiche de membre avec seize champs différents : choisir chaque type, ajouter les attributs, comprendre ce qui est créé et écrire ses propres règles."
+minutes = 60
 +++
 
-## Sept types, et tous les autres
+## Le modèle, l'entité et les champs
 
-> **Dans la vie.** Un artisan a sept outils dans sa caisse. Avec eux, il fabrique un banc, une porte ou un escalier. Il ne demande pas un « outil à escalier ».
+> **Dans la vie.** Une mairie imprime un formulaire d'inscription. Avant l'impression, quelqu'un décide de chaque case : sa place, ce que l'on y écrit, si elle est obligatoire, et ce qui est refusé au guichet.
 
-`fw generate resource` connaît sept types : `text`, `int`, `bool`, `date`, `datetime`, `file?` et le nom d'une autre ressource. Pour le reste, vous partez du type le plus proche et vous lui ajoutez une règle.
+Trois mots reviennent toujours :
+
+| Mot | Sens | Dans la vie |
+|---|---|---|
+| **Entité** | Une chose que l'application garde : un membre, un livre | Le formulaire vierge |
+| **Champ** | Une information de cette chose : son nom, sa date | Une case du formulaire |
+| **Attribut** | Une précision sur un champ : unique, minimum, valeur de départ | La petite note sous la case |
+
+La leçon sur [les champs](/notions/champs/) a créé des fiches simples. Ici, on construit une fiche riche, et on regarde chaque case de près.
+
+## Lire l'écriture d'un champ
+
+Un champ s'écrit toujours dans le même ordre :
 
 ```schema
-Fabriquer un type
-Le type de départ : text, pour une adresse électronique
-La règle : il y a un @, dans domain
-La base : pas deux fois la même, avec un index
-La page : le bon clavier, avec genre="email"
+parts:int?,min=1,max=10
+Le nom : parts, sans accent ni espace
+Le type : int, un nombre entier
+Facultatif : le point d'interrogation, si la case peut rester vide
+Les attributs : min=1 et max=10, séparés par des virgules
 ```
 
-## La table des recettes
+Il n'y a **pas d'espace** à l'intérieur. L'espace sépare un champ du suivant.
 
-| Je veux | Type de départ | Règle à écrire | Dans la page |
+## Tous les types
+
+| Type | Pour | Ce qu'il refuse | Dans le formulaire |
 |---|---|---|---|
-| Une adresse électronique | `text` | Un `@`, en minuscules | `ui::champ`, genre `email` |
-| Un téléphone | `text` | Des chiffres, `+` et des espaces | genre `tel` |
-| Une adresse de site | `text` | Commence par `https://` | genre `url` |
-| Un mot de passe | Aucun : employez les comptes | Déjà écrite | genre `password` |
-| Un prix | `int`, en centimes | Au moins zéro | genre `number` |
-| Une note, une quantité, un âge | `int` | Entre deux valeurs | genre `number` |
-| Un pourcentage | `int` | De 0 à 100 | genre `number` |
-| Un texte long | `text`, puis colonne `schema::text` | Une limite plus haute | Une balise `textarea` |
-| Une liste fixe : état, taille, niveau | `text` | Fait partie de la liste | Une balise `select` |
-| Une liste qui change : catégories | Une ressource et un lien | Déjà écrite | `ui::choix`, créé pour vous |
-| Plusieurs valeurs : étiquettes | Une ressource et une table de liaison | Voir [les relations](/notions/relations/) | |
-| Une heure seule : ouverture | `text` | La forme `09:30` | genre `time` |
-| Une durée | `int`, en minutes | Au moins un | genre `number` |
-| Une couleur | `text` | `#` et six signes | genre `color` |
-| Un nom d'adresse : `le-fleuve` | `text` | Minuscules, chiffres et tirets, unique | genre `text` |
-| Une image, un document | `file?` | Déjà écrite | Créé pour vous |
-| Un âge calculé, un total | Aucun champ | Une fonction Rust | `{{ … }}` |
+| `text` | Un nom, un titre | Le vide, plus de 255 caractères | Une ligne |
+| `longtext` | Une présentation, un article | Plus de 10 000 caractères | Plusieurs lignes |
+| `email` | Une adresse électronique | `aya`, `aya@` | Clavier avec `@` |
+| `url` | L'adresse d'une page | Ce qui n'est pas `http` ou `https` | Clavier avec `/` |
+| `phone` | Un téléphone | Des lettres, moins de 6 chiffres | Clavier de téléphone |
+| `color` | Une couleur | Ce qui n'est pas `#0f5c4a` | Sélecteur, ou texte si facultatif |
+| `slug` | Un nom dans une adresse : `aya-mba` | Majuscules, accents, espaces | Une ligne |
+| `choice=a/b/c` | Une valeur parmi quelques-unes | Une valeur hors de la liste | Liste déroulante |
+| `int` | Une quantité, une note | Une virgule, des lettres | Nombre |
+| `decimal` | Un prix, un poids | Trop de chiffres après la virgule | Nombre à virgule |
+| `bool` | Oui ou non | Autre chose | Case à cocher |
+| `date` | Un jour | Le 31 février | Calendrier |
+| `time` | Une heure | `25:00` | Heure |
+| `datetime` | Un moment précis | Un moment sans fuseau | Calendrier et heure |
+| `Quartier` | Un lien vers une autre entité | Un élément absent | Liste de choix |
+| `file?` | Une image, un document | Un fichier trop gros ou d'un autre genre | Une page d'envoi |
 
-Un nombre à virgule existe aussi : `f64` en Rust, `schema::double` dans la base. Gardez-le pour une mesure, comme une température. **Jamais** pour de l'argent.
+Pour hésiter moins longtemps, posez trois questions :
 
-Les colonnes `decimal`, `uuid` et `json` de SeaORM ne sont pas activées dans Imbolo. Un `uuid` se range dans un `text`.
+1. **Vais-je calculer avec ?** Oui : `int` ou `decimal`. Un code postal ne s'additionne pas, c'est un `text`.
+2. **Les valeurs possibles sont-elles connues d'avance ?** Oui et elles ne bougent pas : `choice`. Oui, mais une personne en ajoutera : une autre entité et un lien.
+3. **Existe-t-il un type plus précis que `text` ?** Prenez-le. Il contrôle à votre place.
 
-## Fabriquons quatre types
+## Tous les attributs
 
-La bibliothèque veut un annuaire. Faisons l'essai sur une branche, avec une base à part :
+| Attribut | Ce qu'il promet | Exemple | Avec quels types |
+|---|---|---|---|
+| `unique` | Pas deux fiches avec la même valeur | `courriel:email,unique` | Textes courts, `int`, liens |
+| `index` | Les recherches exactes et les tris restent rapides | `arrivee:datetime,index` | Presque tous |
+| `min`, `max` sur un nombre | La valeur reste entre deux limites | `parts:int,min=1,max=10` | `int`, `decimal` |
+| `min`, `max` sur un texte | Le nombre de **caractères** reste entre deux limites | `nom:text,min=2,max=80` | `text`, `longtext`, `slug` |
+| `scale` | Le nombre de chiffres après la virgule, deux sinon | `poids:decimal,scale=3` | `decimal` |
+| `default` | La valeur déjà écrite dans le formulaire d'ajout | `actif:bool,default=true` | La plupart |
+
+Le même mot, `min`, compte donc des unités pour un nombre et des caractères pour un texte. `min=2` refuse le nombre 1, et refuse aussi le nom « A ».
+
+## Créer l'entité
+
+La bibliothèque veut un annuaire de ses membres. Faisons l'essai sur une branche, avec une base à part. Le quartier vient d'abord, car le membre le désigne :
 
 ```bash execute
 git switch --quiet --create essai-types
-fw generate resource Membre nom:text courriel:text categorie:text presentation:text? tarif:int \
-  --module annuaire \
-  --label categorie=Catégorie --label presentation=Présentation --label tarif='Tarif en centimes'
+fw generate resource Quartier nom:text,unique --module annuaire
 ```
 
-### La règle, dans le métier
+Puis le membre. Une barre oblique inverse à la fin d'une ligne veut dire « la commande continue ». Les guillemets empêchent le terminal de comprendre le `?` à sa façon.
 
-```rust modifier modules/annuaire/src/domain/membre.rs
- const MAXIMUM_TEXT_LENGTH: usize = 255;
-+const MAXIMUM_PRESENTATION: usize = 2000;
-+/// Valeurs acceptées pour la catégorie.
-+pub const CATEGORIES: [&str; 3] = ["lecteur", "benevole", "partenaire"];
+```bash execute
+fw generate resource Membre --module annuaire \
+  nom:text,min=2,max=80 \
+  pseudo:slug,unique \
+  courriel:email,unique \
+  "telephone:phone?" \
+  "site:url?" \
+  "presentation:longtext?,max=2000" \
+  categorie:choice=lecteur/animateur/partenaire,default=lecteur \
+  parts:int,min=1,max=10,default=1 \
+  cotisation:decimal,min=0,default=12.50 \
+  "naissance:date?" \
+  "rappel:time?" \
+  arrivee:datetime,index \
+  "couleur:color?" \
+  actif:bool,default=true \
+  quartier:Quartier \
+  "portrait:file?" \
+  --label telephone=Téléphone --label presentation=Présentation \
+  --label categorie=Catégorie --label arrivee=Arrivée \
+  --hint "cotisation=En euros, pour une année"
 ```
 
-```rust modifier modules/annuaire/src/domain/membre.rs
--            .is_some_and(|text| text.chars().count() > MAXIMUM_TEXT_LENGTH)
-+            .is_some_and(|text| text.chars().count() > MAXIMUM_PRESENTATION)
-         {
-             errors.push((
-                 "presentation",
--                format!("{MAXIMUM_TEXT_LENGTH} caractères au maximum"),
-+                format!("{MAXIMUM_PRESENTATION} caractères au maximum"),
-             ));
-         }
-+        errors.extend(self.rules());
-         errors
-     }
-+
-+    fn rules(&self) -> Vec<(&'static str, String)> {
-+        let mut errors = Vec::new();
-+        if !is_email(&self.courriel) {
-+            errors.push((
-+                "courriel",
-+                "écrivez une adresse comme nom@exemple.fr".to_owned(),
-+            ));
-+        }
-+        if !CATEGORIES.contains(&self.categorie.as_str()) {
-+            errors.push(("categorie", "catégorie inconnue".to_owned()));
-+        }
-+        if self.tarif < 0 {
-+            errors.push(("tarif", "un tarif n'est pas négatif".to_owned()));
-+        }
-+        errors
-+    }
- }
-+
-+/// Contrôle simple : un nom, `@`, puis un domaine avec un point.
-+fn is_email(text: &str) -> bool {
-+    text.split_once('@').is_some_and(|(name, domain)| {
-+        !name.is_empty() && domain.contains('.') && !text.contains(char::is_whitespace)
-+    })
-+}
-```
+## Lire la commande, case par case
 
-Cette règle attrape les fautes de frappe. Elle ne prouve pas que l'adresse existe. Une seule méthode le prouve : envoyer un message avec un lien.
-
-### Une seule façon de l'écrire
-
-`Aya@Exemple.fr` et `aya@exemple.fr` désignent la même personne. On choisit une écriture au moment où la demande arrive :
-
-```rust modifier modules/annuaire/src/adapters/http/membre.rs
-         Self {
-             nom: request.nom,
--            courriel: request.courriel,
-+            courriel: request.courriel.trim().to_lowercase(),
-```
-
-L'API et les pages passent toutes les deux par cette conversion.
-
-### La base refuse les doublons
-
-La table n'existe encore nulle part. On peut donc corriger sa création, au lieu d'ajouter une migration :
-
-```rust modifier modules/annuaire/src/adapters/persistence/membre.rs
--            .col(schema::string_null("presentation"))
-+            .col(schema::text_null("presentation"))
-             .col(schema::big_integer("tarif"));
--        manager.create_table(table).await
-+        manager.create_table(table).await?;
-+        let mut index = Index::create();
-+        index
-+            .unique()
-+            .name("idx_annuaire_membres_courriel")
-+            .table(Alias::new(TABLE))
-+            .col(Alias::new("courriel"));
-+        manager.create_index(index).await
-```
-
-| Colonne | Contient |
+| Champ | Pourquoi ce choix |
 |---|---|
-| `schema::string` | 255 caractères au plus |
-| `schema::text` | Un texte long |
+| `nom:text,min=2,max=80` | Un nom d'une lettre est une faute de frappe, un nom de 300 lettres aussi |
+| `pseudo:slug,unique` | Il servira dans une adresse, comme `/membres/aya-mba`. Deux personnes ne peuvent pas avoir la même adresse |
+| `courriel:email,unique` | Une adresse correcte, et une seule fiche par adresse |
+| `telephone:phone?` | Tout le monde n'en donne pas. `+33` et le premier zéro sont gardés, ce qu'un `int` perdrait |
+| `site:url?` | `http` ou `https` seulement. Un lien piégé comme `javascript:…` est refusé |
+| `presentation:longtext?,max=2000` | Plusieurs lignes, sans laisser quelqu'un coller un roman |
+| `categorie:choice=…` | Trois valeurs connues. Personne n'écrira « Lectrice », « lecteur » et « LECTEUR » |
+| `parts:int,min=1,max=10` | On compte des parts entières, jamais zéro |
+| `cotisation:decimal,min=0` | De l'argent : exact, jamais négatif |
+| `naissance:date?` | Un jour, sans heure. Facultatif, car c'est une donnée personnelle |
+| `rappel:time?` | Une heure sans jour : « chaque matin à 9 h 30 » |
+| `arrivee:datetime,index` | Un moment précis. On triera souvent par arrivée, d'où l'index |
+| `couleur:color?` | La couleur de sa carte |
+| `actif:bool,default=true` | Un nouveau membre est actif : la case est déjà cochée |
+| `quartier:Quartier` | On choisit dans une liste, et le nom du quartier n'est écrit qu'une fois |
+| `portrait:file?` | Toujours facultatif : la fiche est créée d'abord, l'image ensuite |
 
-Pourquoi ne pas chercher d'abord si l'adresse existe ? Parce que deux personnes peuvent s'inscrire à la même seconde. Les deux recherches répondent « libre ». Seule la base voit les deux.
+`--label` donne le texte montré, avec ses accents. `--hint` ajoute une aide sous le libellé.
 
-> **Dans la vie.** Deux guichets vendent la dernière place du même concert. Il faut une seule liste, tenue par une seule personne.
+## Ce que chaque attribut a écrit
 
-### La page
+Un attribut agit à plusieurs endroits à la fois. Suivons `courriel:email,unique` :
 
-Deux lignes changent, et deux composants manquent. Ajoutons-les pour tout le projet :
-
-```html modifier interface/templates/composants.html
-+{# Texte sur plusieurs lignes. #}
-+{% macro zone(form, nom, libelle, requis=true) %}
-+<div class="champ">
-+  <label for="{{ nom }}">{{ libelle }}{% if !requis %} <span class="champ-option">{{ frame.t("(facultatif)") }}</span>{% endif %}</label>
-+  <textarea id="{{ nom }}" name="{{ nom }}" rows="6"{% if requis %} required{% endif %}
-+    {%- if !form.error(nom).is_empty() %} aria-invalid="true" aria-describedby="{{ nom }}-erreur"{% endif %}>{{ form.value(nom) }}</textarea>
-+  {% if !form.error(nom).is_empty() %}<p class="champ-erreur message" id="{{ nom }}-erreur">{{ frame.t(form.error(nom)) }}</p>{% endif %}
-+</div>
-+{% endmacro %}
-+
-+{# Une valeur parmi une liste fixe de textes. #}
-+{% macro liste_fixe(form, nom, libelle, valeurs) %}
-+<div class="champ">
-+  <label for="{{ nom }}">{{ libelle }}</label>
-+  <select id="{{ nom }}" name="{{ nom }}" required
-+    {%- if !form.error(nom).is_empty() %} aria-invalid="true" aria-describedby="{{ nom }}-erreur"{% endif %}>
-+    <option value="">{{ frame.t("Choisir") }}</option>
-+    {% for valeur in valeurs %}
-+    <option value="{{ valeur }}"{% if form.value(nom) == valeur %} selected{% endif %}>{{ frame.t(valeur)|capitalize }}</option>
-+    {% endfor %}
-+  </select>
-+  {% if !form.error(nom).is_empty() %}<p class="champ-erreur message" id="{{ nom }}-erreur">{{ frame.t(form.error(nom)) }}</p>{% endif %}
-+</div>
-+{% endmacro %}
-+
- {% macro case(form, nom, libelle) %}
+```schema
+Le trajet d'un attribut
+Le métier : vérifie que l'adresse a un nom, un @ et un domaine
+La base : un index unique refuse la même adresse deux fois
+L'API : la documentation annonce le format email
+La page : le champ demande un clavier avec @
+Le client : le même contrôle, sans le réécrire
+Les tests : une adresse en double doit donner 409
 ```
 
-```css modifier interface/styles/composants.css
- .champ input:not([type="checkbox"]),
-+.champ textarea,
- .champ select {
+### Dans le métier
+
+Ouvrez `modules/annuaire/src/domain/membre.rs`. La fonction `errors` contient une ligne par règle :
+
+```rust
+let mut check = imbolo_runtime::rule::Check::new();
+check.text("nom", self.nom.as_str()).required().minimum(2).maximum(80);
+check.text("courriel", self.courriel.as_str()).required().maximum(254).email();
+check.number("parts", self.parts).minimum(1).maximum(10);
+check.decimal("cotisation", self.cotisation).minimum(0);
+check.errors()
 ```
 
-```html modifier modules/annuaire/templates/membre/formulaire.html
--  {% call ui::champ(form, "courriel", frame.t("Courriel")) %}{% endcall %}
--  {% call ui::champ(form, "categorie", frame.t("Catégorie")) %}{% endcall %}
--  {% call ui::champ(form, "presentation", frame.t("Présentation"), requis=false) %}{% endcall %}
-+  {% call ui::champ(form, "courriel", frame.t("Courriel"), "email") %}{% endcall %}
-+  {% call ui::liste_fixe(form, "categorie", frame.t("Catégorie"), crate::domain::membre::CATEGORIES) %}{% endcall %}
-+  {% call ui::zone(form, "presentation", frame.t("Présentation"), requis=false) %}{% endcall %}
-```
+Elle se lit comme une phrase : « le nom est obligatoire, il a deux caractères au minimum et quatre-vingts au maximum ». Rien n'est caché : pour changer une limite, changez le nombre ici.
 
-La liste des catégories n'est écrite qu'une fois, dans `domain`. La règle et la page lisent la même.
+### En Rust
+
+| Vous avez écrit | Rust reçoit |
+|---|---|
+| `text`, `email`, `slug`, `choice`… | `String` |
+| `phone?` | `Option<String>` : un texte, ou rien |
+| `int` | `i64` |
+| `decimal` | `Decimal<2>`, un nombre exact |
+| `bool` | `bool` |
+| `date`, `time`, `datetime` | `Date`, `Time`, `Instant` |
+| `Quartier` | `quartier_id: i64` |
+
+`Option` oblige à penser au cas vide. Rust refuse de compiler un code qui l'oublie.
+
+### Dans la base
+
+| Type | Colonne |
+|---|---|
+| `text`, `email`, `phone`, `slug`, `choice` | Texte court |
+| `longtext` | Texte long |
+| `decimal` | Entier : `12.50` est rangé `1250` |
+| `datetime` | Date et heure en UTC |
+| `Quartier` | Le numéro du quartier, et une clé étrangère |
 
 ## Essayer
 
 ```bash execute
-cargo fmt --all
 mkdir ../types
 FW_DATA_DIR=../types fw migrate
 ```
@@ -209,70 +193,168 @@ FW_DATA_DIR=../types fw migrate
 FW_DATA_DIR=../types FW_ADMIN_EMAIL=moi@example.org FW_ADMIN_PASSWORD='un-essai-sur-ma-machine' fw serve
 ```
 
+Connectez-vous, ajoutez un quartier dans `http://127.0.0.1:3000/annuaire/pages/quartiers`, puis ouvrez `http://127.0.0.1:3000/annuaire/pages/membres/ajout`. Sans une ligne de code de votre part :
+
+1. La catégorie est une liste, déjà placée sur « Lecteur ».
+2. La cotisation contient `12.50`, avec votre aide au-dessus.
+3. « Actif » est coché.
+4. Les champs avec `?` portent la mention « (facultatif) ».
+
+### Une fiche pleine d'erreurs
+
+Envoyons exprès de mauvaises valeurs à l'API :
+
 ```bash requete
 A=http://127.0.0.1:3000/api/v1
 curl -s -o /dev/null -c ../types.txt $A/auth/connexion -H 'Content-Type: application/json' \
   -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
-ajouter() { curl -s -w ' %{http_code}\n' -b ../types.txt $A/annuaire/membres -H 'Content-Type: application/json' -d "$1"; }
-ajouter '{"nom":"Aya","courriel":"aya","categorie":"pirate","presentation":null,"tarif":-5}'
-ajouter '{"nom":"Aya","courriel":" Aya@Exemple.fr ","categorie":"lecteur","presentation":null,"tarif":1250}'
-ajouter '{"nom":"Autre","courriel":"aya@exemple.fr","categorie":"lecteur","presentation":null,"tarif":0}'
+curl -s -o /dev/null -b ../types.txt $A/annuaire/quartiers -H 'Content-Type: application/json' -d '{"nom":"Rive droite"}'
+curl -s -w ' %{http_code}\n' -b ../types.txt $A/annuaire/membres -H 'Content-Type: application/json' -d '{
+  "nom":"A", "pseudo":"Aya Mba", "courriel":"aya", "telephone":"douze", "site":"javascript:alert(1)",
+  "categorie":"pirate", "parts":50, "cotisation":"-5",
+  "arrivee":"2027-01-05T09:00:00Z", "couleur":"vert", "actif":true, "quartier_id":1}'
 ```
 
 ```text attendu
-"categorie":"catégorie inconnue"
-"courriel":"écrivez une adresse comme nom@exemple.fr"
-"tarif":"un tarif n'est pas négatif"
-"courriel":"aya@exemple.fr"
+"categorie":"choisir une valeur proposée"
+"cotisation":"0 au minimum"
+"couleur":"écrire une couleur comme #0f5c4a"
+"courriel":"écrire une adresse comme nom@example.org"
+"nom":"2 caractères au minimum"
+"parts":"10 au maximum"
+"pseudo":"écrire des minuscules, des chiffres et des tirets, comme mon-article"
+"site":"écrire une adresse comme https://example.org"
+"telephone":"écrire un numéro comme +33 1 23 45 67 89"
+422
+```
+
+Neuf erreurs, neuf explications, en une seule réponse. La personne corrige tout d'un coup.
+
+### Une fiche correcte, puis son double
+
+```bash requete
+fiche() { echo "{\"nom\":\"Aya Mba\",\"pseudo\":\"$1\",\"courriel\":\"$2\",\"telephone\":\"+33 1 23 45 67 89\",\"categorie\":\"lecteur\",\"parts\":2,\"cotisation\":\"12.50\",\"rappel\":\"09:30\",\"arrivee\":\"2027-01-05T09:00:00Z\",\"actif\":true,\"quartier_id\":1}"; }
+ajouter() { curl -s -w ' %{http_code}\n' -b ../types.txt http://127.0.0.1:3000/api/v1/annuaire/membres -H 'Content-Type: application/json' -d "$1"; }
+ajouter "$(fiche aya-mba aya@exemple.fr)"
+ajouter "$(fiche autre-aya aya@exemple.fr)"
+```
+
+```text attendu
+"cotisation":"12.50"
+"quartier":"Rive droite"
 201
-cette valeur existe déjà
+"courriel":"cette valeur existe déjà"
 409
 ```
 
-La page `http://127.0.0.1:3000/annuaire/pages/membres/ajout` suit les mêmes règles, sans une ligne de plus.
+La première est acceptée. La deuxième a un autre pseudo, mais la même adresse : **409**, et le champ fautif est nommé. Les champs facultatifs que nous n'avons pas envoyés sont simplement vides.
 
 <!-- verifier
 P=http://127.0.0.1:3000/annuaire/pages/membres
 curl -sf -b ../types.txt $P/ajout > ../types.html
 grep 'type="email"' ../types.html
 grep '<textarea id="presentation"' ../types.html
-grep '<option value="benevole">Benevole' ../types.html
-curl -s -b ../types.txt $P -d 'nom=Koffi&courriel=koffi@exemple.fr&categorie=benevole&presentation=Une ligne&tarif=douze' > ../types.html
-grep '<option value="benevole" selected' ../types.html
-grep '>Une ligne</textarea>' ../types.html
-grep 'tarif-erreur' ../types.html
-test "$(curl -s -o /dev/null -w '%{http_code}' -b ../types.txt $P -d 'nom=Koffi&courriel=koffi@exemple.fr&categorie=benevole&presentation=Une ligne&tarif=12')" = 303
+grep '<option value="lecteur" selected' ../types.html
+grep 'value="12.50"' ../types.html
+grep 'En euros, pour une année' ../types.html
+grep 'checked' ../types.html
 -->
 
-Les tests créés avec la ressource emploient « Exemple » partout. Vos règles le refusent maintenant : donnez-leur une vraie adresse et une vraie catégorie. C'est bon signe, ils surveillent vraiment.
+> **Dans la vie.** Deux guichets vendent la dernière place du même concert. Chacun regarde sa feuille et répond « libre ». Il faut une seule liste, tenue par une seule personne. Pour `unique`, cette personne est la base.
 
-## Un prix à virgule
+## L'argent : pourquoi pas un nombre ordinaire ?
 
-Une personne écrit `12,50`, pas `1250`. Deux pièges l'attendent :
+Un ordinateur compte en base deux. Il ne sait pas écrire `0,1` exactement, comme nous ne savons pas finir d'écrire un tiers en chiffres. `0.1 + 0.2` donne `0.30000000000000004`.
 
-| Piège | Pourquoi |
-|---|---|
-| `genre="number"` refuse `12,50` dans le navigateur | Sans l'attribut `step`, il n'accepte que des entiers |
-| `f64` calcule faux | `0.1 + 0.2` donne `0.30000000000000004` |
-
-La solution : un champ texte, et une petite fonction qui en fait des centimes.
+`decimal` compte des centimes entiers et ne pose la virgule qu'à l'affichage. Il est donc exact :
 
 ```rust
-/// `12,50` ou `12.5` devient 1250. Rend `None` si ce n'est pas un prix.
-pub fn centimes(text: &str) -> Option<i64> {
-    let text = text.trim().replace(',', ".");
-    let (euros, reste) = text.split_once('.').unwrap_or((&text, "0"));
-    let is_number = |part: &str| !part.is_empty() && part.bytes().all(|c| c.is_ascii_digit());
-    if !is_number(euros) || !is_number(reste) || reste.len() > 2 {
-        return None;
-    }
-    let reste: i64 = format!("{reste:0<2}").parse().ok()?;
-    let euros: i64 = euros.parse().ok()?;
-    euros.checked_mul(100)?.checked_add(reste)
-}
+use imbolo_runtime::decimal::Decimal;
+
+let cotisation: Decimal<2> = "12,50".parse()?;
+let total = cotisation.checked_mul(2);
+assert_eq!(total, Some("25.00".parse()?));
 ```
 
-Pour l'affichage, reprenez le filtre `euros` de la leçon sur [les filtres](/notions/filtres/).
+| À savoir | Explication |
+|---|---|
+| Dans le JSON, il est entre guillemets : `"12.50"` | JavaScript arrondirait un nombre |
+| `12,50` et `12.50` sont lus | Une personne française écrit une virgule |
+| `12.505` est refusé | Imbolo n'arrondit jamais en silence |
+| `checked_mul` rend une `Option` | Un résultat trop grand donne `None`, jamais un faux total |
+
+## Valeur de départ n'est pas valeur automatique
+
+`default` remplit le **formulaire d'ajout**. La personne la voit et peut la changer. L'API, elle, ne devine rien : si un programme oublie `categorie`, sa demande est refusée.
+
+Pourquoi cette sévérité ? Imaginez un programme qui modifie une fiche et oublie `actif`. Avec une valeur automatique, un membre suspendu redeviendrait actif sans que personne ne l'ait demandé.
+
+## Écrire une règle que les attributs ne connaissent pas
+
+Un attribut regarde **une** case. Certaines règles en regardent deux : « une personne qui anime ne paie pas ».
+
+```rust modifier modules/annuaire/src/domain/membre.rs
+             .slug();
++        if self.categorie == "animateur" && self.cotisation.units() > 0 {
++            check.refuse("cotisation", "une personne qui anime ne paie pas");
++        }
+```
+
+`refuse` prend le nom du champ, puis la phrase à montrer. L'API, la page et les clients reçoivent cette erreur comme les autres.
+
+Autre besoin : `Aya@Exemple.fr` et `aya@exemple.fr` désignent la même personne, mais ce ne sont pas les mêmes lettres. On choisit une seule écriture au moment où la demande arrive :
+
+```rust modifier modules/annuaire/src/adapters/http/membre.rs
+-            courriel: request.courriel,
++            courriel: request.courriel.trim().to_lowercase(),
+```
+
+| Où écrire quoi | Exemple |
+|---|---|
+| Un attribut | Une limite sur une seule case |
+| `domain` | Une règle entre plusieurs cases |
+| `adapters/http` | Nettoyer ce qui arrive |
+| La base | Ce qui doit rester vrai même à la même seconde |
+
+```bash execute
+cargo fmt --all
+```
+
+```bash serveur
+FW_DATA_DIR=../types fw serve
+```
+
+```bash requete
+curl -s -w ' %{http_code}\n' -b ../types.txt http://127.0.0.1:3000/api/v1/annuaire/membres -H 'Content-Type: application/json' -d '{
+  "nom":"Koffi", "pseudo":"koffi", "courriel":" Koffi@Exemple.fr ",
+  "categorie":"animateur", "parts":1, "cotisation":"12.50",
+  "arrivee":"2027-01-05T09:00:00Z", "actif":true, "quartier_id":1}'
+curl -s -w ' %{http_code}\n' -b ../types.txt http://127.0.0.1:3000/api/v1/annuaire/membres -H 'Content-Type: application/json' -d '{
+  "nom":"Koffi", "pseudo":"koffi", "courriel":" Koffi@Exemple.fr ",
+  "categorie":"animateur", "parts":1, "cotisation":"0",
+  "arrivee":"2027-01-05T09:00:00Z", "actif":true, "quartier_id":1}'
+```
+
+```text attendu
+"cotisation":"une personne qui anime ne paie pas"
+422
+"courriel":"koffi@exemple.fr"
+201
+```
+
+## Et pour ce qui n'a pas de type ?
+
+| Je veux | Je prends | J'ajoute |
+|---|---|---|
+| Un mot de passe | Rien : employez [les comptes](/notions/comptes/) | Il ne se range jamais tel quel |
+| Un pourcentage | `int,min=0,max=100` | |
+| Une durée | `int,min=1`, en minutes | L'unité, avec `--hint` |
+| Un code postal | `text,min=5,max=5` | Une règle : seulement des chiffres |
+| Plusieurs étiquettes | `etiquettes:Etiquette,many` | Voir [les relations](/notions/relations/) |
+| Une liste qui grandit | Une autre entité et un lien | |
+| Un âge, un total | Aucun champ | Une fonction Rust : il se calcule |
+
+L'âge est un bon piège. Rangé dans la base, il devient faux au premier anniversaire. Rangez la naissance, calculez l'âge.
 
 ## Un nom, toutes ses formes
 
@@ -298,30 +380,46 @@ Le pluriel est fait en ajoutant un `s`. Le français a d'autres idées : `--plur
 
 ## L'erreur classique : le type trop large
 
-« Je mets `text` partout, je verrai plus tard. » Plus tard, la base contient `12 €`, `12,00`, `douze` et `gratuit`. Aucune somme n'est possible, et personne ne sait corriger dix mille lignes. Une règle coûte trois lignes le premier jour.
+« Je mets `text` partout, je verrai plus tard. » Plus tard, la base contient `12 €`, `12,00`, `douze` et `gratuit`. Aucune somme n'est possible, et personne ne sait corriger dix mille lignes. Un type précis coûte un mot le premier jour.
 
-## Exercice : le code postal
+L'erreur inverse existe aussi : tout rendre obligatoire. La personne qui n'a pas de téléphone écrit `0000000000`, et vos données mentent.
 
-Un code postal français a cinq chiffres. Quel type de départ choisissez-vous ? Écrivez la règle.
+## Exercice : la fiche d'un vélo à louer
+
+Écrivez la commande, sans la lancer. Un vélo a :
+
+1. Un numéro gravé, comme `velo-042`, différent pour chaque vélo.
+2. Un état : neuf, bon ou en réparation.
+3. Un prix par jour, d'au moins un euro.
+4. Un nombre de vitesses, de 1 à 30.
+5. Une heure limite de retour, 18 h au départ.
+6. Des remarques, si besoin.
+7. Une photo.
 
 <details>
 <summary>Voir la solution</summary>
 
-`text`, et non `int` : `01000` deviendrait `1000`.
-
-```rust
-if self.code_postal.len() != 5 || !self.code_postal.bytes().all(|c| c.is_ascii_digit()) {
-    errors.push(("code_postal", "cinq chiffres attendus".to_owned()));
-}
+```bash
+fw generate resource Velo --module location \
+  numero:slug,unique \
+  etat:choice=neuf/bon/en_reparation,default=bon \
+  prix:decimal,min=1 \
+  vitesses:int,min=1,max=30 \
+  retour:time,default=18:00 \
+  "remarques:longtext?" \
+  "photo:file?" \
+  --label Velo=Vélo --label velos=Vélos \
+  --hint "prix=En euros, pour une journée"
 ```
 
-Un nombre sert à calculer. Personne n'additionne des codes postaux.
+`en_reparation` s'écrit sans espace ni accent, et s'affiche « En reparation ». Le numéro est un `slug` et non un `int` : on ne l'additionne pas, et `velo-042` va directement dans une adresse.
 
 </details>
 
 L'essai est fini, revenons à la bibliothèque :
 
 ```bash execute
+cargo test --quiet --test annuaire_membres
 git add --all
 git commit --quiet --message "Essayer un annuaire"
 git switch --quiet -
@@ -329,7 +427,8 @@ git switch --quiet -
 
 ## À retenir
 
-1. Sept types de départ, et une règle pour tous les autres.
-2. La règle vit dans `domain`, l'unicité dans la base.
-3. L'argent se compte en centimes, dans un `int`.
-4. Un numéro que l'on n'additionne pas est un texte.
+1. Un champ : un nom, un type, un `?` s'il est facultatif, puis ses attributs.
+2. Le type le plus précis contrôle à votre place.
+3. Un attribut agit dans le métier, la base, l'API, les pages et les tests.
+4. Une règle entre deux cases s'écrit dans `domain`, avec `refuse`.
+5. L'argent est un `decimal`, un numéro que l'on n'additionne pas est un texte.

@@ -114,12 +114,12 @@ lecons = [
 titre = "Les données"
 lecons = [
     { page = "champs" },
+    { page = "types" },
     { page = "couches" },
     { page = "erreurs" },
     { page = "orm" },
     { page = "relations" },
     { page = "migrations" },
-    { page = "types" },
     { page = "recherche" },
     { page = "tableau-de-bord" },
 ]
