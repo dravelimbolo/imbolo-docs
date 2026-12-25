@@ -57,6 +57,9 @@ Le type d'une colonne s'écrit avec `schema`. Le suffixe `_null` veut dire « pe
 | `int` | `schema::big_integer("x")` | `schema::big_integer_null("x")` |
 | `bool` | `schema::boolean("x")` | `schema::boolean_null("x")` |
 | `date` | `schema::date("x")` | `schema::date_null("x")` |
+| `longtext` | `schema::text("x")` | `schema::text_null("x")` |
+| `decimal` | `schema::big_integer("x")` | `schema::big_integer_null("x")` |
+| `email`, `phone`, `slug`, `choice` | `schema::string("x")` | `schema::string_null("x")` |
 
 ## Ajouter un champ à une ressource
 
@@ -105,6 +108,17 @@ On commence par la base :
  struct IndexTitre;
 ```
 
+Lisons cette migration :
+
+| Morceau | Rôle |
+|---|---|
+| `struct AjouterLangue;` | Une page du carnet. Elle ne contient rien, elle porte un nom |
+| `fn name` | Le nom inscrit dans la base. La date au début garde les pages dans l'ordre |
+| `async fn up` | Les travaux : dans la table des livres, ajouter la colonne `langue` |
+| `string_null` | Texte qui peut rester vide : les anciens livres n'ont pas de langue |
+| `async fn down` | Le contraire exact : retirer la colonne |
+| `Box::new(AjouterLangue)` dans la liste | Sans cette ligne, la page existe mais personne ne la lit |
+
 Dans le même fichier, le champ entre dans la ligne lue, dans la conversion et dans la ligne écrite :
 
 ```rust modifier modules/catalogue/src/adapters/persistence/livre.rs
@@ -134,14 +148,8 @@ Puis le métier, avec sa règle de longueur :
 ```
 
 ```rust modifier modules/catalogue/src/domain/livre.rs
-         let mut errors = Vec::new();
-+        let langue = self.langue.as_deref().unwrap_or_default();
-+        if langue.chars().count() > MAXIMUM_TEXT_LENGTH {
-+            errors.push((
-+                "langue",
-+                format!("{MAXIMUM_TEXT_LENGTH} caractères au maximum"),
-+            ));
-+        }
+         let mut check = imbolo_runtime::rule::Check::new();
++        check.text("langue", self.langue.as_deref()).maximum(255);
 ```
 
 L'API, dans la réponse, dans la demande et dans leurs conversions :
@@ -276,7 +284,7 @@ fw migrate status
 en attente
 ```
 
-La dernière migration **de la liste** est défaite : ici celle des classements, écrite à la fin du module, et non celle de la langue.
+La dernière migration **de la liste** est défaite : ici celle des sélections, écrite à la fin du module, et non celle de la langue.
 
 ```bash execute
 fw migrate

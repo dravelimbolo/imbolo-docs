@@ -56,9 +56,9 @@ x-total-count: 12
 
 | Règle | Détail |
 |---|---|
-| Champs cherchés | Les champs `text` présents à la création |
+| Champs cherchés | Les champs de texte présents à la création : `text`, `longtext`, `email`, `slug`… |
 | Champs triés | `id` et tous les champs, sauf les liens |
-| Champs filtrés | Les `bool` et les liens, comme `auteur_id=3` |
+| Champs filtrés | Les `bool`, les `choice` et les liens, comme `auteur_id=3` |
 | Première page | Elle porte le numéro **0** |
 | Taille d'une page | 100 au plus dans l'API, 20 dans les pages |
 | Paramètre vide | Il ne compte pas |
