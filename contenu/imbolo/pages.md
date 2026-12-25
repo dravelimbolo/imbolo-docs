@@ -263,7 +263,25 @@ Le navigateur aide la personne, mais il ne protège pas l'application : tout le 
 
 ## Remplacer la page d'accueil
 
-La page de bienvenue a fait son travail. Écrivez la vôtre à la place, dans le même fichier :
+La page de bienvenue s'adresse à vous, qui programmez. La vôtre s'adresse à vos clients.
+
+> **Dans la vie.** La vitrine d'un magasin ne montre pas les plans du bâtiment. Elle montre un beau décor, trois objets, et où est la porte.
+
+```schema
+Ce que montre notre accueil
+Le décor : un titre devant une rivière, la nuit
+Les portes : des boutons vers les pages utiles
+Les objets : trois dessins, pour donner envie
+```
+
+Le décor est déjà dans votre projet, avec la page de bienvenue. Téléchargez les trois dessins :
+
+```bash execute
+curl -fsSL "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
+  --create-dirs -o "interface/styles/objets/#1.svg"
+```
+
+Écrivez votre page à la place de l'ancienne, dans le même fichier :
 
 ```html fichier interface/templates/accueil.html
 {% extends "gabarits/page.html" %}
@@ -272,20 +290,166 @@ La page de bienvenue a fait son travail. Écrivez la vôtre à la place, dans le
 {% block titre %}Accueil{% endblock %}
 
 {% block contenu %}
+<section class="devanture">
 <h1>Bienvenue dans ma boutique</h1>
 <p>Des objets choisis un par un, préparés à la main.</p>
 <div class="actions">
   {% call ui::lien_bouton("/horaires", "Voir les horaires") %}{% endcall %}
   {% call ui::lien_bouton("/livraison", "Calculer la livraison", "secondaire") %}{% endcall %}
 </div>
+</section>
+<div class="objets">
+  <figure><img src="/objets/chaise.svg" alt="" width="320" height="240"><figcaption>Chaise</figcaption></figure>
+  <figure><img src="/objets/lampe.svg" alt="" width="320" height="240"><figcaption>Lampe</figcaption></figure>
+  <figure><img src="/objets/vase.svg" alt="" width="320" height="240"><figcaption>Vase</figcaption></figure>
+</div>
 {% endblock %}
 ```
 
+`alt=""` dit aux lecteurs d'écran de passer le dessin : le mot écrit dessous suffit.
+
+La mise en forme va dans son propre fichier. `var(--couleur-texte)` veut dire « la couleur de texte du site » :
+
+```css fichier interface/styles/accueil.css
+/* Page d'accueil de la boutique. */
+.devanture {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  min-height: 30rem;
+  padding: var(--espace-12) var(--espace-8);
+  border-radius: var(--arrondi);
+  background: var(--couleur-surface) url("/bienvenue/paysage-nuit.svg") bottom / 100% 14rem no-repeat;
+}
+
+.devanture h1 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  letter-spacing: -0.03em;
+}
+
+.objets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--espace-6);
+  margin-top: var(--espace-8);
+}
+
+.objets figure {
+  margin: 0;
+}
+
+.objets img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--arrondi);
+  background: #b0c7ae;
+}
+
+.objets figcaption {
+  margin-top: var(--espace-3);
+  font-size: var(--texte-section);
+  font-weight: 600;
+}
+
+@media (max-width: 40rem) {
+  .devanture {
+    padding: var(--espace-8) var(--espace-4) 12rem;
+    background-size: 100% 10rem;
+  }
+}
+```
+
+Rust place ces fichiers dans le programme, puis les sert :
+
+```rust modifier interface/src/boutique.rs
+     routes
+         .page("/horaires", Access::Public, horaires)
++        .asset("/accueil.css", "text/css; charset=utf-8", STYLES)
++        .asset("/objets/chaise.svg", "image/svg+xml", CHAISE)
++        .asset("/objets/lampe.svg", "image/svg+xml", LAMPE)
++        .asset("/objets/vase.svg", "image/svg+xml", VASE)
+```
+
+```rust modifier interface/src/boutique.rs
++const STYLES: &str = include_str!("../styles/accueil.css");
++const CHAISE: &str = include_str!("../styles/objets/chaise.svg");
++const LAMPE: &str = include_str!("../styles/objets/lampe.svg");
++const VASE: &str = include_str!("../styles/objets/vase.svg");
++
+ /// Ajoute les pages de la boutique.
+```
+
+Le cadre commun demande ce style sur l'accueil, au lieu de celui de la page de bienvenue :
+
+```html modifier interface/templates/gabarits/page.html
+-  {% if frame.is_current("/") %}<link rel="stylesheet" href="/bienvenue/bienvenue.css"><script src="/bienvenue/copier.js" defer></script>{% endif %}
++  {% if frame.is_current("/") %}<link rel="stylesheet" href="/accueil.css">{% endif %}
+```
+
 <!-- verifier
-curl -sf http://127.0.0.1:3000/ | grep -F 'Voir les horaires'
+curl -sf http://127.0.0.1:3000/ | grep -F 'href="/accueil.css"'
+for f in accueil.css objets/chaise.svg objets/lampe.svg objets/vase.svg bienvenue/paysage-nuit.svg; do curl -sf -o /dev/null "http://127.0.0.1:3000/$f"; done
 -->
 
-Pour changer les couleurs de tout le site, un seul fichier suffit : `interface/styles/tokens.css`.
+## Choisir le mode sombre
+
+Un projet neuf suit le réglage de chaque appareil : clair ou sombre. Notre décor est une nuit, alors nous voulons le sombre pour tout le monde.
+
+Toutes les couleurs du site sont dans `interface/styles/tokens.css`. Deux lignes suffisent pour changer de mode :
+
+```css modifier interface/styles/tokens.css
+-  color-scheme: light dark;
++  color-scheme: dark;
+```
+
+```css modifier interface/styles/tokens.css
+-@media (prefers-color-scheme: dark) {
++@media screen {
+```
+
+`screen` veut dire « sur un écran ». La palette claire, écrite plus haut dans le fichier, sert encore pour une page imprimée : personne ne veut une feuille toute noire.
+
+Donnons ensuite aux couleurs sombres le vert de la rivière :
+
+```css modifier interface/styles/tokens.css
+-    --couleur-fond: #181818;
+-    --couleur-surface: #222222;
+-    --couleur-texte: #ececec;
+-    --couleur-texte-discret: #b4b4b4;
+-    --couleur-separateur: #3d3d3d;
+-    --couleur-bordure: #8c8c8c;
+-    --couleur-action: #ececec;
+-    --couleur-action-survol: #cfcfcf;
+-    --couleur-action-texte: #181818;
+-    --couleur-secondaire: #222222;
+-    --couleur-secondaire-survol: #181818;
+-    --couleur-secondaire-bordure: #8c8c8c;
+-    --couleur-barre: #222222;
+-    --couleur-barre-texte: #ececec;
+-    --couleur-focus: #99c1f1;
++    --couleur-fond: #0b1c19;
++    --couleur-surface: #102825;
++    --couleur-texte: #ecf5f0;
++    --couleur-texte-discret: #b6ccc2;
++    --couleur-separateur: #35534b;
++    --couleur-bordure: #80a89b;
++    --couleur-action: #5cc4a4;
++    --couleur-action-survol: #8dddc0;
++    --couleur-action-texte: #0b1c19;
++    --couleur-secondaire: #102825;
++    --couleur-secondaire-survol: #0b1c19;
++    --couleur-secondaire-bordure: #80a89b;
++    --couleur-barre: #102825;
++    --couleur-barre-texte: #ecf5f0;
++    --couleur-focus: #8dddc0;
+```
+
+Chaque couleur a un rôle, pas un endroit. Les pages que vous ajouterez plus tard prendront donc ces couleurs toutes seules. Et si un texte devenait trop pâle sur son fond, un test du projet le refuserait.
+
+<!-- verifier
+curl -sf http://127.0.0.1:3000/styles.css | grep -F '@media screen'
+-->
 
 ## Exercice : une page « Nous trouver »
 
