@@ -134,6 +134,12 @@ Property 'couleur' does not exist
 
 L'erreur arrive sur votre écran, pas sur celui d'un visiteur.
 
+Retirons ce fichier fautif :
+
+```bash execute
+rm client/src/pages/catalogue/livres/faux.ts
+```
+
 ## Quand l'API refuse
 
 L'API répond avec `fields`, un message par case. Le client les range sous les champs, exactement comme les pages du serveur. Vous n'écrivez **aucune** règle deux fois. Une vérification dans l'écran est un confort. Celle de Rust est la vraie.
