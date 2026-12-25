@@ -115,22 +115,22 @@ lecons = [
     { page = "erreurs" },
     { page = "orm" },
     { page = "relations" },
-    { titre = "Migrations et données d'exemple" },
-    { titre = "Chercher, trier, filtrer, paginer" },
+    { page = "migrations" },
+    { page = "recherche" },
 ]
 
 [[parcours.etapes]]
 titre = "Les personnes"
 lecons = [
-    { titre = "Comptes, sessions et rôles" },
-    { titre = "Double authentification et connexion externe" },
-    { titre = "La sécurité, protection par protection" },
+    { page = "comptes" },
+    { page = "connexion-sure" },
+    { page = "securite" },
 ]
 
 [[parcours.etapes]]
 titre = "Vers l'extérieur"
 lecons = [
-    { titre = "L'API, sa version et Swagger" },
+    { page = "api" },
     { titre = "Les clients React, Vue et Angular" },
     { titre = "Les fichiers" },
     { titre = "Les messages" },
