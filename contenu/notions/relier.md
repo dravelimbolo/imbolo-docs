@@ -101,6 +101,17 @@ export function Carte() {
 }
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `useParams()` | Lit le numéro dans l'adresse de la page |
+| `useQuery({ … })` | Pose la question, garde la réponse et redessine l'écran quand elle arrive |
+| `queryKey` | Le nom de cette réponse en mémoire. Il contient `id` : l'auteur 1 et l'auteur 2 ont chacun la leur |
+| `queryFn` | Comment obtenir la réponse |
+| `if (isPending) return …` | Premier état : on attend |
+| `if (error) return …` | Deuxième état : Rust a refusé, et sa phrase est montrée |
+| `data.initiales` | Troisième état. TypeScript sait ici que `data` existe, car les deux autres cas sont déjà partis |
+| `role="status"` | Un lecteur d'écran annonce « Chargement… » |
+
 Son adresse :
 
 ```ts modifier client/src/pages/catalogue/auteurs/routes.ts
@@ -164,6 +175,14 @@ const { data, error, isPending } = useQuery({
   <h1 v-else>{{ data?.initiales }}</h1>
 </template>
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `<script setup>` | Le code. Tout ce qui y est déclaré sert directement dans le gabarit |
+| `defineProps<{ id: string }>()` | Reçoit le numéro. C'est `props: true`, plus bas, qui le donne |
+| `useQuery({ … })` | La même question que dans React, avec la même clé |
+| `v-if`, `v-else-if`, `v-else` | Les trois états. Un seul est dessiné |
+| `data?.initiales` | Le `?` dit : « si `data` existe » |
 
 ```ts modifier client/src/pages/catalogue/auteurs/routes.ts
        meta: { title: `${t("Auteur")} : ${t("modification")}` },
@@ -236,6 +255,15 @@ export class Carte {
   }));
 }
 ```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `@Component({ … })` | La fiche du composant : son nom, ce qu'il emploie, son gabarit |
+| `imports: [Alerte]` | Un composant employé dans le gabarit doit être annoncé ici |
+| `input.required<string>()` | Reçoit le numéro lu dans l'adresse |
+| `this.id()` | Avec des parenthèses : c'est un **signal**, une valeur qui prévient quand elle change |
+| `injectQuery(() => ({ … }))` | La même question. La petite fonction permet de la reposer si `id` change |
+| `@if`, `@else if`, `@else` | Les trois états |
 
 ```ts modifier client/src/pages/catalogue/auteurs/routes.ts
        title: `${t("Auteur")} : ${t("modification")} | bibliotheque`,

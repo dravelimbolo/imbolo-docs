@@ -157,6 +157,12 @@ Prouvez qu'un livre de zéro page est refusé. Le test va à la fin de `domain/l
 +}
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `LivreContent { … }` | Un livre correct partout, sauf une valeur |
+| `errors.len()` | Le nombre d'erreurs. Une seule est attendue, sinon une autre règle s'est déclenchée |
+| `errors[0].0` | La première erreur, puis son premier élément : le nom du champ |
+
 Le test ne lance ni serveur ni base : une règle du domaine est une simple fonction.
 
 </details>

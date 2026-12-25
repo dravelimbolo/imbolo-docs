@@ -216,6 +216,17 @@ Le service a déjà un faux repository dans ses tests. Servons-nous-en :
      async fn limite_la_taille_des_pages() {
 ```
 
+| Morceau | Ce qu'il fait |
+|---|---|
+| `MockAuteurRepository` | Un faux repository, qui garde les auteurs en mémoire. `mock` veut dire « imitation » |
+| `content()` | Un auteur d'exemple, déjà écrit dans ce fichier de tests |
+| `..content()` | Le même auteur, sauf la date de naissance, remplacée par `None` |
+| `.unwrap()` | « Cela doit réussir » |
+| `.unwrap_err()` | L'inverse : « cela doit échouer, donne-moi l'erreur » |
+| `refus.kind` | La famille de l'erreur. On la compare, plutôt que la phrase, qui peut changer |
+
+Le service ne voit pas la différence, car il demande seulement « quelqu'un qui range des auteurs ».
+
 ```bash execute
 cargo fmt --all
 cargo test --quiet -p catalogue

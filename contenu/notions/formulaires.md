@@ -126,6 +126,44 @@ fn verifier(proposition: Proposition) -> Result<Proposition> {
 }
 ```
 
+### Lire ce fichier
+
+Il a quatre parties. Chacune répond à une question :
+
+| Partie | Question |
+|---|---|
+| `struct Proposition` | Que doit envoyer la personne ? |
+| `fn errors` | Quelles réponses sont acceptables ? |
+| `struct PropositionPage` | Que faut-il pour dessiner la page ? |
+| `afficher` et `recevoir` | Que faire quand on ouvre la page, puis quand on envoie ? |
+
+Les champs, un par un :
+
+| Champ | Type | Si la personne ne remplit rien |
+|---|---|---|
+| `titre` | `String` | Un texte vide, que votre règle refuse |
+| `pages` | `Option<i64>` | `None` : la question est facultative |
+| `rayon` | `i64` | Refusé : il faut un numéro |
+| `urgent` | `bool` | `false` : une case non cochée |
+
+Les règles :
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `errors.push((…, …))` | Ajoute une erreur : le nom du champ, puis la phrase à montrer |
+| `.trim().chars().count()` | Compte les lettres, sans les espaces au bord |
+| `.is_some_and(\|pages\| pages < 1)` | « Si une réponse existe, est-elle trop petite ? » |
+| `RAYONS.iter().all(…)` | « Aucun rayon ne porte ce numéro ? » Une liste affichée ne garantit rien : on peut envoyer `9` à la main |
+
+La réception :
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `Form { state, content }` | `state` garde les textes tapés, `content` est la proposition comprise, ou l'erreur |
+| `content.and_then(verifier)` | Si les types sont bons, passe aux règles |
+| `done(ADRESSE, avis)?` | Tout est bon : redirige avec un petit mot |
+| `again(state, error, …)` | Quelque chose ne va pas : même page, mêmes réponses, avec les erreurs |
+
 `deny_unknown_fields` refuse une question que vous n'avez pas posée. C'est une protection : personne ne peut glisser un `admin=true` dans l'envoi.
 
 Votre page emploie deux bibliothèques, déjà choisies pour tout le projet :
@@ -163,6 +201,22 @@ Votre page emploie deux bibliothèques, déjà choisies pour tout le projet :
 </form>
 {% endblock %}
 ```
+
+### Lire ce gabarit
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `method="post"` | Envoie les réponses dans le corps de la demande, pas dans l'adresse |
+| Pas d'`action` | Sans elle, le formulaire revient à la même adresse |
+| `frame.notice()` | Le petit mot laissé par `done`. Vide la plupart du temps |
+| `form.message()` | L'erreur générale, au-dessus des champs |
+| `ui::champ(form, "titre", …)` | Un champ complet : libellé, saisie, valeur gardée, erreur |
+| `"email"`, `"number"` | Le clavier adapté sur un téléphone, et une première vérification du navigateur |
+| `aide="…"` | Une phrase sous le libellé |
+| `remplissage="email"` | Permet au navigateur de proposer l'adresse déjà connue |
+| `requis=false` | Montre « (facultatif) » |
+
+Le nom entre guillemets, `"titre"`, est le même que dans la structure Rust. C'est lui qui relie les deux.
 
 ```rust modifier interface/src/lib.rs
  pub mod project;
