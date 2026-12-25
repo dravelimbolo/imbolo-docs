@@ -1,7 +1,7 @@
 +++
 titre = "Les tests"
 resume = "Écrire une preuve que la machine relira à chaque changement, au bon endroit et sans effort inutile."
-minutes = 35
+minutes = 45
 +++
 
 ## La liste avant le départ
@@ -92,6 +92,20 @@ test result: ok. 5 passed
 
 Deux sont à vous, et `fw` avait écrit les trois autres avec la ressource.
 
+### Lire ce test
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `#[cfg(test)]` | Ce qui suit n'existe que pendant les tests. L'application en ligne ne le contient pas |
+| `use super::*;` | Emploie ce qui est écrit au-dessus, dans le même fichier |
+| `fn pret(retour, rendu)` | Un raccourci : le test ne montre que les deux valeurs qui comptent |
+| `.parse().unwrap()` | Transforme le texte en date. `unwrap` arrête le test si la date est mal écrite |
+| `#[test]` | « Ceci est un test, lance-le » |
+| `assert!(…)` | Cela doit être vrai, sinon le test échoue |
+| `assert!(!…)` | Cela doit être faux : `!` veut dire « non » |
+
+Le nom du test est une phrase. Le jour où il échoue, elle s'affiche dans le terminal et dit ce qui est cassé.
+
 Trois dates : la veille, le jour même, le lendemain. C'est sur les **bords** que les erreurs se cachent.
 
 Remarquez que « aujourd'hui » est donné à la fonction. Si elle lisait l'horloge elle-même, le test réussirait en février et échouerait en mars.
@@ -149,6 +163,16 @@ test result: ok. 1 passed
 ```
 
 **Préparer, agir, vérifier.** Presque tous les tests ont ces trois temps.
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `mod support;` | Apporte `App`, écrit dans `app/tests/support` |
+| `#[tokio::test]` | Un test qui peut attendre avec `.await` |
+| `json!({ … })` | Écrit du JSON directement dans Rust |
+| `let (_, auteur) = …` | `post` rend deux choses, le numéro et le contenu. `_` veut dire « le premier ne m'intéresse pas » |
+| `auteur["id"]` | Prend une valeur dans le JSON reçu |
+| `assert_eq!(status, 201, "{reponse}")` | Les deux doivent être égaux. En cas d'échec, montre la réponse |
+| `panic!(…)` | Fait échouer le test avec cette phrase |
 
 La boucle attend au plus cinq secondes, et s'arrête dès que c'est bon. Une pause fixe serait trop courte sur une machine lente, et trop longue partout ailleurs.
 

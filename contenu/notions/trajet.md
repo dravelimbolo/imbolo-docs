@@ -55,6 +55,20 @@ HTTP/1.1 404 Not Found
 
 La première adresse existe. La seconde non, et la réponse le dit par un numéro que tous les programmes comprennent. Dans un navigateur, la même adresse montre une page d'erreur lisible.
 
+### Lire cette commande
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `curl` | Envoie une demande et montre la réponse |
+| `-s` | Se tait sur l'avancement du téléchargement |
+| `-i` | Montre l'en-tête avant le contenu |
+| `http://127.0.0.1` | Cette machine-ci. Personne d'autre ne peut ouvrir cette adresse |
+| `:3000` | Le numéro de porte où l'application écoute |
+| `/nulle-part` | Le chemin, la partie que la route compare à sa liste |
+| `head -n 1` | Ne garde que la première ligne |
+
+La réponse `HTTP/1.1 404 Not Found` se lit en trois morceaux : la langue parlée, le numéro, puis sa traduction en anglais. Seul le numéro compte pour un programme.
+
 ## La méthode : ce que l'on veut faire
 
 L'adresse dit **où**. La méthode dit **quoi**.
