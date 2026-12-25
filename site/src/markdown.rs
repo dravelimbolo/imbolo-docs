@@ -144,6 +144,7 @@ fn block(info: &str, code: &str) -> Result<String> {
         ("rust", _) => (COPIED, "Rust"),
         ("html", _) => (COPIED, "HTML"),
         ("toml", _) => (COPIED, "TOML"),
+        ("css", _) => (COPIED, "CSS"),
         ("json", _) => (" sortie\"", "Réponse"),
         _ => bail!("langage sans nom affiché : {language}"),
     };
