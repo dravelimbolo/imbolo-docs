@@ -1,7 +1,7 @@
 +++
 titre = "Tâches planifiées et événements"
 resume = "Faire un travail plus tard, chaque nuit ou juste après, sans jamais le perdre."
-minutes = 55
+minutes = 65
 +++
 
 ## Plus tard, mais sûrement
@@ -43,10 +43,10 @@ impl Job for Bilan {
     const NAME: &'static str = "commandes.bilan";
 }
 
-/// Façon de remettre le bilan. Le cas d'usage ne sait pas laquelle.
+/// Façon de remettre un texte à la boutique. Le cas d'usage ne sait pas laquelle.
 #[async_trait]
 pub trait Remise: Send + Sync {
-    async fn remettre(&self, texte: String) -> Result<()>;
+    async fn remettre(&self, sujet: &str, texte: String) -> Result<()>;
 }
 
 /// Sait faire le bilan.
@@ -60,7 +60,7 @@ impl Worker<Bilan> for Comptable {
     async fn run(&self, _: Bilan, _: Attempt) -> Result<()> {
         let nombre = self.commandes.count(&CommandeSearch::default()).await?;
         let texte = format!("Nombre de commandes : {nombre}");
-        self.remise.remettre(texte).await
+        self.remise.remettre("Bilan des commandes", texte).await
     }
 }
 ```
@@ -68,7 +68,7 @@ impl Worker<Bilan> for Comptable {
 Le comptable ne sait pas que le bilan part par message. C'est voulu : `application` ne doit connaître aucun outil technique, et `fw check` refuserait `imbolo_mail` ici. L'envoi se place avec les autres branchements, dans `adapters` :
 
 ```rust fichier modules/commandes/src/adapters/courrier.rs
-//! Remet le bilan par message.
+//! Remet un texte à la boutique par message.
 
 use async_trait::async_trait;
 use imbolo_mail::{Mailer, Message};
@@ -80,10 +80,10 @@ pub struct ParMessage(pub Mailer);
 
 #[async_trait]
 impl Remise for ParMessage {
-    async fn remettre(&self, texte: String) -> Result<()> {
+    async fn remettre(&self, sujet: &str, texte: String) -> Result<()> {
         let message = Message {
             to: "boutique@example.org".to_owned(),
-            subject: "Bilan des commandes".to_owned(),
+            subject: sujet.to_owned(),
             text: texte,
         };
         self.0.send(&message).await
@@ -446,6 +446,111 @@ curl -s -b ../session.txt http://127.0.0.1:3000/preparation/colis
 ```
 
 Le `sleep 2` n'est pas un hasard : le colis arrive un court instant après la commande. Quand vous écrivez un test, attendez le résultat au lieu de le supposer.
+
+## Un message à ne pas perdre
+
+Dans la leçon sur les messages, `send_later` gardait le message en mémoire : une coupure, et il disparaissait. Une tâche confiée à la base n'a pas ce défaut.
+
+> **Dans la vie.** Retenir une course de tête, c'est `send_later`. L'écrire sur la liste du réfrigérateur, c'est une tâche.
+
+Prévenons la boutique de chaque commande. Voici la tâche, et qui la fait :
+
+```rust fichier modules/commandes/src/application/avis.rs
+//! Avis envoyé à la boutique pour chaque commande.
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use imbolo_runtime::Result;
+use imbolo_runtime::job::{Attempt, Job, Worker};
+use serde::{Deserialize, Serialize};
+
+use super::bilan::Remise;
+
+/// Avis à remettre.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Avis {
+    pub texte: String,
+}
+
+impl Job for Avis {
+    const NAME: &'static str = "commandes.avis";
+}
+
+/// Remet les avis.
+pub struct Facteur {
+    pub remise: Arc<dyn Remise>,
+}
+
+#[async_trait]
+impl Worker<Avis> for Facteur {
+    async fn run(&self, avis: Avis, _: Attempt) -> Result<()> {
+        self.remise.remettre("Nouvelle commande", avis.texte).await
+    }
+}
+```
+
+```rust modifier modules/commandes/src/application/mod.rs
+ pub mod achat;
++pub mod avis;
+ pub mod bilan;
+```
+
+`tasks::add` écrit la tâche dans la même transaction que la commande. Pas de commande, pas d'avis :
+
+```rust modifier modules/commandes/src/adapters/persistence/commande.rs
++use crate::application::avis::Avis;
+ use crate::application::commande::CommandeRepository;
+```
+
+```rust modifier modules/commandes/src/adapters/persistence/commande.rs
+         self.events.record(&transaction, &event).await?;
++        let texte = format!("Commande {} : {}", saved.id, saved.produit);
++        imbolo_data::tasks::add(&transaction, &Avis { texte }).await?;
+         transaction.commit().await.map_err(failed)?;
+```
+
+`planned` donnait une heure de départ. `on` dit seulement qui fait la tâche quand elle arrive :
+
+```rust modifier modules/commandes/src/lib.rs
++    let remise = Arc::new(adapters::courrier::ParMessage(mailer));
++    let facteur = application::avis::Facteur {
++        remise: remise.clone(),
++    };
+     let comptable = application::bilan::Comptable {
+         commandes: Arc::clone(&commandes),
+-        remise: Arc::new(adapters::courrier::ParMessage(mailer)),
++        remise,
+     };
+```
+
+```rust modifier modules/commandes/src/lib.rs
+-        tasks: Tasks::new(database).planned(
+-            Schedule::daily(3, 0).zone("Europe/Paris"),
+-            &application::bilan::Bilan,
+-            comptable,
+-        ),
++        tasks: Tasks::new(database)
++            .on::<application::avis::Avis>(facteur)
++            .planned(
++                Schedule::daily(3, 0).zone("Europe/Paris"),
++                &application::bilan::Bilan,
++                comptable,
++            ),
+```
+
+Achetez encore, puis cherchez l'avis dans les messages :
+
+```bash requete
+curl -s -b ../session.txt http://127.0.0.1:3000/commandes/achats \
+  -H 'Content-Type: application/json' -d '{"produit":10,"quantite":1}'
+sleep 2
+grep -rh ': Produit 10' messages
+```
+
+```text attendu
+: Produit 10
+```
 
 ## Exercice : la porte ou la soupe ?
 
