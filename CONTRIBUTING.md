@@ -23,6 +23,7 @@ Une fusion dans `main` publie le site.
 |---|---|
 | `@code variables/examples/ticket` | Montre l'exemple et le résultat de `ticket.txt` |
 | `@erreur variables/erreurs/E0384` | Montre un code refusé. Le nom du fichier est le code d'erreur |
+| `@source tester-son-code/src/panier.rs` | Montre un fichier compilé et testé, sans résultat |
 | `@exercice variables` | Montre l'énoncé, les tests et la solution repliée |
 | `@inclure installer` | Reprend un texte de `contenu/commun` |
 | Bloc `schema` | Un titre, puis une ligne `Nom : explication` par étape |
