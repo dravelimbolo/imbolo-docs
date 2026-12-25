@@ -54,32 +54,32 @@ resume = "Créer une application web complète, puis la faire évoluer sans la r
 titre = "Débutant"
 lecons = [
     { page = "premier-projet" },
-    { titre = "Écrire ses propres pages" },
-    { titre = "Créer une ressource et sa base de données" },
-    { titre = "Ajouter les comptes et les rôles" },
+    { page = "pages" },
+    { page = "comptes" },
+    { page = "ressource" },
 ]
 
 [[parcours.etapes]]
 titre = "Intermédiaire"
 lecons = [
-    { titre = "Une API et un client React, Vue ou Angular" },
-    { titre = "Recevoir des fichiers" },
-    { titre = "Envoyer des messages" },
-    { titre = "Proposer plusieurs langues" },
+    { page = "api-et-client" },
+    { page = "fichiers" },
+    { page = "messages" },
+    { page = "langues" },
 ]
 
 [[parcours.etapes]]
 titre = "Avancé"
 lecons = [
-    { titre = "Modules et contrats" },
-    { titre = "Tâches planifiées et événements" },
-    { titre = "Notifications en direct" },
+    { page = "contrats" },
+    { page = "taches-et-evenements" },
+    { page = "notifications" },
 ]
 
 [[parcours.etapes]]
 titre = "Expert"
 lecons = [
-    { titre = "Sortir un module en service avec fw evolve" },
-    { titre = "Mettre en production" },
-    { titre = "Observer et protéger son application" },
+    { page = "observer" },
+    { page = "evoluer" },
+    { page = "production" },
 ]

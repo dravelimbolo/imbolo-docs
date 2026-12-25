@@ -128,20 +128,45 @@ fn block(info: &str, code: &str) -> Result<String> {
     if language == "schema" {
         return schema(code);
     }
-    let shown = highlight::html(language, code.trim_end());
+    let (role, path) = role.split_once(' ').unwrap_or((role, ""));
+    let shown = match role {
+        "modifier" => changes(language, code)?,
+        _ => highlight::html(language, code.trim_end()),
+    };
+    let path = escape(path);
     let (class, title) = match (language, role) {
+        (_, "fichier" | "exemple") => (COPIED, path.as_str()),
+        (_, "modifier") => (" changement\"", path.as_str()),
         ("bash", _) => (COPIED, "Terminal"),
         ("text", "dossier") => (" sortie\"", "Dossier"),
         ("text", _) => (" sortie\"", "Résultat"),
         (_, "erreur") => (" refuse\"", "Ce code ne compile pas, c'est voulu."),
         ("rust", _) => (COPIED, "Rust"),
         ("html", _) => (COPIED, "HTML"),
+        ("toml", _) => (COPIED, "TOML"),
+        ("json", _) => (" sortie\"", "Réponse"),
         _ => bail!("langage sans nom affiché : {language}"),
     };
     Ok(format!(
         "<figure class=\"bloc{class}><figcaption>{title}</figcaption>\
          <pre tabindex=\"0\" role=\"group\" aria-label=\"{title}\"><code>{shown}</code></pre></figure>\n"
     ))
+}
+
+/// Passage d'un fichier à changer : `+` ajoute une ligne, `-` la retire, une espace la garde.
+fn changes(language: &str, code: &str) -> Result<String> {
+    let mut output = String::new();
+    for line in code.lines() {
+        let mark = line.chars().next().unwrap_or(' ');
+        let text = highlight::html(language, line.get(1..).unwrap_or_default());
+        match mark {
+            '+' => output.push_str(&format!("<ins>{text}</ins>\n")),
+            '-' => output.push_str(&format!("<del>{text}</del>\n")),
+            ' ' => output.push_str(&format!("<span>{text}</span>\n")),
+            _ => bail!("changement, ligne sans signe : {line}"),
+        }
+    }
+    Ok(output.trim_end().to_owned())
 }
 
 /// Schéma en étapes : une ligne `Nom : explication` par boîte, dans l'ordre de lecture.
@@ -243,6 +268,17 @@ mod tests {
         assert!(page.html.contains("&lt;p&gt;&lt;img"));
         assert!(page.html.contains("&lt;th&gt;</code>"));
         assert!(render("```cobol\nx\n```").is_err());
+    }
+
+    #[test]
+    fn montre_les_lignes_a_changer() {
+        let page =
+            render("```rust modifier app/src/a.rs\n fn a() {\n-    b\n+    \"<c>\"\n }\n```");
+        let page = page.unwrap().html;
+        assert!(page.contains("<figcaption>app/src/a.rs</figcaption>"));
+        assert!(page.contains("<del>    b</del>"), "{page}");
+        assert!(page.contains("&lt;c&gt;&quot;</span></ins>"), "{page}");
+        assert!(render("```rust modifier a\nx\n```").is_err());
     }
 
     #[test]

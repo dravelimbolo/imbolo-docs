@@ -90,9 +90,16 @@ Remplacez le grand titre « Bienvenue dans Imbolo » par « Bienvenue dans ma bo
 <details>
 <summary>Voir la solution</summary>
 
-```html solution
-<h1>Bienvenue dans <span>ma boutique</span></h1>
+```html modifier interface/templates/accueil.html
+-      <h1>{{ frame.t("Bienvenue dans") }} <span>Imbolo</span></h1>
++      <h1>Bienvenue dans <span>ma boutique</span></h1>
 ```
+
+<!-- verifier
+curl -sf http://127.0.0.1:3000/ | grep -F '<h1>Bienvenue dans <span>ma boutique</span></h1>'
+-->
+
+La ligne marquée `-` est à retirer, la ligne marquée `+` est à écrire, sans le signe. Toutes les leçons montrent les changements ainsi.
 
 Le mot `span` garde la couleur verte de la seconde partie. Sans lui, le titre fonctionne aussi.
 

@@ -55,7 +55,7 @@ flowchart LR
 1. Chaque exemple est exécuté et son résultat comparé à celui de la leçon.
 2. Chaque erreur montrée est bien celle du compilateur.
 3. Chaque solution réussit les tests de son exercice.
-4. Les commandes `cargo` et `fw` des leçons sont jouées sur un projet neuf.
+4. Les leçons d'Imbolo sont jouées dans l'ordre sur un projet neuf : chaque commande, chaque fichier, chaque changement, jusqu'aux conteneurs de production.
 5. Aucun lien interne ne mène dans le vide.
 
 ## Licence

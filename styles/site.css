@@ -372,6 +372,12 @@ pre:focus-visible { outline-offset: -3px; outline-color: var(--menthe); }
   border-radius: var(--rayon) var(--rayon) 0 0;
   border-bottom-color: var(--alerte);
 }
+.changement code > * { text-decoration: none; }
+.changement code > ::before { content: "  "; }
+.changement code > ins { background: rgb(140 226 194 / 18%); }
+.changement code > ins::before { content: "+ "; }
+.changement code > del { background: rgb(255 184 153 / 22%); }
+.changement code > del::before { content: "- "; }
 .tableau {
   max-width: 100%;
   overflow: auto;
