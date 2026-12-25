@@ -71,9 +71,9 @@ lecons = [
 [[parcours.etapes]]
 titre = "Avancé"
 lecons = [
-    { titre = "Modules et contrats" },
-    { titre = "Tâches planifiées et événements" },
-    { titre = "Notifications en direct" },
+    { page = "contrats" },
+    { page = "taches-et-evenements" },
+    { page = "notifications" },
 ]
 
 [[parcours.etapes]]
