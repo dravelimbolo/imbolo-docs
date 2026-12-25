@@ -38,6 +38,8 @@ def reglages() -> dict[str, str]:
 
 
 REGLAGES = reglages()
+# Projet que chaque parcours construit, leçon après leçon.
+PROJETS = {"imbolo": "ma-boutique", "notions": "bibliotheque"}
 
 
 class Echec(Exception):
@@ -163,20 +165,21 @@ def installer(atelier: Atelier) -> None:
             atelier.jouer(trouve["code"])
 
 
-def lecons() -> list[Path]:
-    """Première leçon de Rust, puis toutes celles d'Imbolo déjà écrites."""
+def lecons(dossier: str) -> list[Path]:
+    """Leçons déjà écrites d'un parcours. Celui de la boutique commence par le premier programme Rust."""
     programme = tomllib.loads((DEPOT / "contenu/programme.toml").read_text())
-    pages = [DEPOT / "contenu/rust/premier-programme.md"]
+    pages = [DEPOT / "contenu/rust/premier-programme.md"] if dossier == "imbolo" else []
     for parcours in programme["parcours"]:
-        if parcours["dossier"] == "imbolo":
+        if parcours["dossier"] == dossier:
             for etape in parcours["etapes"]:
                 noms = [lecon["page"] for lecon in etape["lecons"] if "page" in lecon]
-                pages += [DEPOT / f"contenu/imbolo/{nom}.md" for nom in noms]
+                pages += [DEPOT / f"contenu/{dossier}/{nom}.md" for nom in noms]
     return pages
 
 
 def main() -> int:
     lecteur = argparse.ArgumentParser(description=__doc__)
+    lecteur.add_argument("--parcours", choices=PROJETS, default="imbolo")
     lecteur.add_argument("--depuis", metavar="LECON")
     lecteur.add_argument("--jusqu-a", metavar="LECON")
     lecteur.add_argument("--garder", metavar="DOSSIER", type=Path)
@@ -192,11 +195,11 @@ def main() -> int:
         try:
             if os.environ.get("INSTALLER", "oui") == "oui":
                 installer(atelier)
-            pages = lecons()
+            pages = lecons(choix.parcours)
             if choix.depuis:
                 noms = [page.stem for page in pages]
                 pages = pages[noms.index(choix.depuis):]
-                atelier.dossier = atelier.racine / "ma-boutique"
+                atelier.dossier = atelier.racine / PROJETS[choix.parcours]
             for page in pages:
                 debut = time.monotonic()
                 print(f"\n##### {page.stem}", flush=True)
