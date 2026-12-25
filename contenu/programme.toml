@@ -30,10 +30,10 @@ lecons = [
 [[parcours.etapes]]
 titre = "Avancé"
 lecons = [
-    { titre = "Traits et types génériques" },
-    { titre = "Durées de vie" },
-    { titre = "Itérateurs et fermetures" },
-    { titre = "Tester son code" },
+    { page = "traits-et-generiques" },
+    { page = "durees-de-vie" },
+    { page = "iterateurs-et-fermetures" },
+    { page = "tester-son-code" },
 ]
 
 [[parcours.etapes]]

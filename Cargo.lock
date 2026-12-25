@@ -305,6 +305,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "durees-de-vie"
+version = "0.0.0"
+
+[[package]]
 name = "encoding_rs"
 version = "0.8.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -621,6 +625,10 @@ dependencies = [
  "serde",
  "serde_core",
 ]
+
+[[package]]
+name = "iterateurs-et-fermetures"
+version = "0.0.0"
 
 [[package]]
 name = "itoa"
@@ -1292,6 +1300,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "tester-son-code"
+version = "0.0.0"
+
+[[package]]
 name = "thiserror"
 version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1520,6 +1532,10 @@ dependencies = [
  "thread_local",
  "tracing-core",
 ]
+
+[[package]]
+name = "traits-et-generiques"
+version = "0.0.0"
 
 [[package]]
 name = "tungstenite"
