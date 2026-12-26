@@ -21,7 +21,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 
 | Mot | En une phrase | Leçon |
 |---|---|---|
-| `Access` | La règle d'entrée d'une adresse : `Public`, `Authenticated` ou `Role` | [Routes](/notions/routes/) |
+| `Access` | La règle d'entrée d'une adresse : `Public`, `Authenticated`, `Role` ou `Permission` | [Routes](/notions/routes/) |
 | Adaptateur | Le code qui touche au monde extérieur : web, base, messages | [Dossiers](/notions/dossiers/) |
 | API | Le guichet réservé aux programmes, en JSON | [API](/notions/api/) |
 | Argon2 | La façon de ranger un mot de passe sans pouvoir le relire | [Comptes](/notions/comptes/) |
@@ -44,7 +44,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Client séparé | Un écran en React, Vue ou Angular | [Clients](/notions/clients/) |
 | Composant | Une pièce d'écran prête à poser, comme `ui::champ` | [Composants](/notions/composants/) |
 | Contrat | La liste des questions auxquelles un module répond | [Architectures](/notions/architectures/) |
-| Contrôleur | La fonction qui lit la demande et rend la réponse | [Couches](/notions/couches/) |
+| Contrôleur | La fonction qui lit la demande et rend la réponse | [Contrôleur](/notions/controleur/) |
 | CORS | La permission donnée au script d'un autre site de lire vos réponses. Imbolo ne l'ouvre pas | [CSRF](/notions/csrf/) |
 | Cookie | Un petit texte que le navigateur garde et renvoie | [Comptes](/notions/comptes/) |
 | Critère | Ce qui réduit une liste : un mot, une langue, une valeur | [Recherche](/notions/recherche/) |
@@ -65,7 +65,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Double authentification | Un mot de passe et un code du téléphone | [Connexion sûre](/notions/connexion-sure/) |
 | `ecoute` | Les modules dont on reçoit les événements | [Événements](/notions/evenements/) |
 | En-tête | Une consigne ou une précision jointe à une demande ou à une réponse | [Sécurité](/notions/securite/) |
-| Entité | Une chose que l'application garde, comme un membre | [Entité](/notions/types/) |
+| Entité | Une chose que l'application garde et reconnaît à son numéro, comme un membre | [Modèle](/notions/modele/) |
 | `Error`, `ErrorKind` | Un refus expliqué, et sa sorte | [Erreurs](/notions/erreurs/) |
 | `Event` | Un fait annoncé aux autres modules | [Événements](/notions/evenements/) |
 
@@ -93,7 +93,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Idempotent | Que l'on peut refaire sans dommage | [Tâches](/notions/taches/) |
 | Index | La table des matières d'une table | [Migrations](/notions/migrations/) |
 | Injection | Un texte pris pour du code | [Sécurité](/notions/securite/) |
-| Injection de dépendances | Donner à une pièce ce dont elle a besoin, au lieu de la laisser le chercher | [Couches](/notions/couches/) |
+| Injection de dépendances | Donner à une pièce ce dont elle a besoin, au lieu de la laisser le chercher | [Service](/notions/service/) |
 | `Input` | Un corps JSON lu et vérifié | [Routes](/notions/routes/) |
 | `Instant` | Un moment précis, en UTC | [Langues](/notions/langues/) |
 | `Job` | La description d'un travail à faire plus tard | [Tâches](/notions/taches/) |
@@ -129,7 +129,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | Mot | En une phrase | Leçon |
 |---|---|---|
 | Relation | Un lien entre deux fiches | [Relations](/notions/relations/) |
-| Repository | Le trait qui dit comment lire et ranger | [Couches](/notions/couches/) |
+| Repository | Le trait qui dit comment lire et ranger | [Repository](/notions/repository/) |
 | Requête | Une demande, à l'application ou à la base | [Trajet](/notions/trajet/) |
 | Ressource | Une chose que l'on gère, créée en une commande | [Champs](/notions/champs/) |
 | Rôle | Un droit donné à une personne, comme `admin` | [Comptes](/notions/comptes/) |
@@ -144,7 +144,7 @@ Les mots d'Imbolo : Access, Routes, frame, fw.toml
 | SBOM | La liste des bibliothèques employées | [Santé](/notions/observer/) |
 | `Schedule` | Le rendez-vous d'une tâche | [Tâches](/notions/taches/) |
 | SeaORM | L'ORM employé par Imbolo | [L'ORM](/notions/orm/) |
-| Service | Un cas d'usage, ou un module séparé, selon la phrase | [Couches](/notions/couches/) |
+| Service | Un cas d'usage, ou un module séparé, selon la phrase | [Service](/notions/service/) |
 | Session | Le ticket d'une personne connectée | [Comptes](/notions/comptes/) |
 | Sonde | L'adresse qui dit « je suis vivante » | [Santé](/notions/observer/) |
 | Swagger | La page qui montre et essaie l'API | [OpenAPI](/notions/openapi/) |

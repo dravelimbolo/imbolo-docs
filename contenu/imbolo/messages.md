@@ -15,25 +15,25 @@ fw add mail
 fw generate client
 ```
 
-La seconde commande prévient le client React : l'inscription a changé, comme on va le voir.
+La seconde commande prévient le client React : la création d'un compte a changé, comme on va le voir.
 
 En développement, aucun message ne part. Chacun est écrit dans un fichier du dossier `messages`. Vous pouvez tout essayer sans écrire à de vraies personnes.
 
 ## Ce que les comptes y gagnent
 
-Le module `auth` change aussitôt : l'inscription demande seulement une adresse, puis envoie un lien. Le mot de passe se choisit après avoir ouvert ce lien. Deux avantages :
+Le module `auth` change aussitôt : l'administrateur donne seulement une adresse, et un lien part. Le mot de passe se choisit après avoir ouvert ce lien. Deux avantages :
 
-1. Personne ne peut créer un compte avec l'adresse de quelqu'un d'autre.
+1. La personne est la seule à connaître son mot de passe.
 2. Un mot de passe oublié se remplace.
 
 ```bash serveur
 fw serve
 ```
 
-Ouvrez `http://127.0.0.1:3000/auth/pages/inscription`, donnez une adresse inventée, puis lisez le fichier apparu dans `messages`.
+Ouvrez `http://127.0.0.1:3000/administration/auth/comptes/ajouter` avec le compte administrateur, donnez une adresse inventée, puis lisez le fichier apparu dans `messages`.
 
 <!-- verifier
-curl -sf http://127.0.0.1:3000/api/v1/auth/inscription -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/auth/comptes -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
 sleep 2
 grep -r 'lea@example.org' messages
 -->

@@ -248,6 +248,7 @@ Côté Rust, une structure décrit ce que l'on attend. `Deserialize` sait la rem
 ```toml modifier interface/Cargo.toml
  askama.workspace = true
 +axum.workspace = true
+ imbolo-admin.workspace = true
  imbolo-runtime.workspace = true
 +serde.workspace = true
 ```
@@ -306,7 +307,7 @@ Les objets : trois dessins, pour donner envie
 Le décor est déjà dans votre projet, avec la page de bienvenue. Téléchargez les trois dessins :
 
 ```bash execute
-curl -fsSL --retry 5 --fail-early "{{imbolo}}/raw/{{revision}}/examples/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
+curl -fsSL --retry 5 --fail-early "{{imbolo}}/raw/{{revision}}/tests/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
   --create-dirs -o "interface/styles/objets/#1.svg"
 ```
 
@@ -430,63 +431,31 @@ curl -sf http://127.0.0.1:3000/ | grep -F 'href="/accueil.css"'
 for f in accueil.css objets/chaise.svg objets/lampe.svg objets/vase.svg bienvenue/paysage-nuit.svg; do curl -sf -o /dev/null "http://127.0.0.1:3000/$f"; done
 -->
 
-## Choisir le mode sombre
+## Choisir ses couleurs
 
-Un projet neuf suit le réglage de chaque appareil : clair ou sombre. Notre décor est une nuit, alors nous voulons le sombre pour tout le monde.
+Un projet neuf porte le thème `riviere` : vert et sombre, pour tout le monde. Toutes ses couleurs sont dans `interface/styles/tokens.css`, et chacune porte le nom de son **rôle** : `--couleur-fond`, `--couleur-texte`, `--couleur-action`.
 
-Toutes les couleurs du site sont dans `interface/styles/tokens.css`. Deux lignes suffisent pour changer de mode :
+> **Dans la vie.** Sur un plan de peinture, on écrit « murs du salon », pas « bleu ». Le jour où l'on change d'avis, on change une ligne du plan, et tous les murs suivent.
 
-```css modifier interface/styles/tokens.css
--  color-scheme: light dark;
-+  color-scheme: dark;
-```
+Donnons aux boutons l'ocre des feuilles du paysage :
 
 ```css modifier interface/styles/tokens.css
--@media (prefers-color-scheme: dark) {
-+@media screen {
+-  --couleur-action: #5cc4a4;
+-  --couleur-action-survol: #86d8bf;
++  --couleur-action: #f0b45c;
++  --couleur-action-survol: #f7c98a;
 ```
 
-`screen` veut dire « sur un écran ». La palette claire, écrite plus haut dans le fichier, sert encore pour une page imprimée : personne ne veut une feuille toute noire.
+Deux lignes, et tous les boutons du site ont changé. Les pages que vous ajouterez plus tard prendront ces couleurs toutes seules. Si un texte devenait trop pâle sur son fond, un test du projet le refuserait.
 
-Donnons ensuite aux couleurs sombres le vert de la rivière :
-
-```css modifier interface/styles/tokens.css
--    --couleur-fond: #181818;
--    --couleur-surface: #222222;
--    --couleur-texte: #ececec;
--    --couleur-texte-discret: #b4b4b4;
--    --couleur-separateur: #3d3d3d;
--    --couleur-bordure: #8c8c8c;
--    --couleur-action: #ececec;
--    --couleur-action-survol: #cfcfcf;
--    --couleur-action-texte: #181818;
--    --couleur-secondaire: #222222;
--    --couleur-secondaire-survol: #181818;
--    --couleur-secondaire-bordure: #8c8c8c;
--    --couleur-barre: #222222;
--    --couleur-barre-texte: #ececec;
--    --couleur-focus: #99c1f1;
-+    --couleur-fond: #0b1c19;
-+    --couleur-surface: #102825;
-+    --couleur-texte: #ecf5f0;
-+    --couleur-texte-discret: #b6ccc2;
-+    --couleur-separateur: #35534b;
-+    --couleur-bordure: #80a89b;
-+    --couleur-action: #5cc4a4;
-+    --couleur-action-survol: #8dddc0;
-+    --couleur-action-texte: #0b1c19;
-+    --couleur-secondaire: #102825;
-+    --couleur-secondaire-survol: #0b1c19;
-+    --couleur-secondaire-bordure: #80a89b;
-+    --couleur-barre: #102825;
-+    --couleur-barre-texte: #ecf5f0;
-+    --couleur-focus: #8dddc0;
-```
-
-Chaque couleur a un rôle, pas un endroit. Les pages que vous ajouterez plus tard prendront donc ces couleurs toutes seules. Et si un texte devenait trop pâle sur son fond, un test du projet le refuserait.
+| Vous voulez | À faire |
+|---|---|
+| Une autre couleur pour un rôle | Changer sa ligne dans `tokens.css` |
+| Un tout autre aspect | `fw theme galet`, avec le projet enregistré dans Git |
+| Des pages claires le jour et sombres la nuit | Un thème qui a les deux, comme `neutre` |
 
 <!-- verifier
-curl -sf http://127.0.0.1:3000/styles.css | grep -F '@media screen'
+curl -sf http://127.0.0.1:3000/styles.css | grep -F -- '--couleur-action: #f0b45c'
 -->
 
 ## Exercice : une page « Nous trouver »

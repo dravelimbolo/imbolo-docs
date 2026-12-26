@@ -400,35 +400,23 @@ On est tenté d'y mettre tout le module, « au cas où ». Chaque élément ajou
 
 ## Exercice : qui peut lire les commandes ?
 
-La ressource créée laisse toute personne connectée lire **toutes** les commandes. Réservez la lecture au rôle `admin`, puis mettez les tests d'accord.
+Une personne tient la caisse. Elle doit voir les commandes, sans pouvoir les modifier ni les supprimer. L'administrateur règle cela sans écrire une ligne de code.
 
-1. La règle est dans `modules/commandes/src/adapters/http/commande.rs`.
-2. Les tests `commandes_commandes.rs` et `commandes_commandes_pages.rs` décrivent l'ancienne règle, pour une personne connectée sans rôle.
+1. Ouvrez `http://127.0.0.1:3000/administration/auth/groupes` avec le compte administrateur.
+2. Quel groupe créez-vous, et quelle case cochez-vous ?
 
 <details>
 <summary>Voir la solution</summary>
 
-```rust modifier modules/commandes/src/adapters/http/commande.rs
--pub(super) const READ: Access = Access::Authenticated;
-+pub(super) const READ: Access = Access::Role("admin");
-```
+Un groupe `caisse`, avec la seule case « voir » des commandes. On y ajoute ensuite la personne, depuis `/administration/auth/comptes`.
 
-```rust modifier app/tests/commandes_commandes.rs
-     assert_eq!(app.login(&email, password).await, 200);
--    assert_eq!(app.get(PATH).await.0, 200);
-+    assert_eq!(app.get(PATH).await.0, 403);
-```
-
-```rust modifier app/tests/commandes_commandes_pages.rs
-     let list = app.page(PAGES).await;
--    assert_eq!(list.status, 200);
-+    assert_eq!(list.status, 403);
-     assert!(!list.body.contains("Ajouter un élément"));
-```
-
-Une règle créée automatiquement est un point de départ. C'est à vous de vous demander, pour chaque ressource : qui a le droit de voir ceci ?
+Le droit s'appelle `commandes.commandes.voir`. Il vient de la règle `READ`, écrite en haut de `modules/commandes/src/adapters/http/commande.rs`. Une règle créée automatiquement est un point de départ. C'est à vous de vous demander, pour chaque ressource : qui a le droit de voir ceci ?
 
 </details>
+
+<!-- verifier
+curl -sf -b ../session.txt http://127.0.0.1:3000/api/v1/auth/groupes -H 'Content-Type: application/json' -d '{"name":"caisse","permissions":["commandes.commandes.voir"]}' | grep caisse
+-->
 
 Donnez enfin leurs mots anglais aux commandes, comme à la leçon précédente, et contrôlez le tout :
 

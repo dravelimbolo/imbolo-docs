@@ -38,7 +38,7 @@ fw generate client
 client/openapi.json mis à jour
 ```
 
-Tous les écrans de la bibliothèque existent déjà : auteurs, livres, séances, connexion.
+Tous les écrans de la bibliothèque existent déjà : auteurs, livres, séances, connexion. Ils ont le même aspect que les pages du serveur.
 
 En développement, deux programmes tournent ensemble. `fw serve` dans un terminal, et dans un autre :
 
@@ -65,7 +65,7 @@ Et dans le dossier d'une ressource :
 |---|---|
 | `data.ts` | Parle à l'API et lit le formulaire. Le même dans les trois frameworks |
 | `queries.ts` | Garde les réponses un moment, pour ne pas redemander |
-| `Liste`, `Formulaire`, `Suppression` | Les écrans |
+| `Liste`, `Fiche`, `Formulaire`, `Suppression` | Les écrans |
 | `routes.ts` | Les adresses et le titre dans le menu |
 | `ecrans.test.ts` | Les tests, sans serveur |
 
@@ -97,7 +97,8 @@ Les noms ne changent pas. Qui sait lire l'un sait presque lire les autres, et pa
 |---|---|
 | `Champ`, `Case`, `Choix`, `OuiNon`, `Fichier` | Saisir |
 | `Bouton`, `LienBouton` | Agir, ou aller ailleurs |
-| `Tableau`, `Carte`, `Apercu` | Montrer |
+| `Tableau`, `Carte`, `Apercu`, `Vignette`, `Icone` | Montrer |
+| `Pagination` | Passer d'une page de liste à l'autre |
 | `Alerte`, `EtatVide` | Expliquer ce qui se passe |
 
 ## L'accord avec Rust

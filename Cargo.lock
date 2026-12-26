@@ -588,14 +588,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "imbolo-icons"
+version = "0.1.0"
+source = "git+https://github.com/dravelimbolo/imbolo?rev=aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561#aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561"
+
+[[package]]
 name = "imbolo-runtime"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=0a00c360f904ed8077fd03e93db691e23d550d7d#0a00c360f904ed8077fd03e93db691e23d550d7d"
+source = "git+https://github.com/dravelimbolo/imbolo?rev=aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561#aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561"
 dependencies = [
  "async-trait",
  "axum",
  "governor",
  "http-body-util",
+ "hyper",
+ "hyper-util",
+ "imbolo-icons",
  "jiff",
  "serde",
  "serde_json",

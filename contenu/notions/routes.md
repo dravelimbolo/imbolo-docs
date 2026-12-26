@@ -1,7 +1,7 @@
 +++
-titre = "Les routes et les droits d'accès"
-resume = "Ouvrir une adresse, dire qui peut entrer, et lire ce qui est dans l'adresse."
-minutes = 25
+titre = "La route"
+resume = "Ouvrir une adresse, dire qui peut entrer, et comprendre comment la bonne fonction est choisie."
+minutes = 35
 +++
 
 ## La porte et son gardien
@@ -16,15 +16,74 @@ routes.page("/regles", Access::Public, regles)
 
 La règle est obligatoire. Il est donc impossible de publier une page en oubliant de dire qui la voit.
 
+```schema
+Vous êtes ici : à l'entrée
+Le navigateur : envoie une méthode et une adresse
+La route : les reconnaît, vérifie le droit, choisit la fonction
+Le contrôleur : fait la suite
+```
+
+## Son rôle, et pourquoi il compte
+
+| C'est son travail | Ce n'est pas son travail |
+|---|---|
+| Associer `GET /auteurs/12` à une fonction | Chercher l'auteur 12 |
+| Laisser entrer, ou refuser | Vérifier que le nom est rempli |
+| Présenter l'action dans `/docs` | Mettre en forme la réponse |
+
+La liste des routes est le plan de votre application. Une personne qui arrive dans le projet la lit en premier : elle y voit tout ce que l'on peut faire, et qui peut le faire. Si chaque fonction vérifiait les droits elle-même, il faudrait les lire toutes pour savoir ce qui est ouvert.
+
+## Comment l'adresse se construit
+
+Dans `adapters/http/auteur.rs`, la route s'écrit `"/{id}"`. Pourtant, on appelle `/api/v1/catalogue/auteurs/1`. D'où vient le début ?
+
+```schema
+Chaque étage ajoute son morceau
+L'API : /api/v1
+Le module : /catalogue
+La ressource : /auteurs
+La route : /{id}
+```
+
+Chaque étage emploie `nest`, « ranger dans ». Une ressource ne connaît donc pas l'adresse complète, et deux modules peuvent avoir chacun leur `/{id}` sans se gêner.
+
+## Comment la bonne route est choisie
+
+```schema
+De la demande à la fonction
+Comparer : le chemin correspond-il à une route ?
+Rien ne correspond : 404
+Regarder la méthode : GET, POST ou une autre ?
+Mauvaise méthode : 405
+Appliquer la règle : 401 ou 403 si elle refuse
+Appeler : le contrôleur commence
+```
+
+Un morceau écrit en toutes lettres passe avant un morceau variable. `/auteurs/a-completer` arrive donc à `a_completer`, et non à `find` avec le numéro « a-completer ». L'ordre des lignes dans le fichier ne change rien.
+
+## Les quatre règles
+
 | Règle | Qui entre | Sinon |
 |---|---|---|
 | `Access::Public` | Tout le monde | |
 | `Access::Authenticated` | Les personnes connectées | 401, ou la page de connexion dans un navigateur |
 | `Access::Role("admin")` | Celles qui ont ce rôle | 403 |
+| `Access::Permission("catalogue.auteurs.voir")` | Celles qui ont ce droit, donné à elles ou à leur groupe | 403 |
+
+`fw generate resource` emploie la dernière. En haut de `adapters/http/auteur.rs`, quatre noms évitent de la recopier :
+
+```rust
+pub(super) const READ: Access = Access::Permission("catalogue.auteurs.voir");
+pub(super) const CREATE: Access = Access::Permission("catalogue.auteurs.ajouter");
+pub(super) const UPDATE: Access = Access::Permission("catalogue.auteurs.modifier");
+pub(super) const DELETE: Access = Access::Permission("catalogue.auteurs.supprimer");
+```
+
+L'administrateur a tous les droits. Il donne les autres depuis les écrans des comptes et des groupes : la leçon sur [les comptes](/notions/comptes/) le montre.
 
 ## Trois pages, trois règles
 
-Écrivons un seul gabarit, employé trois fois :
+Une page a besoin d'un **gabarit**, un fichier HTML avec des trous. La [leçon sur les gabarits](/notions/gabarits/) les détaille. Écrivons-en un seul, employé pour chaque salle :
 
 ```html fichier interface/templates/salle.html
 {% extends "gabarits/page.html" %}
@@ -129,10 +188,10 @@ Le gabarit : salle.html reçoit le titre et le texte
 
 Votre fonction n'est appelée **que** si la règle est respectée. Elle n'a donc rien à vérifier elle-même.
 
-Lancez l'application avec un premier compte administrateur :
+Lancez l'application :
 
 ```bash serveur
-FW_ADMIN_EMAIL=moi@example.org FW_ADMIN_PASSWORD='un-essai-sur-ma-machine' fw serve
+fw serve
 ```
 
 ```bash requete
@@ -148,6 +207,7 @@ Vous êtes au niveau 2.
 ```
 
 <!-- verifier
+test "$(curl -s -o /dev/null -w '%{http_code}' -b ../moi.txt -X PATCH http://127.0.0.1:3000/api/v1/catalogue/auteurs/1)" = 405
 curl -sf -c ../moi.txt http://127.0.0.1:3000/api/v1/auth/connexion -H 'Content-Type: application/json' -d '{"email":"moi@example.org","password":"un-essai-sur-ma-machine"}'
 curl -sf -b ../moi.txt http://127.0.0.1:3000/lecture | grep 'Votre carte porte le numéro 1'
 curl -sf -b ../moi.txt http://127.0.0.1:3000/reserve | grep 'livres rares'
@@ -234,5 +294,6 @@ git commit --quiet --message "Ajouter les salles"
 ## À retenir
 
 1. Une adresse, une règle, une fonction. La règle n'est jamais facultative.
-2. `Public`, `Authenticated`, `Role` : il n'y a que trois règles.
-3. Une fonction demande ce qu'il lui faut, Imbolo le fournit et le vérifie.
+2. `Public`, `Authenticated`, `Role`, `Permission` : il n'y a que quatre règles.
+3. L'adresse complète s'assemble étage par étage, avec `nest`.
+4. Une fonction demande ce qu'il lui faut, Imbolo le fournit et le vérifie.

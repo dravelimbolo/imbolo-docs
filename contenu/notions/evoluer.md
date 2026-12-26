@@ -166,7 +166,7 @@ Le code devient le vôtre. Il ne se mettra pas à jour seul.
 
 > **Dans la vie.** Accueillir un module, c'est donner une clé de la maison. Prenez-le chez quelqu'un que vous connaissez.
 
-Ce module était **public** chez les autres. Il l'est donc maintenant chez vous : relisez toujours `READ` et `WRITE` après une installation.
+Ce module était **public** chez les autres. Il l'est donc maintenant chez vous : relisez toujours `READ`, `CREATE`, `UPDATE` et `DELETE` après une installation.
 
 ## Mettre à jour Imbolo
 

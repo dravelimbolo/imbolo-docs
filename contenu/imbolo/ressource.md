@@ -55,11 +55,11 @@ Connectez-vous, puis ouvrez `http://127.0.0.1:3000/catalogue/pages/produits`. Vo
 curl -sf -b ../moi.txt http://127.0.0.1:3000/catalogue/pages/produits | grep -F 'Produit 1<'
 -->
 
-Lire demande d'être connecté, écrire demande le rôle `admin`. Ces deux règles sont en haut de `modules/catalogue/src/adapters/http/produit.rs`. Dans une boutique, tout le monde peut regarder la vitrine :
+Voir, ajouter, modifier et supprimer sont quatre droits. L'administrateur les a tous, et les donne aux autres. Ces règles sont en haut de `modules/catalogue/src/adapters/http/produit.rs`. Dans une boutique, tout le monde peut regarder la vitrine :
 
 ```rust modifier modules/catalogue/src/adapters/http/produit.rs
  /// Règle des lectures.
--pub(super) const READ: Access = Access::Authenticated;
+-pub(super) const READ: Access = Access::Permission("catalogue.produits.voir");
 +pub(super) const READ: Access = Access::Public;
 ```
 
@@ -67,7 +67,7 @@ Lire demande d'être connecté, écrire demande le rôle `admin`. Ces deux règl
 fw generate wiring
 ```
 
-Cette commande met à jour le menu : le lien « Produits » était réservé aux personnes connectées, il est maintenant montré à tous. Lancez-la après chaque changement de `fw.toml` ou d'une règle d'accès.
+Cette commande met à jour le menu : le lien « Produits » était réservé aux personnes autorisées, il est maintenant montré à tous. Lancez-la après chaque changement de `fw.toml` ou d'une règle d'accès.
 
 Deux tests créés avec la ressource surveillent ces règles : « sans connexion, la liste est refusée ». Ils vont protester, et c'est leur travail. Vous avez changé la règle exprès, alors changez aussi ce qu'ils attendent, pour l'API puis pour la page :
 
@@ -76,6 +76,11 @@ Deux tests créés avec la ressource surveillent ces règles : « sans connexion
 -    assert_eq!(app.get(PATH).await.0, 401);
 +    assert_eq!(app.get(PATH).await.0, 200);
      assert_eq!(app.post(PATH, json!({})).await.0, 401);
+
+     app.login_as_member(&[]).await;
+-    assert_eq!(app.get(PATH).await.0, 403);
+-    app.login_as_member(&["catalogue.produits.voir"]).await;
+     assert_eq!(app.get(PATH).await.0, 200);
 ```
 
 ```rust modifier app/tests/catalogue_produits_pages.rs
@@ -84,6 +89,14 @@ Deux tests créés avec la ressource surveillent ces règles : « sans connexion
 -    assert_eq!(refused.status, 303);
 -    assert!(refused.location.starts_with("/auth/pages/connexion?suite="));
 +    assert_eq!(app.page(PAGES).await.status, 200);
+
+     let link = format!("href=\"{PAGES}\"");
+     app.login_as_member(&[]).await;
+-    assert_eq!(app.page(PAGES).await.status, 403);
+-    assert!(!app.page("/").await.body.contains(&link));
+-
+-    app.login_as_member(&["catalogue.produits.voir"]).await;
+     let list = app.page(PAGES).await;
 ```
 
 Le jour où quelqu'un ouvrira une porte sans le vouloir, ces tests le diront.

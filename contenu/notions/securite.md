@@ -1,7 +1,7 @@
 +++
 titre = "La sécurité, protection par protection"
 resume = "Chaque attaque courante expliquée simplement, ce qu'Imbolo fait déjà, et ce qui reste de votre côté."
-minutes = 50
+minutes = 60
 +++
 
 ## Fermer avant d'ouvrir
@@ -44,6 +44,37 @@ requête envoyée par un autre site
 ```
 
 Vous n'avez donc aucun jeton caché à placer dans vos formulaires. La leçon [Le formulaire et le jeton CSRF](/notions/csrf/) montre la règle complète.
+
+## Laisser lire un autre site : CORS
+
+Votre application est à l'adresse `api.exemple.fr`, et ses écrans à `admin.exemple.fr`. Pour le navigateur, ce sont deux sites différents. Il refuse donc que le second lise les réponses du premier.
+
+> **Dans la vie.** Le facteur ne remet pas votre courrier au voisin, même s'il le demande poliment. Il faut une procuration à son nom.
+
+Cette procuration s'appelle **CORS**. Elle nomme les sites de confiance, un par un :
+
+```bash serveur
+FW_TRUSTED_ORIGINS=https://admin.exemple.fr fw serve
+```
+
+```bash requete
+for site in https://admin.exemple.fr https://ailleurs.example; do
+  echo "$site : $(curl -s -D - -o /dev/null -H "Origin: $site" http://127.0.0.1:3000/api/v1/auth/inscription | grep -ic 'access-control-allow-origin')"
+done
+```
+
+```text attendu
+https://admin.exemple.fr : 1
+https://ailleurs.example : 0
+```
+
+Le premier reçoit l'autorisation, le second non : son navigateur jettera la réponse. L'écriture `*`, « tout le monde », empêche l'application de démarrer. Un site de confiance agit avec la session de la personne : n'y mettez que les vôtres.
+
+Sans ce réglage, personne d'autre ne lit rien. C'est le bon choix si vos écrans et votre API ont la même adresse.
+
+```bash serveur
+fw serve
+```
 
 ## Un texte devient du code
 
@@ -179,6 +210,100 @@ for i in $(seq 12); do curl -s -o /dev/null -w '%{http_code} ' http://127.0.0.1:
 | Codes du téléphone faux, par compte | 20 par heure | Aucun |
 | Connexions ouvertes en continu | 1 000, et 20 par client | `FW_SOCKET_LIMIT`, `FW_SOCKET_LIMIT_PER_CLIENT` |
 
+## Une foule envoyée exprès : DDoS
+
+Une **attaque par déni de service** ne vole rien. Elle occupe toutes les places pour que les vraies personnes n'entrent plus. Quand elle vient de milliers de machines à la fois, on l'appelle **DDoS**.
+
+> **Dans la vie.** Mille personnes entrent dans une petite boulangerie sans rien acheter. Le pain est là, le boulanger aussi, mais les clients restent dehors.
+
+```schema
+Trois façons d'occuper la place
+Beaucoup : des milliers de demandes par seconde
+Longtemps : une demande envoyée lettre par lettre
+Partout : les deux, depuis des milliers de machines
+```
+
+| Façon | Réponse d'Imbolo | Réglage |
+|---|---|---|
+| Beaucoup, depuis une machine | 429 au-delà du débit | `FW_RATE_LIMIT` |
+| Trop de demandes en même temps | 503, « revenez dans un instant » | `FW_REQUEST_LIMIT`, `FW_REQUEST_LIMIT_PER_CLIENT` |
+| Trop de connexions d'une machine | Les suivantes sont fermées aussitôt | `FW_CONNECTION_LIMIT_PER_CLIENT` |
+| Des en-têtes envoyés trop lentement | Fermeture après 75 secondes | `FW_HEADER_TIMEOUT` |
+
+Soyons honnêtes : aucun programme n'arrête seul une attaque venue de milliers de machines. Elle remplit la route avant d'arriver à la porte. Il faut alors un service placé devant l'application, chez votre hébergeur ou un spécialiste. Imbolo arrête les petites attaques, et empêche une seule machine de tout bloquer.
+
+## Votre propre contrôle : un middleware
+
+Un **middleware** est une étape que traversent toutes les demandes, avant et après votre fonction.
+
+> **Dans la vie.** Le portique de l'aéroport. Chaque voyageur y passe, quel que soit son vol.
+
+```schema
+La place du vôtre
+Les protections d'Imbolo : débit, origine, taille
+Votre middleware : il voit seulement les demandes admises
+La règle de la route : le droit d'entrer
+Votre fonction : la réponse
+```
+
+Écrivons-en un qui mesure le temps de chaque réponse. Il emploie `axum`, la bibliothèque web sur laquelle repose Imbolo :
+
+```bash execute
+cargo add axum --manifest-path app/Cargo.toml
+```
+
+```rust modifier app/src/main.rs
++use axum::extract::Request;
++use axum::middleware::{self, Next};
++use axum::response::Response;
++
++async fn chronometre(request: Request, next: Next) -> Response {
++    let debut = std::time::Instant::now();
++    let mut response = next.run(request).await;
++    if let Ok(duree) = debut.elapsed().as_millis().to_string().parse() {
++        response.headers_mut().insert("x-duree-ms", duree);
++    }
++    response
++}
++
+ #[tokio::main]
+ async fn main() -> std::io::Result<()> {
+-    imbolo_runtime::server::serve(wiring::application().await?).await
++    let mut app = wiring::application().await?;
++    app.public = app.public.layer(middleware::from_fn(chronometre));
++    imbolo_runtime::server::serve(app).await
+ }
+```
+
+| Morceau | Ce qu'il fait |
+|---|---|
+| `request: Request` | La demande, quelle que soit son adresse |
+| `next.run(request).await` | Laisse passer, et attend la réponse. Sans cette ligne, personne n'entre |
+| `debut.elapsed().as_millis()` | Le temps passé, en millièmes de seconde |
+| `headers_mut().insert(…)` | Écrit ce temps dans un en-tête de la réponse |
+| `app.public.layer(…)` | Entoure toutes les routes publiques avec cette étape |
+
+```bash serveur
+fw serve
+```
+
+```bash requete
+curl -s -D - -o /dev/null http://127.0.0.1:3000/hall | grep -i x-duree-ms
+```
+
+```text attendu
+x-duree-ms
+```
+
+Il ne peut pas retirer les protections : elles l'entourent.
+
+```bash execute
+cargo fmt --all
+fw check --only format,architecture,lint
+git add --all
+git commit --quiet --message "Mesurer le temps des réponses"
+```
+
 ## Derrière un serveur frontal
 
 En ligne, un autre programme reçoit les visiteurs et s'occupe de HTTPS. Pour votre application, toutes les demandes viennent alors de lui : une seule limite pour tout le monde !
@@ -223,7 +348,9 @@ Un secret envoyé dans Git est un secret perdu, même supprimé ensuite : l'hist
 | Un mot de passe deviné | Longueur, limites, second facteur | Oui, sauf le second facteur, choisi par la personne |
 | Une base volée | Empreintes | Oui |
 | Une route oubliée | La règle d'accès est obligatoire | Oui |
-| Un envoi énorme, lent ou répété | Taille, durée, débit | Oui |
+| Un envoi énorme, lent ou répété | Taille, durée, débit, connexions | Oui |
+| Une attaque depuis des milliers de machines | Un service placé devant l'application | **Non** |
+| Un autre site lit vos données | Rien n'est permis sans `FW_TRUSTED_ORIGINS` | Oui |
 | Une redirection vers un site piégé | Seule une adresse du site est acceptée après la connexion | Oui |
 | Un détail technique dans une erreur | Il va au journal, pas à l'écran | Oui |
 | Un secret dans le journal | Ni paramètres ni en-têtes n'y sont écrits | Oui, pour les demandes |

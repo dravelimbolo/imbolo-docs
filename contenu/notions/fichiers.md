@@ -144,7 +144,7 @@ Un lecteur envoie un justificatif de domicile, en PDF. Quels sont les deux dange
 <details>
 <summary>Voir la solution</summary>
 
-1. **Qui peut le lire ?** Par défaut, toute personne connectée, comme la fiche. C'est un document privé : il faut réserver la lecture, `READ`, au rôle `bibliothecaire`.
+1. **Qui peut le lire ?** Celles qui ont le droit « voir » de cette fiche. C'est un document privé : donnez ce droit au seul groupe qui vérifie les justificatifs, pas à tous les bibliothécaires.
 2. **Que contient-il ?** Un PDF peut être piégé. Imbolo le fait télécharger sans l'ouvrir, mais ne cherche pas de virus. Si un collègue l'ouvre, un antivirus doit passer avant.
 
 Et une question de plus : combien de temps le garder ? Un justificatif vérifié n'a plus de raison d'être là. Le retirer est la meilleure protection.

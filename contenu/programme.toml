@@ -100,9 +100,19 @@ lecons = [
 ]
 
 [[parcours.etapes]]
+titre = "Les pièces d'une application"
+lecons = [
+    { page = "modele" },
+    { page = "repository" },
+    { page = "service" },
+    { page = "controleur" },
+    { page = "routes" },
+    { page = "couches" },
+]
+
+[[parcours.etapes]]
 titre = "Les pages"
 lecons = [
-    { page = "routes" },
     { page = "gabarits" },
     { page = "filtres" },
     { page = "composants" },
@@ -115,7 +125,6 @@ titre = "Les données"
 lecons = [
     { page = "champs" },
     { page = "types" },
-    { page = "couches" },
     { page = "erreurs" },
     { page = "orm" },
     { page = "relations" },
@@ -128,6 +137,7 @@ lecons = [
 titre = "Les personnes"
 lecons = [
     { page = "comptes" },
+    { page = "administration" },
     { page = "connexion-sure" },
     { page = "securite" },
 ]

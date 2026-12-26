@@ -15,7 +15,7 @@ Un mot de passe se devine, se vole, se réutilise d'un site à l'autre. Une deux
 | Ce que je sais | Mon mot de passe |
 | Ce que je possède | Mon téléphone |
 
-La **double authentification** demande les deux. Imbolo la fournit avec `fw add auth`, sans service extérieur et sans SMS.
+La **double authentification** demande les deux. Imbolo la fournit avec les comptes, sans service extérieur et sans SMS.
 
 ## Comment un téléphone sans réseau connaît-il le code ?
 

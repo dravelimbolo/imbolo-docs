@@ -103,8 +103,8 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 ```
 
 ```rust modifier modules/catalogue/src/adapters/http/livre_pages.rs
-         .page("/ajout", WRITE, create_page)
-+        .page("/bilan", WRITE, bilan)
+         .page("/ajout", CREATE, create_page)
++        .page("/bilan", UPDATE, bilan)
 ```
 
 ### Lire ce code
@@ -118,9 +118,9 @@ Le service sait déjà compter avec des critères et trouver les plus longs. On 
 | `disponible: Some(false)` | Le critère : seulement les livres sortis |
 | `..LivreSearch::default()` | Laisse vides tous les autres critères |
 | `service.count(…).await?` | Demande un nombre à la base. `?` montre la page d'erreur si elle ne répond pas |
-| `.page("/bilan", WRITE, bilan)` | Une adresse, un droit, une fonction |
+| `.page("/bilan", UPDATE, bilan)` | Une adresse, un droit, une fonction |
 
-`WRITE` vaut `Access::Role("admin")` : le bilan est réservé au personnel.
+`UPDATE` demande le droit de modifier les livres : le bilan est réservé au personnel.
 
 ```html fichier modules/catalogue/templates/livre/bilan.html
 {% extends "gabarits/page.html" %}
@@ -207,7 +207,7 @@ Aucune bibliothèque de graphiques n'est incluse. Pour des courbes, deux chemins
 1. Une image `svg` écrite dans un gabarit, si la courbe est simple.
 2. Un [client React, Vue ou Angular](/notions/clients/) avec la bibliothèque de votre choix.
 
-Il n'y a pas de site d'administration séparé. Chaque ressource a ses propres pages, avec liste, recherche, ajout, modification et suppression. Le tableau de bord les réunit.
+Ce tableau de bord s'adresse aux visiteurs de vos pages. Pour gérer les données, un autre lieu existe déjà : [l'espace d'administration](/notions/administration/).
 
 ## L'erreur classique : tout compter en Rust
 

@@ -11,7 +11,7 @@ Le parcours [Imbolo](/imbolo/) construit une boutique, étape après étape. Ici
 Vous pouvez lire dans l'ordre, ou venir chercher un mot. Les exemples forment un petit projet, une bibliothèque de quartier. Si `fw` n'est pas encore installé, la leçon [Créer son premier projet](/imbolo/premier-projet/) montre comment faire.
 
 ```bash execute
-fw new bibliotheque --interface serveur --no-input
+fw new bibliotheque --no-input
 cd bibliotheque
 ```
 
