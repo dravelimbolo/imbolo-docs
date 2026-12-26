@@ -207,7 +207,7 @@ Aucune bibliothèque de graphiques n'est incluse. Pour des courbes, deux chemins
 1. Une image `svg` écrite dans un gabarit, si la courbe est simple.
 2. Un [client React, Vue ou Angular](/notions/clients/) avec la bibliothèque de votre choix.
 
-Il n'y a pas de site d'administration séparé. Chaque ressource a ses propres pages, avec liste, recherche, ajout, modification et suppression. Le tableau de bord les réunit.
+Ce tableau de bord s'adresse aux visiteurs de vos pages. Pour gérer les données, un autre lieu existe déjà : [l'espace d'administration](/notions/administration/).
 
 ## L'erreur classique : tout compter en Rust
 

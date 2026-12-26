@@ -191,6 +191,7 @@ Votre page emploie deux bibliothèques, déjà choisies pour tout le projet :
 ```toml modifier interface/Cargo.toml
  askama.workspace = true
 +axum.workspace = true
+ imbolo-admin.workspace = true
  imbolo-runtime.workspace = true
 +serde.workspace = true
 ```

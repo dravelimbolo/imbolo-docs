@@ -17,7 +17,7 @@ Partout, `--help` explique une commande : `fw generate resource --help`.
 ```schema
 La journée d'un projet
 fw new : créer le projet, une seule fois
-fw add : ajouter une grande fonction, comme les comptes
+fw add : ajouter une grande fonction, comme les messages
 fw generate : créer une ressource ou mettre à jour le branchement
 fw migrate : préparer la base de données
 fw serve : travailler, avec relance automatique
@@ -36,6 +36,7 @@ fw check : tout vérifier avant de partager
 | `fw generate demo` | Écrit des exemples à adapter | Pour ne pas travailler sur une page vide |
 | `fw demo` | Met ces exemples dans la base | Sur votre machine |
 | `fw migrate` | Applique les changements de table | Après une nouvelle ressource |
+| `fw superuser` | Crée un administrateur | Une fois, au début |
 | `fw theme` | Change l'apparence | Quand vous voulez |
 | `fw check` | Contrôle format, architecture, traductions, audit, lint, tests | Avant chaque partage |
 | `fw doctor` | Cherche ce qui manque dans le projet et sur la machine | Quand rien ne marche |
@@ -49,9 +50,10 @@ fw check : tout vérifier avant de partager
 
 | Option | Choix | Sans elle |
 |---|---|---|
-| `--interface` | `serveur`, `react`, `vue`, `angular`, `aucun` | Aucun écran |
+| `--interface` | `serveur`, `react`, `vue`, `angular`, `aucun` | `serveur` : des pages, des comptes et l'administration |
+| `--no-auth` | Retire les comptes et l'administration | Ils sont fournis |
 | `--database` | `sqlite`, `postgres`, `mysql` | `sqlite` |
-| `--theme` | `neutre`, `registre`, `galet`, `bootstrap`, `material`, `tailwind` | `neutre` |
+| `--theme` | `riviere`, `neutre`, `registre`, `galet`, `bootstrap`, `material`, `tailwind` | `riviere` |
 | `--gabarits` | `askama`, `vue` | `askama` |
 | `--code`, `--deploiement` | Voir [les architectures](/notions/architectures/) | Conseillés selon vos réponses |
 | `--no-input` | Ne pose aucune question | |
@@ -84,17 +86,17 @@ Un mot sans tiret est une action ou un nom. Un mot avec deux tirets est une opti
 
 | Commande | Résultat | Leçon |
 |---|---|---|
-| `fw add auth` | Comptes, sessions, rôles | [Les comptes](/notions/comptes/) |
+| `fw add auth` | Comptes, sessions, droits. Déjà là dans un projet neuf | [Les comptes](/notions/comptes/) |
+| `fw add admin` | L'espace d'administration. Déjà là dans un projet neuf | [L'administration](/notions/administration/) |
 | `fw add mail` | Messages, adresse confirmée, mot de passe oublié | [Les messages](/notions/messages/) |
 | `fw add dashboard` | Une page avec une carte par ressource | [Le tableau de bord](/notions/tableau-de-bord/) |
 | `fw add websocket` | Notifications en direct | [Les notifications](/notions/notifications/) |
 | `fw add react`, `vue`, `angular` | Un client séparé | [Les clients](/notions/clients/) |
 | `fw add module` | Un module venu d'un autre projet, montré avant d'être installé | [Évoluer](/notions/evoluer/) |
 
-La bibliothèque a des lecteurs. Ajoutons les comptes, puis préparons la base :
+La bibliothèque a des lecteurs. Leurs comptes sont déjà dans le projet, il reste à préparer la base :
 
 ```bash execute
-fw add auth
 fw migrate
 ```
 

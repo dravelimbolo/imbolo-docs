@@ -30,10 +30,10 @@ Le module `auth` change aussitôt : l'administrateur donne seulement une adresse
 fw serve
 ```
 
-Ouvrez `http://127.0.0.1:3000/auth/pages/comptes/nouveau` avec le compte administrateur, donnez une adresse inventée, puis lisez le fichier apparu dans `messages`.
+Ouvrez `http://127.0.0.1:3000/administration/auth/comptes/ajouter` avec le compte administrateur, donnez une adresse inventée, puis lisez le fichier apparu dans `messages`.
 
 <!-- verifier
-curl -sf -b ../session.txt http://127.0.0.1:3000/api/v1/auth/comptes -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/auth/comptes -H 'Content-Type: application/json' -d '{"email":"lea@example.org"}'
 sleep 2
 grep -r 'lea@example.org' messages
 -->

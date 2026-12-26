@@ -402,13 +402,13 @@ On est tenté d'y mettre tout le module, « au cas où ». Chaque élément ajou
 
 Une personne tient la caisse. Elle doit voir les commandes, sans pouvoir les modifier ni les supprimer. L'administrateur règle cela sans écrire une ligne de code.
 
-1. Ouvrez `http://127.0.0.1:3000/auth/pages/groupes` avec le compte administrateur.
+1. Ouvrez `http://127.0.0.1:3000/administration/auth/groupes` avec le compte administrateur.
 2. Quel groupe créez-vous, et quelle case cochez-vous ?
 
 <details>
 <summary>Voir la solution</summary>
 
-Un groupe `caisse`, avec la seule case « voir » des commandes. On y ajoute ensuite la personne, depuis `/auth/pages/comptes`.
+Un groupe `caisse`, avec la seule case « voir » des commandes. On y ajoute ensuite la personne, depuis `/administration/auth/comptes`.
 
 Le droit s'appelle `commandes.commandes.voir`. Il vient de la règle `READ`, écrite en haut de `modules/commandes/src/adapters/http/commande.rs`. Une règle créée automatiquement est un point de départ. C'est à vous de vous demander, pour chaque ressource : qui a le droit de voir ceci ?
 

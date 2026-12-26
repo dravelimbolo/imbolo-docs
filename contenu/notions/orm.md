@@ -275,6 +275,40 @@ Ce défaut s'appelle **N+1**. `complete` l'évite : il réunit les numéros des 
 
 Un ORM ne remplace pas toute connaissance du SQL. Pour un rapport compliqué, une requête écrite à la main est parfois plus claire. SeaORM l'accepte, dans le même dossier et toujours avec des valeurs à part. Commencez par l'ORM, et mesurez avant de changer.
 
+## Et sans tables ? MongoDB
+
+Toutes les données ne tiennent pas dans des colonnes. **MongoDB** range des **documents** : chaque élément est une fiche complète, et deux fiches peuvent avoir des champs différents.
+
+> **Dans la vie.** Une table ressemble à un registre : les mêmes colonnes pour tous, tracées à la règle. Une collection ressemble à une boîte de fiches cartonnées : chacune porte ce qu'elle a à dire, et la case vide n'existe pas.
+
+| | Base SQL | MongoDB |
+|---|---|---|
+| On range dans | Une table | Une collection |
+| Un élément est | Une ligne | Un document |
+| Une valeur absente | Une case vide | Rien n'est écrit |
+| Relier deux éléments | Oui, la base vérifie le lien | Pas avec `fw` pour l'instant |
+| Convient à | Comptes, livres, commandes | Relevés, mesures, journaux |
+
+Le choix se fait pour un module entier, à sa création :
+
+```bash
+fw generate resource Releve capteur:text valeur:decimal prise:datetime --module releves --database mongodb
+```
+
+```schema
+Ce qui change, et ce qui ne change pas
+Le métier et le service : identiques
+Le trait ReleveRepository : identique
+L'adaptateur : écrit pour MongoDB
+L'API, les pages, l'administration : identiques
+```
+
+C'est tout l'intérêt du trait : derrière le comptoir, on a remplacé le registre par une boîte de fiches, et personne dans la salle ne l'a remarqué.
+
+Il faut un serveur MongoDB et son adresse, dans `FW_RELEVES_DATABASE_URL`. Les comptes restent en SQL, dans leur propre module. En cas de doute, choisissez SQL : les liens, les fichiers joints et les événements en ont besoin.
+
+La suite se trouve dans la [documentation d'Imbolo]({{imbolo}}/blob/{{revision}}/docs/base-de-donnees.md#un-module-dans-mongodb).
+
 ## Exercice : les livres courts
 
 Ajoutez `courts` au trait et au stockage : les livres de moins de 100 pages, du plus court au plus long, au nombre de trois. Écrivez seulement la requête.
@@ -310,3 +344,4 @@ git commit --quiet --message "Montrer les livres les plus longs"
 2. L'ORM reste dans `persistence`, le métier ne le voit pas.
 3. Une migration jouée ne se modifie plus, on en ajoute une autre.
 4. Une page, quelques requêtes : jamais une par ligne.
+5. SQL par défaut ; MongoDB se choisit pour un module, et seul l'adaptateur change.

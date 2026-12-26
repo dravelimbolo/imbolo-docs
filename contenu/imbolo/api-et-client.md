@@ -103,15 +103,17 @@ La liste montre les prix en centimes. Écrivons une fonction qui les affiche en 
 +
 ```
 
-```ts modifier client/src/pages/catalogue/produits/Champs.tsx
+```tsx modifier client/src/pages/catalogue/produits/Elements.tsx
 -import { shown } from "../../../api/display";
 +import { shown, shownPrice } from "../../../api/display";
 ```
 
-```ts modifier client/src/pages/catalogue/produits/Champs.tsx
--      <td>{shown(item.prix)}</td>
-+      <td>{shownPrice(item.prix)}</td>
+```tsx modifier client/src/pages/catalogue/produits/Elements.tsx
+-            <td data-libelle={t("Prix")}>{shown(item.prix)}</td>
++            <td data-libelle={t("Prix")}>{shownPrice(item.prix)}</td>
 ```
+
+`Elements.tsx` dessine la liste. `Champs.tsx`, à côté, contient les saisies du formulaire et la fiche.
 
 L'écran React demande encore de se connecter avant de montrer cette liste. C'est la ligne `isPublic` de `routes.ts`, à côté : passez-la à `true` si votre client doit aussi être une vitrine. Le test de l'écran surveille ce choix, comme ceux de Rust à la leçon précédente.
 
@@ -131,18 +133,30 @@ Et comme toujours : masquer un bouton dans React ne protège rien. L'API vérifi
 
 Si l'écran affiche une erreur de connexion, vérifiez que `fw serve` tourne encore dans l'autre terminal. Sur le port 5173, seul l'écran est servi : il transmet les demandes au port 3000.
 
-## Exercice : le détail d'un produit
+## Exercice : la fiche d'un produit
 
-La page de suppression montre le détail du produit, avec le prix en centimes. Affichez-le en euros.
+La liste est juste, mais la fiche et la page de suppression montrent encore le prix en centimes. Affichez-le en euros.
 
-1. Cherchez `Details` dans `Champs.tsx`.
-2. Employez la fonction que vous venez d'écrire.
+1. Ouvrez `Champs.tsx`. Cherchez `Contenu`, pour la fiche, puis `Details`, pour la suppression.
+2. Importez puis employez la fonction que vous venez d'écrire.
 3. Relancez `npm run check --prefix client`.
 
 <details>
 <summary>Voir la solution</summary>
 
-```ts modifier client/src/pages/catalogue/produits/Champs.tsx
+```tsx modifier client/src/pages/catalogue/produits/Champs.tsx
+-import { shown } from "../../../api/display";
++import { shown, shownPrice } from "../../../api/display";
+```
+
+```tsx modifier client/src/pages/catalogue/produits/Champs.tsx
+           <dt>{t("Prix")}</dt>
+-          <dd>{shown(item.prix)}</dd>
++          <dd>{shownPrice(item.prix)}</dd>
+```
+
+```tsx modifier client/src/pages/catalogue/produits/Champs.tsx
+         <dt>{t("Prix")}</dt>
 -        <dd>{shown(item.prix)}</dd>
 +        <dd>{shownPrice(item.prix)}</dd>
 ```

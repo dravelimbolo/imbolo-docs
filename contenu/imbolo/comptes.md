@@ -1,5 +1,5 @@
 +++
-titre = "Ajouter les comptes et les rôles"
+titre = "Les comptes et les rôles"
 resume = "Reconnaître une personne, et décider de ce qu'elle a le droit de faire."
 minutes = 35
 +++
@@ -18,20 +18,17 @@ Ces deux questions se ressemblent, mais elles sont différentes.
 
 Bien écrire tout cela est difficile, et une erreur coûte cher. Imbolo le fournit.
 
-## Ajouter le module
+## Le module est déjà là
 
-```bash execute
-fw add auth
-fw migrate
-```
+`fw new` a créé `modules/auth`, avec ses pages, et l'espace d'administration. `fw migrate` a préparé sa base de données. Avec SQLite, le choix par défaut, cette base est un simple fichier : rien à installer.
 
-`fw add auth` crée le module `modules/auth`, avec ses pages. `fw migrate` prépare sa base de données. Avec SQLite, le choix par défaut, cette base est un simple fichier : rien à installer.
+Un projet créé sans comptes les reçoit plus tard avec `fw add auth`, puis `fw add admin`.
 
-Le projet a changé tout seul à plusieurs endroits : c'est le bon moment pour garder une copie de votre travail avec Git.
+Avant d'aller plus loin, gardez une copie de votre travail avec Git.
 
 ```bash execute
 git add --all
-git commit --quiet --message "Ajouter les pages et les comptes"
+git commit --quiet --message "Ajouter les pages"
 ```
 
 ## Le premier administrateur
@@ -48,7 +45,7 @@ Pour un vrai compte, tapez seulement `fw superuser` : la commande demande l'adre
 fw serve
 ```
 
-Ouvrez `http://127.0.0.1:3000/auth/pages/connexion` et connectez-vous avec ces valeurs. Le menu montre un lien « Administration » : c'est là que cette personne crée les comptes des autres. Personne ne peut s'inscrire tout seul, sauf si vous l'ouvrez.
+Ouvrez `http://127.0.0.1:3000/auth/pages/connexion` et connectez-vous avec ces valeurs. En haut à droite, la roue dentée ouvre l'administration : c'est là que cette personne crée les comptes des autres. Personne ne peut s'inscrire tout seul, sauf si vous l'ouvrez.
 
 > Ce mot de passe est un exemple pour votre ordinateur. Pour une vraie application, choisissez-en un autre et ne l'écrivez jamais dans un fichier du projet.
 
@@ -181,6 +178,6 @@ La page « Mon compte » permet de changer de mot de passe et d'activer un code 
 ## À retenir
 
 1. L'identité dit qui vous êtes, le rôle dit ce que vous pouvez faire.
-2. `fw add auth` ajoute les comptes, avec leurs pages.
+2. Un projet neuf a déjà ses comptes, ses pages de connexion et son administration.
 3. La règle de la route protège, le bouton caché non.
 4. Un mot de passe réel n'est jamais écrit dans le projet.

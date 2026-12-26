@@ -18,7 +18,7 @@ Une langue change les **mots**. Un fuseau change la **façon de dire l'heure**. 
 ```
 
 ```toml modifier fw.toml
- theme = "neutre"
+ theme = "riviere"
 +fuseau = "Europe/Paris"
 ```
 
@@ -116,10 +116,10 @@ Chaque ligne donne le fichier, son numéro et la phrase. Le reste de la biblioth
 
 > **Dans la vie.** Une personne née le 8 mars est née le 8 mars, même si elle déménage au Japon. Mais quand Paris et Tokyo s'appellent « à 18 heures », il faut préciser les 18 heures de qui.
 
-Un `datetime` est toujours **enregistré en UTC**. On le traduit à l'affichage. La séance créée tout à l'heure commence à `18:00:00Z`, où `Z` veut dire UTC :
+Un `datetime` est toujours **enregistré en UTC**. On le traduit à l'affichage. La séance créée tout à l'heure commence à `18:00:00Z`, où `Z` veut dire UTC. Sa fiche l'affiche dans le fuseau de la personne :
 
 ```bash requete
-P=http://127.0.0.1:3000/agenda/pages/seances
+P=http://127.0.0.1:3000/agenda/pages/seances/1/fiche
 curl -s -b ../moi.txt $P | grep -o '05/02/2027 [0-9:]*'
 curl -s -b ../moi.txt -b 'fuseau=Asia/Tokyo' $P | grep -o '0[56]/02/2027 [0-9:]*'
 ```

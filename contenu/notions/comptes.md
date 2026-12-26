@@ -14,7 +14,7 @@ minutes = 50
 | **Session** | Est-ce encore vous ? | La carte |
 | **Autorisation** | Avez-vous le droit ? | Les portes que la carte ouvre |
 
-`fw add auth` a ajouté les trois. Le [parcours du projet](/imbolo/comptes/) montre l'installation pas à pas. Ici, on regarde comment cela marche, et tout ce que l'on peut régler.
+Un projet neuf a déjà les trois. Le [parcours du projet](/imbolo/comptes/) montre l'installation pas à pas. Ici, on regarde comment cela marche, et tout ce que l'on peut régler.
 
 ## La vie d'une session
 
@@ -58,7 +58,7 @@ La commande demande une adresse, puis deux fois le mot de passe, sans l'afficher
 fw serve
 ```
 
-Dans le navigateur, connectez-vous puis ouvrez `http://127.0.0.1:3000/auth/pages/comptes`. Par l'API, l'administrateur crée le compte d'une lectrice, et elle se connecte :
+Dans le navigateur, connectez-vous puis ouvrez `http://127.0.0.1:3000/administration/auth/comptes`. Par l'API, l'administrateur crée le compte d'une lectrice, et elle se connecte :
 
 ```bash requete
 A=http://127.0.0.1:3000/api/v1/auth
@@ -97,7 +97,6 @@ Pour les personnes, les pages commencent par `/auth/pages` :
 |---|---|
 | `/connexion` | Entrer |
 | `/inscription` | Créer son compte soi-même, si l'inscription est ouverte |
-| `/comptes`, `/groupes` | Administrer les personnes et leurs droits, avec le rôle `admin` |
 | `/compte` | Voir son compte et sa sécurité |
 | `/mot-de-passe` | Changer de mot de passe |
 | `/mot-de-passe/oubli` | Le retrouver, avec l'[envoi de messages](/notions/messages/) |
@@ -187,11 +186,11 @@ Avec le compte administrateur, ouvrez ces pages :
 
 | Page | Ce que vous y faites |
 |---|---|
-| `/auth/pages/comptes` | Voir les personnes, en ajouter une |
-| `/auth/pages/comptes/droits/2` | Cocher ses groupes, et ses droits à elle seule |
-| `/auth/pages/groupes` | Créer un groupe, cocher ses droits dans une grille |
+| `/administration/auth/comptes` | Voir les personnes, en ajouter une |
+| `/administration/auth/comptes/2` | Cocher ses groupes, et ses droits à elle seule |
+| `/administration/auth/groupes` | Créer un groupe, cocher ses droits dans une grille |
 
-Les cases viennent du code. Quand une route demande un droit nouveau, lancez `fw generate wiring` : il apparaît dans la grille.
+La [leçon suivante](/notions/administration/) visite tout cet espace. Les cases viennent du code. Quand une route demande un droit nouveau, lancez `fw generate wiring` : il apparaît dans la grille.
 
 ### Montrer seulement ce qui est permis
 

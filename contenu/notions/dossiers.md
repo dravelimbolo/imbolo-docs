@@ -99,7 +99,7 @@ Ce fichier se lit comme une fiche. Un titre entre crochets, comme `[architecture
 | `architecture.deploiement` | Le découpage en programmes | `monolithe`, `monolithe-modulaire`, `evenementiel`, `microservices` |
 | `defaults.database` | La base des nouveaux modules | `sqlite`, `postgres`, `mysql` |
 | `interface.clients` | Les écrans | `serveur`, `react`, `vue`, `angular` |
-| `interface.theme` | L'apparence | `neutre`, `registre`, `galet`, `bootstrap`, `material`, `tailwind` |
+| `interface.theme` | L'apparence | `riviere`, `neutre`, `registre`, `galet`, `bootstrap`, `material`, `tailwind` |
 | `interface.gabarits` | La syntaxe des nouvelles pages | `askama`, `vue` |
 | `interface.fuseau` | L'heure affichée | Par exemple `Europe/Paris` |
 | `limits` | La taille maximale d'un fichier et d'une fonction | Nombres |
