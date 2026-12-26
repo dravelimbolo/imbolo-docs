@@ -29,7 +29,7 @@ Envoyer l'image : à l'adresse de cette affiche
 Plus tard : remplacer l'image ou la retirer, sans toucher au titre
 ```
 
-Lancez l'application, connectez-vous et ouvrez `http://127.0.0.1:3000/vitrine/pages/affiches`. Ajoutez une affiche, puis suivez le lien « Aucun fichier » de sa ligne.
+Lancez l'application, connectez-vous et ouvrez `http://127.0.0.1:3000/vitrine/pages/affiches`. Ajoutez une affiche et ouvrez-la : le lien « Aucun fichier » de sa fiche permet d'envoyer l'image. La liste montre ensuite les images, comme une galerie.
 
 ```bash serveur
 fw serve
@@ -40,7 +40,7 @@ curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/vitrine/affiches -H 'Content
 printf '\x89PNG\r\n\x1a\n0000' > ../soldes.png
 curl -sf -b ../moi.txt -X PUT -H 'Content-Type: application/octet-stream' --data-binary @../soldes.png 'http://127.0.0.1:3000/api/v1/vitrine/affiches/1/fichiers/image?name=soldes.png'
 curl -sf -b ../moi.txt http://127.0.0.1:3000/api/v1/vitrine/affiches/1 | grep -F 'soldes.png'
-curl -sf -b ../moi.txt http://127.0.0.1:3000/vitrine/pages/affiches | grep -F 'soldes.png'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/vitrine/pages/affiches | grep -F '/affiches/1/fichiers/image'
 -->
 
 ## Par l'API

@@ -119,6 +119,9 @@ Pour connaître les réglages d'un composant, ouvrez `composants.html` et cherch
 | `tableau` | Montrer une liste en colonnes | `ui::tableau("Livres prêtés")` |
 | `alerte` | Confirmer, ou signaler un problème | `ui::alerte("succes", "C'est fait")` |
 | `etat_vide` | Accueillir quand il n'y a rien | `ui::etat_vide("Aucun livre", "…")` |
+| `icone` | Poser un petit dessin à côté d'un texte | `ui::icone("calendar")` |
+| `image` | Montrer l'image d'un élément, ou un dessin si elle manque | `ui::image(adresse)` |
+| `pagination` | Passer d'une page de liste à l'autre | `ui::pagination(span)` |
 
 Les champs de saisie ont leur propre leçon, [Les formulaires](/notions/formulaires/).
 
@@ -131,6 +134,20 @@ Un bouton a quatre genres. Un seul bouton `principal` par page : si tout crie, r
 | `danger` | Ce qui détruit |
 | `discret` | Ce que peu de gens cherchent |
 
+## Les écrans que fw dessine
+
+Quand vous créez une ressource, `fw` choisit la présentation de sa liste d'après ses champs :
+
+| Votre ressource | Sa liste |
+|---|---|
+| Elle a une image ou un fichier | Une galerie : l'image, puis le nom |
+| Elle a un nom, et presque rien d'autre | Des tuiles avec un dessin, comme des rayons |
+| Tout le reste | Un tableau |
+
+> **Dans la vie.** Un libraire pose les beaux livres de face, pour montrer la couverture. Il range les romans de dos. Et il écrit les nouveautés sur une ardoise. Même magasin, trois façons de montrer.
+
+Un clic ouvre la **fiche** : une page qui montre tout l'élément, avec les boutons pour le modifier. Les dessins viennent du nom : « Livres » donne un livre, « Séances » un calendrier. Si le dessin ne convient pas, choisissez-en un autre avec la constante `ICON`, en haut du fichier de pages de la ressource.
+
 ## Changer l'apparence
 
 Trois niveaux, du plus rapide au plus précis :
@@ -141,6 +158,7 @@ Trois niveaux, du plus rapide au plus précis :
 
 | Thème | Apparence |
 |---|---|
+| `riviere` | Le vert d'Imbolo, sombre pour tous. Celui d'un projet neuf |
 | `neutre` | Gris et simple, à personnaliser |
 | `registre` | Grands textes et bandeau foncé |
 | `galet` | Arrondi, pour le grand public |
@@ -151,30 +169,30 @@ Trois niveaux, du plus rapide au plus précis :
 ```bash execute
 fw theme
 fw theme registre
-fw theme neutre
+fw theme riviere
 ```
 
 ```text attendu
-neutre
+riviere
 ```
 
 Un **token** est une couleur qui porte le nom de son rôle : `--couleur-action`, et non « bleu ». Le jour où l'action devient verte, une ligne suffit.
 
-`tokens.css` contient deux palettes. La première est claire, la seconde sombre. Pour avoir le sombre partout, la leçon [Écrire ses propres pages](/imbolo/pages/) montre les deux lignes à changer.
+Le thème `riviere` a une seule palette, sombre. Les autres en ont deux : la première est claire, la seconde sert quand l'appareil est réglé en sombre.
 
 ## L'erreur classique : une couleur illisible
 
-Du gris clair sur du blanc est élégant, et personne ne peut le lire au soleil. Un test du projet calcule la différence entre le texte et son fond. Essayons :
+Du vert foncé sur du vert plus foncé est élégant, et personne ne peut le lire au soleil. Un test du projet calcule la différence entre le texte et son fond. Essayons :
 
 ```bash execute
 cp interface/styles/tokens.css ../tokens.css
-sed -i '0,/--couleur-texte: #1c1c1c;/s//--couleur-texte: #c8c8c8;/' interface/styles/tokens.css
+sed -i 's/--couleur-texte: #ecf5f0;/--couleur-texte: #29443c;/' interface/styles/tokens.css
 cargo test --quiet -p interface > ../refus.txt 2>&1 && exit 1 || grep 'minimum' ../refus.txt
 cp ../tokens.css interface/styles/tokens.css
 ```
 
 ```text attendu
-clair : texte sur fond
+texte sur fond
 minimum 4.5
 ```
 

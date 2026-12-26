@@ -239,7 +239,7 @@ curl -s -b ../moi.txt $A/a-completer
 ```
 
 <!-- verifier
-curl -sf -b ../moi.txt http://127.0.0.1:3000/catalogue/pages/auteurs | grep '<td>20</td>'
+curl -sf -b ../moi.txt http://127.0.0.1:3000/catalogue/pages/auteurs/1/fiche | grep '<dd>20</dd>'
 -->
 
 Aya Mba n'apparaît pas : sa fiche est complète.

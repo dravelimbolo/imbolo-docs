@@ -137,6 +137,7 @@ lecons = [
 titre = "Les personnes"
 lecons = [
     { page = "comptes" },
+    { page = "administration" },
     { page = "connexion-sure" },
     { page = "securite" },
 ]

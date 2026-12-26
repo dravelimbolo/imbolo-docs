@@ -215,16 +215,11 @@ cargo test --quiet -p catalogue
 test result: ok
 ```
 
-Montrons le siècle dans la liste des auteurs. Le gabarit appelle la fonction du modèle, comme il lirait un champ :
+Montrons le siècle sur la **fiche** d'un auteur, la page qui présente un seul élément. Le gabarit appelle la fonction du modèle, comme il lirait un champ :
 
-```html modifier modules/catalogue/templates/auteur/liste.html
-       <th scope="col" aria-sort="{{ list.direction("naissance") }}"><a href="{{ list.sorted("naissance") }}">{{ frame.t("Naissance") }}</a></th>
-+      <th scope="col">Siècle</th>
-```
-
-```html modifier modules/catalogue/templates/auteur/liste.html
-       <td>{{ frame.shown(item.content.naissance) }}</td>
-+      <td>{% if let Some(siecle) = item.content.siecle() %}{{ siecle }}{% endif %}</td>
+```html modifier modules/catalogue/templates/auteur/fiche.html
+       <div><dt>{{ frame.t("Naissance") }}</dt><dd>{{ frame.shown(item.content.naissance) }}</dd></div>
++      {% if let Some(siecle) = item.content.siecle() %}<div><dt>Siècle</dt><dd>{{ siecle }}</dd></div>{% endif %}
 ```
 
 ```schema

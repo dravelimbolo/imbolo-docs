@@ -35,13 +35,17 @@ fw --version
 ## Créer le projet
 
 ```bash execute
-fw new ma-boutique --interface serveur --no-input
+fw new ma-boutique --no-input
 cd ma-boutique
 ```
 
-`fw new` crée le dossier `ma-boutique`. L'option `--interface serveur` demande des pages web prêtes à l'emploi. `--no-input` prend les choix conseillés, sans poser de question.
+`fw new` crée le dossier `ma-boutique`. `--no-input` prend les choix conseillés, sans poser de question : des pages web, des comptes et un espace d'administration. Vous les découvrirez dans les prochaines leçons.
 
-Lancez l'application :
+Préparez la base de données, puis lancez l'application :
+
+```bash execute
+fw migrate
+```
 
 ```bash serveur
 fw serve
@@ -65,7 +69,7 @@ La page de bienvenue montre le nom du projet, ses choix et les prochaines comman
 
 Une seule règle à retenir : ne modifiez pas `generated`. `fw` réécrit ce dossier quand le projet change. Tout le reste est à vous.
 
-`modules` est encore vide : il se remplira avec votre premier sujet. Les autres dossiers serviront plus tard, vous pouvez les ignorer aujourd'hui.
+`modules` contient déjà `auth`, le module des comptes. Vos sujets viendront à côté. Les autres dossiers serviront plus tard, vous pouvez les ignorer aujourd'hui.
 
 ## Modifier la page
 
