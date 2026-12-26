@@ -82,7 +82,9 @@ Puis un cas d'usage :
 ```rust
 pub async fn create(&self, content: AuteurContent) -> Result<Auteur> {
     check(&content)?;
-    self.repository.insert(content).await
+    let item = self.repository.insert(content).await?;
+    note(Deed::added(RESOURCE, item.id, &item.content.nom));
+    Ok(item)
 }
 ```
 
@@ -93,6 +95,8 @@ pub async fn create(&self, content: AuteurContent) -> Result<Auteur> {
 | `Result<Auteur>` | L'auteur enregistré, avec son numéro, ou une erreur |
 | `check(&content)?` | Pose la question au domaine : « ce contenu est-il correct ? ». Si non, on s'arrête ici |
 | `self.repository.insert(content)` | Demande l'enregistrement |
+| `note(Deed::added(…))` | Annonce « un auteur est ajouté » au [journal de l'administration](/notions/administration/) |
+| `Ok(item)` | Rend l'auteur enregistré |
 
 Et un autre, plus court mais très utile :
 
@@ -121,8 +125,8 @@ Enregistrer : la fiche corrigée
 ```rust modifier modules/catalogue/src/application/auteur.rs
      pub async fn update(&self, id: i64, content: AuteurContent) -> Result<Auteur> {
          check(&content)?;
-+        let ancien = self.find(id).await?;
-+        if ancien.content.naissance.is_some() && content.naissance.is_none() {
+         let before = self.find(id).await?.content;
++        if before.naissance.is_some() && content.naissance.is_none() {
 +            return Err(Error::new(
 +                ErrorKind::Conflict,
 +                "une date de naissance connue ne s'efface pas",
@@ -133,7 +137,7 @@ Enregistrer : la fiche corrigée
 
 | Morceau | Ce qu'il veut dire |
 |---|---|
-| `self.find(id).await?` | Réemploie un cas d'usage : si l'auteur n'existe pas, on s'arrête |
+| `let before = …` | L'ancienne fiche, déjà lue par le service. Si l'auteur n'existe pas, on s'arrête |
 | `.is_some()` | « Il y avait une date » |
 | `.is_none()` | « Il n'y en a plus » |
 | `return Err(…)` | Refuse et sort. La ligne qui enregistre n'est jamais atteinte |

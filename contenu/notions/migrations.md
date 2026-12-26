@@ -215,6 +215,20 @@ Il reste deux livres fabriqués dans les tests. La compilation vous les montre d
          }
 ```
 
+Le modèle compare aussi l'ancienne et la nouvelle fiche, pour dire au [journal](/notions/administration/) quels champs ont changé. Il refuse de compiler tant qu'un champ manque :
+
+```rust modifier modules/catalogue/src/domain/livre.rs
+             auteur_id: _,
++            langue: _,
+         } = self;
+```
+
+```rust modifier modules/catalogue/src/domain/livre.rs
+             ("auteur_id", self.auteur_id != after.auteur_id),
++            ("langue", self.langue != after.langue),
+         ])
+```
+
 Le test de l'API compare la réponse entière. Elle a un champ de plus :
 
 ```rust modifier app/tests/catalogue_livres.rs
