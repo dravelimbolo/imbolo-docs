@@ -87,24 +87,21 @@ Le quatrième morceau mérite l'attention. En Rust, une fonction `async` ne trav
 C'est la moitié du travail. Un livre ajouté, modifié ou supprimé peut changer la réponse :
 
 ```rust modifier modules/catalogue/src/application/livre.rs
-         self.check_links(&content).await?;
--        self.repository.insert(content).await
-+        let livre = self.repository.insert(content).await?;
+         let item = self.repository.insert(content).await?;
 +        self.longs.clear();
-+        Ok(livre)
-     }
 ```
 
 ```rust modifier modules/catalogue/src/application/livre.rs
          let updated = self.repository.update(id, content).await?;
 +        self.longs.clear();
-         updated.ok_or_else(|| missing(id))
+         let item = updated.ok_or_else(|| missing(id))?;
 ```
 
 ```rust modifier modules/catalogue/src/application/livre.rs
-         if self.repository.delete(id).await? {
-+            self.longs.clear();
-             Ok(())
+         if !self.repository.delete(id).await? {
+             return Err(missing(id));
+         }
++        self.longs.clear();
 ```
 
 On jette la copie **après** l'écriture. Avant, quelqu'un pourrait la refaire avec l'ancienne donnée.

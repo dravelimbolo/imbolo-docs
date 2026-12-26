@@ -149,6 +149,8 @@ impl AuteurContent {
 
 Elle rend **toutes** les erreurs ensemble. La personne corrige sa fiche une fois, pas cinq.
 
+Juste en dessous, `changes` compare deux versions d'une même fiche et rend le nom des champs différents. Le [journal de l'administration](/notions/administration/) s'en sert pour dire ce qui a changé.
+
 ## Ajouter une capacité au modèle
 
 La bibliothèque range ses auteurs par siècle. Le siècle ne s'enregistre pas : il se **calcule** à partir de la date. Une valeur que l'on peut calculer n'a pas sa place dans la table, car elle finirait par contredire l'autre.

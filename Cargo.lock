@@ -590,12 +590,12 @@ dependencies = [
 [[package]]
 name = "imbolo-icons"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561#aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561"
+source = "git+https://github.com/dravelimbolo/imbolo?rev=59c4a22ad8049957a531190d6ca3b648bdb46ed1#59c4a22ad8049957a531190d6ca3b648bdb46ed1"
 
 [[package]]
 name = "imbolo-runtime"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561#aaecb1e10e79e5abe72f21a465d3d7ceb4e3a561"
+source = "git+https://github.com/dravelimbolo/imbolo?rev=59c4a22ad8049957a531190d6ca3b648bdb46ed1#59c4a22ad8049957a531190d6ca3b648bdb46ed1"
 dependencies = [
  "async-trait",
  "axum",

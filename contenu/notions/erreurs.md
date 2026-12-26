@@ -94,7 +94,9 @@ En Rust, `?` veut dire « si c'est une erreur, arrête-toi ici et rends-la ». U
 pub async fn create(&self, content: LivreContent) -> Result<Livre> {
     check(&content)?;
     self.check_links(&content).await?;
-    self.repository.insert(content).await
+    let item = self.repository.insert(content).await?;
+    note(Deed::added(RESOURCE, item.id, &item.content.titre));
+    Ok(item)
 }
 ```
 

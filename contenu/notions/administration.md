@@ -156,25 +156,63 @@ Dans le code d'une ressource, quatre constantes disent qui peut faire quoi : `RE
 
 La [boutique témoin]({{imbolo}}/blob/{{revision}}/examples/boutique/README.md) procède ainsi pour ses commandes : elles naissent d'un achat, jamais d'un formulaire du personnel.
 
-## Supprimer plusieurs éléments d'un coup
+## Agir sur plusieurs éléments d'un coup
 
 > **Dans la vie.** Pour vider un rayon, on pose les livres sur un chariot. Avant de partir, on relit la pile une dernière fois.
 
-Chaque ligne a une case, si vous avez le droit `supprimer`. Cochez, puis « Supprimer la sélection » :
+Chaque ligne a une case. Cochez-en une, et les boutons permis apparaissent :
+
+| Bouton | Droit nécessaire | Exemple |
+|---|---|---|
+| « Modifier la sélection » | `modifier` | Dix livres partent en réparation : tous deviennent indisponibles |
+| « Supprimer la sélection » | `supprimer` | Dix fiches en double disparaissent |
+
 
 ```schema
 Un chariot de livres
 Cocher : on choisit les lignes
 Relire : une page montre toute la sélection
-Confirmer : l'API reçoit chaque élément, l'un après l'autre
+Enregistrer ou confirmer : l'API reçoit chaque élément, l'un après l'autre
 Résultat : la liste, ou la raison de chaque refus
 ```
 
 Un refus n'arrête pas les autres. Un auteur dont un livre est encore au catalogue reste en place, et la page explique pourquoi. Les auteurs sans livre, eux, sont bien partis.
 
+La modification concerne les champs où l'on **choisit** : un oui ou non, ou une valeur dans une liste, comme un état. Donner le même titre à dix livres n'aurait pas de sens. Chaque champ propose d'abord « Ne pas changer », et tout ce que vous ne touchez pas garde sa valeur.
+
+Essayons avec le livre 1, comme le ferait le bouton :
+
+```bash requete
+S=http://127.0.0.1:3000
+groupe() { curl -s -o /dev/null -w '%{http_code}\n' -b ../moi.txt $S/administration/catalogue/livres/modification-groupee -H "Origin: $S" -d "$1"; }
+groupe 'id=1&disponible='
+groupe 'id=1&disponible=false'
+curl -s -b ../moi.txt $S/api/v1/catalogue/livres/1
+groupe 'id=1&disponible=true'
+```
+
+```text attendu
+422
+303
+"titre":"Le fleuve"
+"disponible":false
+303
+```
+
+422 : aucune valeur n'était choisie, rien n'est parti. 303 : c'est enregistré, retour à la liste.
+
 ## Savoir qui a fait quoi
 
-Un livre a changé de titre, et personne ne s'en souvient. Le registre répond :
+Un livre a changé de titre, et personne ne s'en souvient. Le registre répond. Il note chaque ajout, modification et suppression d'une personne connectée, **par n'importe quelle porte** :
+
+```schema
+Une ligne dans le registre
+La personne agit : dans l'administration, une page, un client ou l'API
+La règle d'accès : elle sait qui est cette personne
+Le service : il sait ce qui a changé
+Le registre : une ligne, seulement si l'action a réussi
+```
+
 
 | Où regarder | Ce que l'on y lit | Qui peut le lire |
 |---|---|---|
@@ -191,11 +229,31 @@ curl -sf -b ../moi.txt $S/auth/journal | grep '<h1>Journal'
 curl -sf -b ../moi.txt $S/catalogue/livres | grep 'name="id"'
 -->
 
-Trois limites à connaître :
+Vérifions avec une demande envoyée directement à l'API, sans passer par l'administration :
 
-1. Seules les actions faites dans cet espace sont notées. Une demande envoyée directement à l'API n'y figure pas.
-2. Une ligne est effacée après un an.
-3. Le registre aide à comprendre. Ce n'est pas une preuve.
+```bash requete
+A=http://127.0.0.1:3000/api/v1
+curl -s -o /dev/null -w 'ajout %{http_code}\n' -b ../moi.txt $A/catalogue/auteurs \
+  -H 'Content-Type: application/json' -d '{"nom":"Fiche en double","naissance":null}'
+curl -s -b ../moi.txt "$A/auth/journal?resource=catalogue.auteurs&size=1"
+```
+
+```text attendu
+ajout 201
+"action":"ajout"
+"title":"Fiche en double"
+```
+
+Une ligne est effacée après un an. Pour la garder trois mois, par exemple, ajoutez une ligne aux réglages de `modules/auth/src/lib.rs` :
+
+```rust
+journal: std::time::Duration::from_hours(90 * 24),
+```
+
+Deux limites à connaître :
+
+1. Sans personne connectée, rien n'est noté : une tâche de nuit ou `fw demo` ne laisse pas de ligne.
+2. Le registre aide à comprendre. Ce n'est pas une preuve : qui a la clé de la base peut le modifier.
 
 Sur la fiche d'un compte, « Supprimer » le retire avec ses sessions et ses droits. Vous ne pouvez pas supprimer le vôtre, ni le dernier administrateur : la porte resterait fermée pour tout le monde.
 
@@ -241,4 +299,5 @@ git commit --quiet --message "Présenter les livres et les séances dans l'admin
 2. L'administration passe par l'API : les règles et les droits restent les mêmes.
 3. `administration.ouvrir` ouvre la porte, puis chaque rubrique a sa propre clé.
 4. `interface/src/administration.rs` choisit les colonnes, les titres et les dessins.
-5. Une suppression groupée se relit avant de partir, et l'historique garde qui a fait quoi.
+5. Une action groupée se relit avant de partir.
+6. Le journal garde qui a fait quoi, quelle que soit la porte, sans jamais recopier les valeurs.
