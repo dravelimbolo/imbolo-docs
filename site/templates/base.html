@@ -43,6 +43,7 @@
       <nav aria-label="Pied de page">
         {% for course in frame.courses %}<a href="{{ course.path() }}">{{ course.title }}</a>{% endfor %}
         <a href="/recherche/">Rechercher</a>
+        <a href="/presentation/">Découvrir Imbolo</a>
         <a href="{{ frame.settings.imbolo }}">Code d'Imbolo</a>
         <a href="{{ frame.settings.depot }}">Code de ce site</a>
       </nav>

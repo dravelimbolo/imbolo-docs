@@ -8,14 +8,18 @@
 
 {% macro courant(frame, path) %}{% if let Some(kind) = frame.current(path) %} aria-current="{{ kind }}"{% endif %}{% endmacro %}
 
-{% macro titres(lesson, course) %}
-<nav aria-label="Dans cette leçon">
+{% macro ancres(headings, label) %}
+<nav aria-label="{{ label }}">
   <ol role="list">
-    {% for heading in lesson.headings %}
+    {% for heading in headings %}
     <li><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
     {% endfor %}
   </ol>
 </nav>
+{% endmacro %}
+
+{% macro titres(lesson, course) %}
+{% call ancres(lesson.headings, "Dans cette leçon") %}{% endcall %}
 <a class="programme" href="{{ course.path() }}"><span class="icone livre" aria-hidden="true"></span>Programme {{ course.title }}</a>
 {% endmacro %}
 
