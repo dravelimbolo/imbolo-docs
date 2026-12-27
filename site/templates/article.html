@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ article.title }}{% endblock %}
+{% block description %}{{ article.summary }}{% endblock %}
+
+{% block contenu %}
+<div class="limite lecture">
+  <aside class="sommaire">
+    <div class="bureau"><p>Dans cette page</p>{% call liens::ancres(article.headings, "Dans cette page") %}{% endcall %}</div>
+    <details class="compact"><summary>Dans cette page</summary>{% call liens::ancres(article.headings, "Dans cette page") %}{% endcall %}</details>
+  </aside>
+  <article class="lecon">
+    <header class="titre-lecon">
+      <h1>{{ article.title }}</h1>
+      <p class="chapeau">{{ article.summary }}</p>
+    </header>
+    {{ article.html|safe }}
+  </article>
+</div>
+<script type="module" src="/scripts/copier.js"></script>
+{% endblock %}
