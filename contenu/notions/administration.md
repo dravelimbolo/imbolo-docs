@@ -154,7 +154,7 @@ Certaines fiches ne doivent jamais être écrites à la main. Un ticket de caiss
 
 Dans le code d'une ressource, quatre constantes disent qui peut faire quoi : `READ`, `CREATE`, `UPDATE` et `DELETE`. Si vous retirez les routes d'écriture et leurs constantes, l'action **n'existe plus**. L'administration montre alors la liste et les fiches, sans aucun bouton, même à l'administrateur.
 
-La [boutique témoin]({{imbolo}}/blob/{{revision}}/examples/boutique/README.md) procède ainsi pour ses commandes : elles naissent d'un achat, jamais d'un formulaire du personnel.
+La [boutique témoin]({{imbolo}}/blob/v{{version}}/examples/boutique/README.md) procède ainsi pour ses commandes : elles naissent d'un achat, jamais d'un formulaire du personnel.
 
 ## Agir sur plusieurs éléments d'un coup
 

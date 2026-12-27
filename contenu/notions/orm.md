@@ -307,7 +307,7 @@ C'est tout l'intérêt du trait : derrière le comptoir, on a remplacé le regis
 
 Il faut un serveur MongoDB et son adresse, dans `FW_RELEVES_DATABASE_URL`. Les comptes restent en SQL, dans leur propre module. En cas de doute, choisissez SQL : les liens, les fichiers joints et les événements en ont besoin.
 
-La suite se trouve dans la [documentation d'Imbolo]({{imbolo}}/blob/{{revision}}/docs/base-de-donnees.md#un-module-dans-mongodb).
+La suite se trouve dans la [documentation d'Imbolo]({{imbolo}}/blob/v{{version}}/docs/base-de-donnees.md#un-module-dans-mongodb).
 
 ## Exercice : les livres courts
 
