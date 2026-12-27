@@ -96,6 +96,7 @@ lecons = [
     { page = "trajet" },
     { page = "commandes" },
     { page = "dossiers" },
+    { page = "arborescences" },
     { page = "architectures" },
 ]
 

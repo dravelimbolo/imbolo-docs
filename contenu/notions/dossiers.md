@@ -32,6 +32,8 @@ Prenons une demande concrète : « afficher le nombre de pages d'un livre ». Le
 | `generated`, `.fw` | `fw` | Rien : on ne modifie pas |
 | `interface/templates/generated` | `fw` | Rien : c'est le menu |
 
+La leçon suivante, [Les fichiers de chaque type de projet](/notions/arborescences/), détaille chaque fichier.
+
 ## Dans un module
 
 Un module est une petite application complète sur un seul sujet. Créons le premier, avec ses auteurs :
