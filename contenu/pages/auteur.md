@@ -11,6 +11,10 @@ Ces projets m'ont appris une chose : une application réussie n'est pas seulemen
 
 J'enseigne aussi. J'accompagne des apprenants en développement web, du premier exercice à la mise en production, et je partage mes cours en français sur GitHub.
 
+## Pourquoi Imbolo ?
+
+J'ai commencé en autodidacte, et j'ai vu des projets s'effondrer parce que leur organisation ne suivait plus. J'ai créé Imbolo pour qu'une application puisse commencer simple et grandir sans être réécrite, et ce cours pour que chacun comprenne comment, en français.
+
 ## Ma façon de travailler
 
 | Je fais passer | Avant |
