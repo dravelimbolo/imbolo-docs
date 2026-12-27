@@ -7,6 +7,7 @@ use std::path::Path;
 use anyhow::Result;
 use askama::Template;
 
+use crate::article::Article;
 use crate::{Course, File, Lesson, Settings, Stage, Step};
 
 const HTML: &str = "text/html; charset=utf-8";
@@ -63,6 +64,13 @@ struct LessonPage<'a> {
     lesson: &'a Lesson,
     previous: Option<&'a Lesson>,
     next: Option<&'a Lesson>,
+}
+
+#[derive(Template)]
+#[template(path = "article.html")]
+struct ArticlePage<'a> {
+    frame: Frame<'a>,
+    article: &'a Article,
 }
 
 #[derive(Template)]
@@ -124,6 +132,25 @@ pub fn render(settings: &Settings, courses: &[Course]) -> Result<BTreeMap<String
         }
     }
     Ok(files)
+}
+
+pub fn articles(
+    settings: &Settings,
+    courses: &[Course],
+    articles: &[Article],
+) -> Result<BTreeMap<String, File>> {
+    let pages = articles.iter().map(|article| {
+        let page = ArticlePage {
+            frame: Frame::new(settings, courses, &article.path),
+            article,
+        };
+        let file = File {
+            kind: HTML,
+            content: page.render()?,
+        };
+        Ok((article.path.clone(), file))
+    });
+    pages.collect()
 }
 
 /// Styles, scripts et dessins du dépôt.

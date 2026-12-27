@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use serde::Deserialize;
 
 use crate::Settings;
@@ -142,14 +142,16 @@ fn course(expander: &Expander, raw: RawCourse) -> Result<Course> {
     })
 }
 
+/// Sépare l'en-tête TOML, entre deux lignes `+++`, du texte qui le suit.
+pub fn split_header(text: &str) -> Result<(&str, &str)> {
+    text.strip_prefix("+++\n")
+        .and_then(|text| text.split_once("\n+++\n"))
+        .context("en-tête absent")
+}
+
 fn lesson(expander: &Expander, course: &str, page: &str) -> Result<Lesson> {
     let text = expander.read(&format!("contenu/{course}/{page}.md"))?;
-    let Some((header, body)) = text
-        .strip_prefix("+++\n")
-        .and_then(|text| text.split_once("\n+++\n"))
-    else {
-        bail!("en-tête absent");
-    };
+    let (header, body) = split_header(&text)?;
     let header: Header = toml::from_str(header)?;
     let rendered = markdown::render(&expander.expand(body)?)?;
     Ok(Lesson {

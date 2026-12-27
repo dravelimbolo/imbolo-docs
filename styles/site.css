@@ -162,6 +162,15 @@ footer { border-top: var(--bord); }
   overflow: clip;
 }
 .paysage img { height: 100%; }
+.presentation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--pas-3) var(--pas-12);
+  padding-block: var(--pas-12) var(--pas-2);
+}
+.presentation p { font-size: var(--chapeau); line-height: 1.55; text-wrap: pretty; }
+.presentation p + p { display: flex; flex-wrap: wrap; gap: 0 var(--pas-8); margin-top: var(--pas-3); font-size: var(--corps); }
+.presentation a { font-weight: 650; }
 .choix { padding-block: var(--pas-10) var(--pas-16); }
 .destinations {
   margin-top: var(--pas-5);
@@ -533,6 +542,8 @@ summary:hover { text-decoration: underline; text-underline-offset: .22em; }
   .caiman { width: min(46vw, 13rem); }
   .paysage { height: clamp(7rem,24vw,10rem); }
   .paysage img { max-width: none; width: 151%; margin-inline-start: -51%; }
+  .presentation { grid-template-columns: minmax(0,1fr); padding-block: var(--pas-8) 0; }
+  .presentation p { font-size: var(--corps); }
   .choix { padding-block: var(--pas-8); }
   .destinations { grid-template-columns: minmax(0,1fr); gap: 0; }
   .destination { grid-template-columns: 28% minmax(0,1fr); align-items: start; gap: var(--pas-4); }

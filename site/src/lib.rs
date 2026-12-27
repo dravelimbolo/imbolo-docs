@@ -1,5 +1,6 @@
 //! Lecture des leçons, rendu des pages et écriture du site.
 
+mod article;
 mod course;
 mod directive;
 pub mod export;
@@ -46,7 +47,9 @@ pub fn root() -> PathBuf {
 pub fn build(root: &Path) -> Result<Site> {
     let settings = Settings::read(root)?;
     let courses = course::read(root, &settings)?;
+    let articles = article::read(root, &settings)?;
     let mut files = page::render(&settings, &courses)?;
+    files.extend(page::articles(&settings, &courses, &articles)?);
     files.extend(page::assets(root)?);
     files.insert("/index.json".to_owned(), search::index(&courses)?);
     files.insert("/sitemap.xml".to_owned(), page::sitemap(&settings, &files));
