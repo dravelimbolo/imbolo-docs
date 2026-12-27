@@ -11,7 +11,7 @@ use crate::directive::Expander;
 use crate::markdown::{self, Heading};
 
 /// Fichiers de `contenu/pages`. Chacun donne une adresse à la racine du site.
-const NAMES: [&str; 1] = ["presentation"];
+const NAMES: [&str; 2] = ["presentation", "auteur"];
 
 pub struct Article {
     pub path: String,
