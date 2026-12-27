@@ -66,7 +66,7 @@ Les deux derniers installent Imbolo et jouent toutes les leçons : ils demandent
 
 ## Changer de version d'Imbolo
 
-La révision enseignée est écrite une seule fois, dans `site/Cargo.toml`. La changer met à jour le site, la leçon d'installation et la vérification des commandes.
+La version enseignée est écrite une seule fois, dans `site/Cargo.toml`. La changer met à jour le site, la leçon d'installation et la vérification des commandes.
 
 ## Changer d'adresse
 

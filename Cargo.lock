@@ -590,12 +590,14 @@ dependencies = [
 [[package]]
 name = "imbolo-icons"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=59c4a22ad8049957a531190d6ca3b648bdb46ed1#59c4a22ad8049957a531190d6ca3b648bdb46ed1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1618b88935f21ad46a1932802e2e6940c73941ea5f6511f358916ee9c86cf678"
 
 [[package]]
 name = "imbolo-runtime"
 version = "0.1.0"
-source = "git+https://github.com/dravelimbolo/imbolo?rev=59c4a22ad8049957a531190d6ca3b648bdb46ed1#59c4a22ad8049957a531190d6ca3b648bdb46ed1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70e043cade0ec42ffe2f5c9204ab1591fbe7704a38d638bddf629bb3a3f5243f"
 dependencies = [
  "async-trait",
  "axum",

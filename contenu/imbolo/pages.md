@@ -307,7 +307,7 @@ Les objets : trois dessins, pour donner envie
 Le décor est déjà dans votre projet, avec la page de bienvenue. Téléchargez les trois dessins :
 
 ```bash execute
-curl -fsSL --retry 5 --fail-early "{{imbolo}}/raw/{{revision}}/tests/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
+curl -fsSL --retry 5 --fail-early "{{imbolo}}/raw/v{{version}}/tests/boutique/interface/styles/images/{chaise,lampe,vase}.svg" \
   --create-dirs -o "interface/styles/objets/#1.svg"
 ```
 
