@@ -33,7 +33,7 @@ def reglages() -> dict[str, str]:
     site = tomllib.loads((DEPOT / "site/Cargo.toml").read_text())
     return {
         "imbolo": tomllib.loads((DEPOT / "site.toml").read_text())["imbolo"],
-        "revision": site["dependencies"]["imbolo-runtime"]["rev"],
+        "version": site["dependencies"]["imbolo-runtime"].removeprefix("="),
     }
 
 

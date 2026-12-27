@@ -6,7 +6,7 @@ use std::path::Path;
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 
-/// Contenu de `site.toml`, complété par la révision d'Imbolo.
+/// Contenu de `site.toml`, complété par la version d'Imbolo.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
@@ -14,9 +14,9 @@ pub struct Settings {
     pub adresse: String,
     pub depot: String,
     pub imbolo: String,
-    /// Révision d'Imbolo enseignée, lue dans `site/Cargo.toml`.
+    /// Version d'Imbolo enseignée, lue dans `site/Cargo.toml`.
     #[serde(skip)]
-    pub revision: String,
+    pub version: String,
 }
 
 impl Settings {
@@ -27,7 +27,7 @@ impl Settings {
             settings.adresse.starts_with("https://") && !settings.adresse.ends_with('/'),
             "adresse : commencer par https:// et finir sans barre"
         );
-        settings.revision = revision(root)?;
+        settings.version = version(root)?;
         Ok(settings)
     }
 
@@ -41,9 +41,12 @@ impl Settings {
     }
 }
 
-fn revision(root: &Path) -> Result<String> {
+fn version(root: &Path) -> Result<String> {
     let text = fs::read_to_string(root.join("site/Cargo.toml"))?;
     let manifest: toml::Table = toml::from_str(&text)?;
-    let revision = manifest["dependencies"]["imbolo-runtime"]["rev"].as_str();
-    Ok(revision.context("révision d'Imbolo absente")?.to_owned())
+    let requirement = manifest["dependencies"]["imbolo-runtime"].as_str();
+    let version = requirement.and_then(|text| text.strip_prefix('='));
+    Ok(version
+        .context("version exacte d'Imbolo absente")?
+        .to_owned())
 }

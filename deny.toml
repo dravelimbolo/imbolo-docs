@@ -13,5 +13,3 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# Imbolo n'est pas encore sur crates.io. Sa révision exacte est fixée dans site/Cargo.toml.
-allow-git = ["https://github.com/dravelimbolo/imbolo"]

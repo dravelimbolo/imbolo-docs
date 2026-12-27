@@ -18,7 +18,7 @@ impl Expander {
             root: root.to_owned(),
             values: [
                 ("{{imbolo}}", settings.imbolo.clone()),
-                ("{{revision}}", settings.revision.clone()),
+                ("{{version}}", settings.version.clone()),
             ],
         }
     }
@@ -108,7 +108,7 @@ mod tests {
             root: PathBuf::new(),
             values: [
                 ("{{imbolo}}", String::new()),
-                ("{{revision}}", String::new()),
+                ("{{version}}", String::new()),
             ],
         };
         let code = "```css\n@media screen {}\n```\n";
